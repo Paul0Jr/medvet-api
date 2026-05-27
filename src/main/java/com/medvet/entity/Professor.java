@@ -112,7 +112,14 @@ public class Professor {
         this.subjects = subjects;
     }
 
-    
+    public void addSubject(Subject subject){
+        subjects.add(subject);
+        subject.getProfessors().add(this);
+    }
 
+    public void removeSubject(Subject subject){
+        subjects.remove(subject);
+        subject.getProfessors().remove(this);
+    }
 
 }

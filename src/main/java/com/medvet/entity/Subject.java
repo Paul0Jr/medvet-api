@@ -13,7 +13,7 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "tbl_disciplina")
+@Table(name = "tbl_subject")
 public class Subject {
 
     @Id
@@ -47,14 +47,14 @@ public class Subject {
     @Column(nullable = false)
     private LocalDate updated_at;
 
-    @ManyToMany(mappedBy = "disciplinas")
-    private Set<Professor> professores = new LinkedHashSet<>();
+    @ManyToMany(mappedBy = "subjects")
+    private Set<Professor> professors = new LinkedHashSet<>();
 
     public Subject() {
     }
 
     public Subject(Long id, Integer code, String name, Integer workload, String description, Integer semester,
-            Integer credits, LocalDate created_at, Set<Professor> professores) {
+            Integer credits, LocalDate created_at, Set<Professor> professors) {
         this.id = id;
         this.code = code;
         this.name = name;
@@ -63,8 +63,105 @@ public class Subject {
         this.semester = semester;
         this.credits = credits;
         this.created_at = created_at;
-        this.professores = professores;
+        this.professors = professors;
     }
 
-   
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Integer getCode() {
+        return code;
+    }
+
+    public void setCode(Integer code) {
+        this.code = code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Integer getWorkload() {
+        return workload;
+    }
+
+    public void setWorkload(Integer workload) {
+        this.workload = workload;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public Integer getSemester() {
+        return semester;
+    }
+
+    public void setSemester(Integer semester) {
+        this.semester = semester;
+    }
+
+    public Boolean getOptative() {
+        return optative;
+    }
+
+    public void setOptative(Boolean optative) {
+        this.optative = optative;
+    }
+
+    public Integer getCredits() {
+        return credits;
+    }
+
+    public void setCredits(Integer credits) {
+        this.credits = credits;
+    }
+
+    public LocalDate getCreated_at() {
+        return created_at;
+    }
+
+    public void setCreated_at(LocalDate created_at) {
+        this.created_at = created_at;
+    }
+
+    public LocalDate getUpdated_at() {
+        return updated_at;
+    }
+
+    public void setUpdated_at(LocalDate updated_at) {
+        this.updated_at = updated_at;
+    }
+
+    public Set<Professor> getProfessors() {
+        return professors;
+    }
+
+    public void setProfessors(Set<Professor> professors) {
+        this.professors = professors;
+    }
+
+    public void addProfessor(Professor professor){
+        professors.add(professor);
+        professor.getSubjects().add(this);
+    }
+
+    public void removeProfessor(Professor professor){
+        professors.remove(professor);
+        professor.getSubjects().remove(this);
+
+    }
 }
