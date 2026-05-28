@@ -1,33 +1,32 @@
 package com.medvet.entity;
 
-import java.net.PasswordAuthentication;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Table;
 
-
+@Entity
+@Table (name = "professor")
 public class Professor {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column (nullable = false)
+    private Integer code;
+
     @Column(nullable = false)
     private String name;
-
-     @Column(nullable = false)
-    private String email;
-
-    @Column(nullable = false)
-    private PasswordAuthentication password;
 
     @Column( nullable = false)
     private LocalDate created_at;
@@ -37,7 +36,7 @@ public class Professor {
 
     @ManyToMany
     @JoinTable(
-        name = "tbl_professor_subject",
+        name = "professor_subject",
         joinColumns = @JoinColumn(name = "professor_id"),
         inverseJoinColumns = @JoinColumn(name = "subject_id")
     )
@@ -45,12 +44,11 @@ public class Professor {
 
     public Professor(){}
 
-    public Professor(Long id, String name, String email, PasswordAuthentication password, LocalDate created_at,
+    public Professor(Long id, Integer code, String name, LocalDate created_at,
             LocalDateTime updated_at, Set<Subject> subjects) {
         this.id = id;
+        this.code = code;
         this.name = name;
-        this.email = email;
-        this.password = password;
         this.created_at = created_at;
         this.updated_at = updated_at;
         this.subjects = subjects;
@@ -64,28 +62,20 @@ public class Professor {
         this.id = id;
     }
 
+       public Integer getCode() {
+        return code;
+    }
+
+    public void setCode(Integer code) {
+        this.code = code;
+    }
+
     public String getName() {
         return name;
     }
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public PasswordAuthentication getPassword() {
-        return password;
-    }
-
-    public void setPassword(PasswordAuthentication password) {
-        this.password = password;
     }
 
     public LocalDate getCreated_at() {

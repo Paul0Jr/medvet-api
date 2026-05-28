@@ -13,7 +13,7 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "tbl_subject")
+@Table(name = "subject")
 public class Subject {
 
     @Id
