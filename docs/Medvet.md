@@ -227,17 +227,7 @@ medvet-api/
 | POST | /api/auth/refresh | Refresh Token | Emite novo access token a partir do refresh token |
 | POST | /api/auth/logout | Bearer | Invalida o refresh token do usuário |
 
-#### 4.2.2 Cursos (`/api/courses`)
-
-| Método | Endpoint | Auth | Descrição |
-|---|---|---|---|
-| GET | /api/courses | Público | Lista todos os cursos disponíveis |
-| GET | /api/courses/{id} | Público | Detalhes de um curso específico |
-| POST | /api/courses | ADMIN | Cria novo curso |
-| PUT | /api/courses/{id} | ADMIN | Atualiza dados do curso |
-| DELETE | /api/courses/{id} | ADMIN | Remove curso (soft delete) |
-
-#### 4.2.3 Disciplinas (`/api/subjects`)
+#### 4.2.2 Disciplinas (`/api/subjects`)
 
 | Método | Endpoint | Auth | Descrição |
 |---|---|---|---|
@@ -656,37 +646,6 @@ docs: adiciona documentação dos endpoints no Swagger
 
 ---
 
-## 9. Diferenciais Técnicos para o Portfólio
-
-### 9.1 O que este projeto demonstra
-
-O Medvet System V2 demonstra competências que estão diretamente alinhadas com o que o mercado avalia em desenvolvedores plenos e sênior:
-
-| Competência | Como é demonstrada no projeto |
-|---|---|
-| Arquitetura full stack | Separação clara entre SPA React e API REST Spring Boot, cada uma com seu próprio deploy |
-| Design de API REST | Endpoints coerentes, versionados, documentados no Swagger, com contratos de request/response via DTOs |
-| Segurança | Spring Security, JWT stateless, BCrypt, separação de roles, proteção de rotas no front |
-| Modelagem de banco | Schema normalizado, foreign keys, constraints, índices, migrations versionadas com Flyway |
-| Regras de negócio | Validação de pré-requisitos no servidor — lógica de grafo simples implementada em código limpo |
-| Qualidade de código | Testes unitários e de integração, cobertura mínima configurada, ESLint + checkstyle |
-| DevOps | Docker Compose local, GitHub Actions CI/CD, deploy automatizado em produção |
-| TypeScript avançado | Interfaces bem tipadas, generics nos hooks de API, discriminated unions para status |
-| Java moderno | Java 21 com Records para DTOs, Optional, streams, Virtual Threads habilitados |
-| Evolução de projeto | Transformar uma landing page estática em sistema completo mostra capacidade de crescimento |
-
-### 9.2 Pontos de Destaque para Entrevistas
-
-> **Validação de pré-requisitos:** "A validação de pré-requisitos acontece no servidor, não no front. O front pode ser bypassado — o servidor não. Usei uma travessia de grafo simples no SubjectService para verificar se todos os antecessores estão com status PASSED antes de registrar a aprovação."
-
-> **Versionamento de schema:** "Usei Flyway para versionar o schema. Isso significa que qualquer membro do time que clone o projeto vai ter o banco exatamente igual ao de produção, sem precisar rodar scripts manuais."
-
-> **Stateless com JWT:** "O backend é completamente stateless — não armazena sessão. O JWT carrega o userId e o role. O servidor só precisa validar a assinatura do token para saber quem está fazendo a requisição."
-
-> **Virtual Threads:** "Habilitei Virtual Threads do Java 21 no Spring Boot. Isso permite alta concorrência sem precisar de programação reativa, mantendo o código simples e imperativo."
-
----
-
 ## 10. Glossário e Referências
 
 ### 10.1 Glossário
@@ -718,5 +677,3 @@ O Medvet System V2 demonstra competências que estão diretamente alinhadas com 
 - [Projeto original (referência)](https://github.com/Paul0Jr/Medvet-project)
 
 ---
-
-*Medvet System V2 — Documentação Técnica · Gerada para fins de portfólio e desenvolvimento · 2026*
