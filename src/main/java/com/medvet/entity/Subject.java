@@ -9,6 +9,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
@@ -50,11 +52,18 @@ public class Subject {
     @ManyToMany(mappedBy = "subjects")
     private Set<Professor> professors = new LinkedHashSet<>();
 
+    @ManyToMany
+    @JoinTable(name = "subject_prerequisites", joinColumns = @JoinColumn(name = "subject_id"), inverseJoinColumns = @JoinColumn(name = "prerequisite_id"))
+    private Set<Subject> prerequisites = new LinkedHashSet<>();
+
+    @ManyToMany(mappedBy = "prerequisites")
+    private Set<Subject> usedAsPrerequisiteFor = new LinkedHashSet<>();
+
     public Subject() {
     }
 
     public Subject(Long id, Integer code, String name, Integer workload, String description, Integer semester,
-            Integer credits, LocalDate created_at, Set<Professor> professors) {
+            Integer credits, LocalDate created_at) {
         this.id = id;
         this.code = code;
         this.name = name;
@@ -63,7 +72,6 @@ public class Subject {
         this.semester = semester;
         this.credits = credits;
         this.created_at = created_at;
-        this.professors = professors;
     }
 
     public Long getId() {
@@ -154,14 +162,41 @@ public class Subject {
         this.professors = professors;
     }
 
-    public void addProfessor(Professor professor){
+        public Set<Subject> getPrerequisites() {
+        return prerequisites;
+    }
+
+    public void setPrerequisites(Set<Subject> prerequisites) {
+        this.prerequisites = prerequisites;
+    }
+
+    public Set<Subject> getUsedAsPrerequisiteFor() {
+        return usedAsPrerequisiteFor;
+    }
+
+    public void setUsedAsPrerequisiteFor(Set<Subject> usedAsPrerequisiteFor) {
+        this.usedAsPrerequisiteFor = usedAsPrerequisiteFor;
+    }
+
+    public void addProfessor(Professor professor) {
         professors.add(professor);
         professor.getSubjects().add(this);
     }
 
-    public void removeProfessor(Professor professor){
+    public void removeProfessor(Professor professor) {
         professors.remove(professor);
         professor.getSubjects().remove(this);
 
     }
+
+    public void addPrerequisite(Subject prerequisite) {
+        prerequisites.add(prerequisite);
+        prerequisite.usedAsPrerequisiteFor.add(this);
+    }
+
+    public void removePrerequisite(Subject prerequisite) {
+        prerequisites.remove(prerequisite);
+        prerequisite.usedAsPrerequisiteFor.remove(this);
+    }
+
 }

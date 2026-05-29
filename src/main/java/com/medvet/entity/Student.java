@@ -1,8 +1,8 @@
 package com.medvet.entity;
 
-import java.net.PasswordAuthentication;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -20,23 +20,22 @@ public class Student {
     @Column(nullable = false)
     private String name;
 
-     @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String email;
 
     @Column(nullable = false)
-    private PasswordAuthentication password;
+    private String password;
 
-    @Column( nullable = false)
+    @Column(nullable = false)
     private LocalDate created_at;
 
     @Column(nullable = false)
     private LocalDateTime updated_at;
 
-
     public Student() {
     }
 
-    public Student(String name, String email, PasswordAuthentication password, LocalDate created_at, LocalDateTime updated_at){
+    public Student(String name, String email, String password, LocalDate created_at, LocalDateTime updated_at) {
         this.name = name;
         this.email = email;
         this.password = password;
@@ -68,11 +67,11 @@ public class Student {
         this.email = email;
     }
 
-    public PasswordAuthentication getPassword() {
+    public String getPassword() {
         return password;
     }
 
-    public void setPassword(PasswordAuthentication password) {
+    public void setPassword(String password) {
         this.password = password;
     }
 
@@ -91,7 +90,4 @@ public class Student {
     public void setUpdated_at(LocalDateTime updated_at) {
         this.updated_at = updated_at;
     }
-
-
-    
 }
