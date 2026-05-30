@@ -1,7 +1,6 @@
 package com.medvet.repository;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -12,8 +11,6 @@ import com.medvet.entity.Professor;
 
 @Repository
 public interface ProfessorRepository extends JpaRepository<Professor, Long> {
-
-    Optional<Professor> findByEmail(String email);
 
     @Query("SELECT p FROM Professor p WHERE LOWER(p.name) LIKE LOWER(CONCAT('%', :name, '%'))")
     List<Professor> findByName(@Param("name") String name);
