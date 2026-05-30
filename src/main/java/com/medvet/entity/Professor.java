@@ -42,16 +42,13 @@ public class Professor {
     )
     private Set<Subject> subjects = new LinkedHashSet<>();
 
-    public Professor(){}
+    public Professor() {
+    }
 
-    public Professor(Long id, Integer code, String name, LocalDate created_at,
-            LocalDateTime updated_at, Set<Subject> subjects) {
-        this.id = id;
-        this.code = code;
+    public Professor(String name, LocalDate created_at, LocalDateTime updated_at) {
         this.name = name;
         this.created_at = created_at;
         this.updated_at = updated_at;
-        this.subjects = subjects;
     }
 
     public Long getId() {

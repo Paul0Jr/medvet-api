@@ -62,16 +62,17 @@ public class Subject {
     public Subject() {
     }
 
-    public Subject(Long id, Integer code, String name, Integer workload, String description, Integer semester,
-            Integer credits, LocalDate created_at) {
-        this.id = id;
+    public Subject(Integer code, String name, Integer workload, String description, Integer semester,
+            Boolean optative, Integer credits, LocalDate created_at, LocalDate updated_at) {
         this.code = code;
         this.name = name;
         this.workload = workload;
         this.description = description;
         this.semester = semester;
+        this.optative = optative;
         this.credits = credits;
         this.created_at = created_at;
+        this.updated_at = updated_at;
     }
 
     public Long getId() {
