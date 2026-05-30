@@ -54,11 +54,14 @@ public class GlobalExceptionHandler {
         Exception ex,
         WebRequest request
     ) {
+        // Log do erro no console (para debug)
+        ex.printStackTrace();
+
         ErrorResponse error = new ErrorResponse(
             LocalDateTime.now(),
             HttpStatus.INTERNAL_SERVER_ERROR.value(),
             "Erro Interno do Servidor",
-            "Ocorreu um erro inesperado.",
+            ex.getMessage() != null ? ex.getMessage() : "Ocorreu um erro inesperado.",
             request.getDescription(false).replace("uri=", "")
         );
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);

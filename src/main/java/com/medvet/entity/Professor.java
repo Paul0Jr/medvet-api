@@ -22,13 +22,13 @@ public class Professor {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column (nullable = false)
+    @Column(nullable = false, unique = true)
     private Integer code;
 
     @Column(nullable = false)
     private String name;
 
-    @Column( nullable = false)
+    @Column(nullable = false)
     private LocalDate created_at;
 
     @Column(nullable = false)
@@ -45,7 +45,8 @@ public class Professor {
     public Professor() {
     }
 
-    public Professor(String name, LocalDate created_at, LocalDateTime updated_at) {
+    public Professor(Integer code, String name, LocalDate created_at, LocalDateTime updated_at) {
+        this.code = code;
         this.name = name;
         this.created_at = created_at;
         this.updated_at = updated_at;
@@ -59,7 +60,7 @@ public class Professor {
         this.id = id;
     }
 
-       public Integer getCode() {
+    public Integer getCode() {
         return code;
     }
 

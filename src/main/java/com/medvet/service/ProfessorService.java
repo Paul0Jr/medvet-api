@@ -31,6 +31,7 @@ public class ProfessorService {
 
     public ProfessorResponseDTO create(ProfessorRequestDTO dto) {
         Professor professor = new Professor(
+            dto.code(),
             dto.name(),
             LocalDate.now(),
             LocalDateTime.now()
@@ -71,6 +72,7 @@ public class ProfessorService {
         Professor professor = professorRepository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("Professor não encontrado: " + id));
 
+        professor.setCode(dto.code());
         professor.setName(dto.name());
         professor.setUpdated_at(LocalDateTime.now());
 
