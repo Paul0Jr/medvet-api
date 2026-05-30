@@ -9,10 +9,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.medvet.domain.dto.request.SubjectRequestDTO;
 import com.medvet.domain.dto.response.SubjectResponseDTO;
 import com.medvet.domain.entity.Subject;
-import com.medvet.domain.exception.DuplicateEntityException;
-import com.medvet.domain.exception.EntityNotFoundException;
-import com.medvet.domain.exception.InvalidOperationException;
 import com.medvet.domain.interfaces.ISubjectService;
+import com.medvet.exception.DuplicateEntityException;
+import com.medvet.exception.EntityNotFoundException;
+import com.medvet.exception.InvalidOperationException;
 import com.medvet.mapper.SubjectMapper;
 import com.medvet.repository.SubjectRepository;
 
@@ -94,10 +94,7 @@ public class SubjectService implements ISubjectService {
             throw new DuplicateEntityException("Disciplina com código " + dto.code() + " já existe");
         }
 
-        subject.setCode(dto.code());
-        subject.setName(dto.name());
         subject.setWorkload(dto.workload());
-        subject.setDescription(dto.description());
         subject.setSemester(dto.semester());
         subject.setOptative(dto.optative());
         subject.setCredits(dto.credits());

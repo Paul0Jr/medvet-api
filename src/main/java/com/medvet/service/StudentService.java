@@ -9,9 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.medvet.domain.dto.request.StudentRequestDTO;
 import com.medvet.domain.dto.response.StudentResponseDTO;
 import com.medvet.domain.entity.Student;
-import com.medvet.domain.exception.DuplicateEntityException;
-import com.medvet.domain.exception.EntityNotFoundException;
 import com.medvet.domain.interfaces.IStudentService;
+import com.medvet.exception.DuplicateEntityException;
+import com.medvet.exception.EntityNotFoundException;
 import com.medvet.mapper.StudentMapper;
 import com.medvet.repository.StudentRepository;
 
