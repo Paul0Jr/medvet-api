@@ -8,15 +8,16 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.medvet.domain.dto.request.StudentRequestDTO;
 import com.medvet.domain.dto.response.StudentResponseDTO;
+import com.medvet.domain.entity.Student;
 import com.medvet.domain.exception.DuplicateEntityException;
 import com.medvet.domain.exception.EntityNotFoundException;
+import com.medvet.domain.interfaces.IStudentService;
 import com.medvet.mapper.StudentMapper;
-import com.medvet.domain.entity.Student;
 import com.medvet.repository.StudentRepository;
 
 @Service
 @Transactional
-public class StudentService {
+public class StudentService implements IStudentService {
 
     private final StudentRepository studentRepository;
     private final StudentMapper studentMapper;
@@ -26,6 +27,7 @@ public class StudentService {
         this.studentMapper = studentMapper;
     }
 
+    @Override
     public StudentResponseDTO create(StudentRequestDTO dto) {
         if (studentRepository.existsByEmail(dto.email())) {
             throw new DuplicateEntityException("Aluno com email " + dto.email() + " já cadastrado");
@@ -36,18 +38,21 @@ public class StudentService {
         return studentMapper.toResponseDTO(saved);
     }
 
+    @Override
     public StudentResponseDTO findById(Long id) {
         Student student = studentRepository.findById(id)
             .orElseThrow(() -> new EntityNotFoundException("Aluno com ID " + id + " não encontrado"));
         return studentMapper.toResponseDTO(student);
     }
 
+    @Override
     public StudentResponseDTO findByEmail(String email) {
         Student student = studentRepository.findByEmail(email)
             .orElseThrow(() -> new EntityNotFoundException("Aluno com email " + email + " não encontrado"));
         return studentMapper.toResponseDTO(student);
     }
 
+    @Override
     public List<StudentResponseDTO> findAll() {
         return studentRepository.findAll()
             .stream()
@@ -55,6 +60,7 @@ public class StudentService {
             .collect(Collectors.toList());
     }
 
+    @Override
     public StudentResponseDTO update(Long id, StudentRequestDTO dto) {
         Student student = studentRepository.findById(id)
             .orElseThrow(() -> new EntityNotFoundException("Aluno com ID " + id + " não encontrado"));
@@ -70,6 +76,7 @@ public class StudentService {
         return studentMapper.toResponseDTO(updated);
     }
 
+    @Override
     public void delete(Long id) {
         Student student = studentRepository.findById(id)
             .orElseThrow(() -> new EntityNotFoundException("Aluno com ID " + id + " não encontrado"));
