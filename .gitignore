@@ -35,3 +35,6 @@ build/
 .env
 .env.local
 .env.*.local
+
+SOLID_ANALYSIS.md
+SOLID_GUIDE.md
