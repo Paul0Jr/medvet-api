@@ -1,12 +1,18 @@
 package com.medvet.dto;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 public record StudentRequestDTO(
     @NotBlank(message = "Nome obrigatório")
     String name,
 
-    @NotNull(message = "Código obrigatório")
-    Integer code
+    @NotBlank(message = "Email obrigatório")
+    @Email(message = "Email inválido")
+    String email,
+
+    @NotBlank(message = "Senha obrigatória")
+    @Size(min = 8, message = "Senha deve ter no mínimo 8 caracteres")
+    String password
 ) {}
