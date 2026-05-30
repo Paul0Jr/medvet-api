@@ -9,8 +9,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 
-import com.medvet.domain.exception.DomainException;
-
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
