@@ -1,16 +1,17 @@
 package com.medvet.service;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.medvet.dto.StudentRequestDTO;
-import com.medvet.dto.StudentResponseDTO;
-import com.medvet.entity.Student;
+import com.medvet.domain.dto.request.StudentRequestDTO;
+import com.medvet.domain.dto.response.StudentResponseDTO;
+import com.medvet.domain.exception.DuplicateEntityException;
+import com.medvet.domain.exception.EntityNotFoundException;
+import com.medvet.mapper.StudentMapper;
+import com.medvet.domain.entity.Student;
 import com.medvet.repository.StudentRepository;
 
 @Service
@@ -18,75 +19,60 @@ import com.medvet.repository.StudentRepository;
 public class StudentService {
 
     private final StudentRepository studentRepository;
+    private final StudentMapper studentMapper;
 
-    public StudentService(StudentRepository studentRepository) {
+    public StudentService(StudentRepository studentRepository, StudentMapper studentMapper) {
         this.studentRepository = studentRepository;
+        this.studentMapper = studentMapper;
     }
 
     public StudentResponseDTO create(StudentRequestDTO dto) {
         if (studentRepository.existsByEmail(dto.email())) {
-            throw new IllegalArgumentException("Email já cadastrado: " + dto.email());
+            throw new DuplicateEntityException("Aluno com email " + dto.email() + " já cadastrado");
         }
 
-        Student student = new Student(
-            dto.name(),
-            dto.email(),
-            dto.password(),
-            LocalDate.now(),
-            LocalDateTime.now()
-        );
-
+        Student student = studentMapper.toStudent(dto);
         Student saved = studentRepository.save(student);
-        return toResponseDTO(saved);
+        return studentMapper.toResponseDTO(saved);
     }
 
     public StudentResponseDTO findById(Long id) {
         Student student = studentRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Aluno não encontrado: " + id));
-        return toResponseDTO(student);
+            .orElseThrow(() -> new EntityNotFoundException("Aluno com ID " + id + " não encontrado"));
+        return studentMapper.toResponseDTO(student);
     }
 
     public StudentResponseDTO findByEmail(String email) {
         Student student = studentRepository.findByEmail(email)
-            .orElseThrow(() -> new IllegalArgumentException("Aluno não encontrado: " + email));
-        return toResponseDTO(student);
+            .orElseThrow(() -> new EntityNotFoundException("Aluno com email " + email + " não encontrado"));
+        return studentMapper.toResponseDTO(student);
     }
 
     public List<StudentResponseDTO> findAll() {
         return studentRepository.findAll()
             .stream()
-            .map(this::toResponseDTO)
+            .map(studentMapper::toResponseDTO)
             .collect(Collectors.toList());
     }
 
     public StudentResponseDTO update(Long id, StudentRequestDTO dto) {
         Student student = studentRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Aluno não encontrado: " + id));
+            .orElseThrow(() -> new EntityNotFoundException("Aluno com ID " + id + " não encontrado"));
 
         if (!student.getEmail().equals(dto.email()) && studentRepository.existsByEmail(dto.email())) {
-            throw new IllegalArgumentException("Email já cadastrado: " + dto.email());
+            throw new DuplicateEntityException("Email " + dto.email() + " já cadastrado para outro aluno");
         }
 
         student.setName(dto.name());
         student.setPassword(dto.password());
-        student.setUpdated_at(LocalDateTime.now());
 
         Student updated = studentRepository.save(student);
-        return toResponseDTO(updated);
+        return studentMapper.toResponseDTO(updated);
     }
 
     public void delete(Long id) {
         Student student = studentRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Aluno não encontrado: " + id));
+            .orElseThrow(() -> new EntityNotFoundException("Aluno com ID " + id + " não encontrado"));
         studentRepository.delete(student);
-    }
-
-    private StudentResponseDTO toResponseDTO(Student student) {
-        return new StudentResponseDTO(
-            student.getId(),
-            student.getName(),
-            student.getEmail(),
-            student.getCreated_at()
-        );
     }
 }
