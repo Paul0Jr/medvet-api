@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import com.medvet.entity.Subject;
+import com.medvet.domain.entity.Subject;
 
 @Repository
 public interface SubjectRepository extends JpaRepository<Subject, Long> {
