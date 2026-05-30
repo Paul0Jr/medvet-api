@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.medvet.domain.dto.request.ProfessorRequestDTO;
 import com.medvet.domain.dto.response.ProfessorResponseDTO;
-import com.medvet.service.ProfessorService;
+import com.medvet.domain.interfaces.IProfessorService;
 
 import jakarta.validation.Valid;
 
@@ -24,9 +24,9 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/professors")
 public class ProfessorController {
 
-    private final ProfessorService professorService;
+    private final IProfessorService professorService;
 
-    public ProfessorController(ProfessorService professorService) {
+    public ProfessorController(IProfessorService professorService) {
         this.professorService = professorService;
     }
 

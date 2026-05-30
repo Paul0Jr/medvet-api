@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.medvet.domain.dto.request.SubjectRequestDTO;
 import com.medvet.domain.dto.response.SubjectResponseDTO;
-import com.medvet.service.SubjectService;
+import com.medvet.domain.interfaces.ISubjectService;
 
 import jakarta.validation.Valid;
 
@@ -24,9 +24,9 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/subjects")
 public class SubjectController {
 
-    private final SubjectService subjectService;
+    private final ISubjectService subjectService;
 
-    public SubjectController(SubjectService subjectService) {
+    public SubjectController(ISubjectService subjectService) {
         this.subjectService = subjectService;
     }
 
