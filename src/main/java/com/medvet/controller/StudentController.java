@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.medvet.dto.StudentRequestDTO;
-import com.medvet.dto.StudentResponseDTO;
+import com.medvet.domain.dto.request.StudentRequestDTO;
+import com.medvet.domain.dto.response.StudentResponseDTO;
 import com.medvet.service.StudentService;
 
 import jakarta.validation.Valid;

@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.medvet.dto.ProfessorRequestDTO;
-import com.medvet.dto.ProfessorResponseDTO;
+import com.medvet.domain.dto.request.ProfessorRequestDTO;
+import com.medvet.domain.dto.response.ProfessorResponseDTO;
 import com.medvet.service.ProfessorService;
 
 import jakarta.validation.Valid;
