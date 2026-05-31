@@ -1,6 +1,7 @@
 package com.medvet.modules.subject.domain.entity;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -53,7 +54,7 @@ public class Subject {
     private LocalDate created_at;
 
     @Column(nullable = false)
-    private LocalDate updated_at;
+    private LocalDateTime updated_at;
 
     @ManyToMany(mappedBy = "subjects")
     private Set<Professor> professors = new LinkedHashSet<>();
@@ -69,7 +70,7 @@ public class Subject {
     }
 
     public Subject(Integer code, String name, Integer workload, String description, Integer semester,
-            Boolean optative, Integer credits, LocalDate created_at, LocalDate updated_at) {
+            Boolean optative, Integer credits, LocalDate created_at, LocalDateTime updated_at) {
         this.code = code;
         this.name = name;
         this.workload = workload;

@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.medvet.modules.student.domain.entity.Student;
 import com.medvet.modules.student.dto.request.StudentRequestDTO;
 import com.medvet.modules.student.dto.response.StudentResponseDTO;
-import com.medvet.modules.student.infrastructure.mapper.StudentMapper;
+import com.medvet.modules.student.infrastructure.mapper.IStudentMapper;
 import com.medvet.modules.student.infrastructure.repository.StudentRepository;
 import com.medvet.shared.exception.DuplicateEntityException;
 import com.medvet.shared.exception.EntityNotFoundException;
@@ -19,9 +19,9 @@ import com.medvet.shared.exception.EntityNotFoundException;
 public class StudentService implements IStudentService {
 
     private final StudentRepository studentRepository;
-    private final StudentMapper studentMapper;
+    private final IStudentMapper studentMapper;
 
-    public StudentService(StudentRepository studentRepository, StudentMapper studentMapper) {
+    public StudentService(StudentRepository studentRepository, IStudentMapper studentMapper) {
         this.studentRepository = studentRepository;
         this.studentMapper = studentMapper;
     }
@@ -32,7 +32,7 @@ public class StudentService implements IStudentService {
             throw new DuplicateEntityException("Aluno com email " + dto.email() + " já cadastrado");
         }
 
-        Student student = studentMapper.toStudent(dto);
+        Student student = studentMapper.toEntity(dto);
         Student saved = studentRepository.save(student);
         return studentMapper.toResponseDTO(saved);
     }

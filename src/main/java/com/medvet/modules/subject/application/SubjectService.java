@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.medvet.modules.subject.domain.entity.Subject;
 import com.medvet.modules.subject.dto.request.SubjectRequestDTO;
 import com.medvet.modules.subject.dto.response.SubjectResponseDTO;
-import com.medvet.modules.subject.infrastructure.mapper.SubjectMapper;
+import com.medvet.modules.subject.infrastructure.mapper.ISubjectMapper;
 import com.medvet.modules.subject.infrastructure.repository.SubjectRepository;
 import com.medvet.shared.exception.DuplicateEntityException;
 import com.medvet.shared.exception.EntityNotFoundException;
@@ -20,9 +20,9 @@ import com.medvet.shared.exception.InvalidOperationException;
 public class SubjectService implements ISubjectService {
 
     private final SubjectRepository subjectRepository;
-    private final SubjectMapper subjectMapper;
+    private final ISubjectMapper subjectMapper;
 
-    public SubjectService(SubjectRepository subjectRepository, SubjectMapper subjectMapper) {
+    public SubjectService(SubjectRepository subjectRepository, ISubjectMapper subjectMapper) {
         this.subjectRepository = subjectRepository;
         this.subjectMapper = subjectMapper;
     }
@@ -33,7 +33,7 @@ public class SubjectService implements ISubjectService {
             throw new DuplicateEntityException("Disciplina com código " + dto.code() + " já existe");
         }
 
-        Subject subject = subjectMapper.toSubject(dto);
+        Subject subject = subjectMapper.toEntity(dto);
         Subject saved = subjectRepository.save(subject);
         return subjectMapper.toResponseDTO(saved);
     }

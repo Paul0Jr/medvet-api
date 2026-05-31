@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.medvet.modules.professor.domain.entity.Professor;
 import com.medvet.modules.professor.dto.request.ProfessorRequestDTO;
 import com.medvet.modules.professor.dto.response.ProfessorResponseDTO;
-import com.medvet.modules.professor.infrastructure.mapper.ProfessorMapper;
+import com.medvet.modules.professor.infrastructure.mapper.IProfessorMapper;
 import com.medvet.modules.professor.infrastructure.repository.ProfessorRepository;
 import com.medvet.modules.subject.infrastructure.repository.SubjectRepository;
 import com.medvet.shared.exception.EntityNotFoundException;
@@ -19,19 +19,19 @@ import com.medvet.shared.exception.EntityNotFoundException;
 public class ProfessorService implements IProfessorService {
 
     private final ProfessorRepository professorRepository;
-    private final ProfessorMapper professorMapper;
+    private final IProfessorMapper professorMapper;
 
     public ProfessorService(
         ProfessorRepository professorRepository,
         SubjectRepository subjectRepository,
-        ProfessorMapper professorMapper) {
+        IProfessorMapper professorMapper) {
         this.professorRepository = professorRepository;
         this.professorMapper = professorMapper;
     }
 
     @Override
     public ProfessorResponseDTO create(ProfessorRequestDTO dto) {
-        Professor professor = professorMapper.toProfessor(dto);
+        Professor professor = professorMapper.toEntity(dto);
         Professor saved = professorRepository.save(professor);
         return professorMapper.toResponseDTO(saved);
     }
