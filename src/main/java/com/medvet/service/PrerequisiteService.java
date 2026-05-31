@@ -48,4 +48,10 @@ public class PrerequisiteService implements IPrerequisiteService {
         subject.removePrerequisite(prerequisite);
         subjectRepository.save(subject);
     }
+
+    @Override
+    public void isValidPrerequisitePath(Long s1, Long s2) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'isValidPrerequisitePath'");
+    }
 }
