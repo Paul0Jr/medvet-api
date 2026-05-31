@@ -1,6 +1,8 @@
 package com.medvet.modules.student.application;
 
-import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import com.medvet.modules.student.dto.request.StudentRequestDTO;
 import com.medvet.modules.student.dto.response.StudentResponseDTO;
@@ -12,7 +14,7 @@ public interface IStudentService {
 
     StudentResponseDTO findByEmail(String email);
 
-    List<StudentResponseDTO> findAll();
+    Page<StudentResponseDTO> findAll(Pageable pageable);
 
     StudentResponseDTO update(Long id, StudentRequestDTO dto);
 
