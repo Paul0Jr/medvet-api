@@ -2,6 +2,9 @@ package com.medvet.modules.subject.application;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import com.medvet.modules.subject.dto.request.SubjectRequestDTO;
 import com.medvet.modules.subject.dto.response.SubjectResponseDTO;
 
@@ -12,6 +15,8 @@ public interface ISubjectService {
     SubjectResponseDTO findById(Long id);
 
     SubjectResponseDTO findByCode(Integer code);
+
+    Page<SubjectResponseDTO> findAll(Pageable pageable);
 
     List<SubjectResponseDTO> findBySemester(Integer semester);
 

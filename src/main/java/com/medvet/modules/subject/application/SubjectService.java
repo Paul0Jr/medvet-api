@@ -1,7 +1,6 @@
 package com.medvet.modules.subject.application;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,105 +13,88 @@ import com.medvet.modules.subject.infrastructure.repository.SubjectRepository;
 import com.medvet.shared.exception.DuplicateEntityException;
 import com.medvet.shared.exception.EntityNotFoundException;
 import com.medvet.shared.exception.InvalidOperationException;
+import com.medvet.shared.utils.AbstractService;
 
 @Service
 @Transactional
-public class SubjectService implements ISubjectService {
+public class SubjectService extends AbstractService<Subject, SubjectResponseDTO, SubjectRepository>
+        implements ISubjectService {
 
-    private final SubjectRepository subjectRepository;
-    private final ISubjectMapper subjectMapper;
+    private final ISubjectMapper mapper;
 
-    public SubjectService(SubjectRepository subjectRepository, ISubjectMapper subjectMapper) {
-        this.subjectRepository = subjectRepository;
-        this.subjectMapper = subjectMapper;
+    public SubjectService(SubjectRepository subjectRepository, ISubjectMapper mapper) {
+        super(subjectRepository, "Subject");
+        this.mapper = mapper;
     }
 
     @Override
-    public SubjectResponseDTO create(SubjectRequestDTO dto) {
-        if (subjectRepository.findByCode(dto.code()).isPresent()) {
-            throw new DuplicateEntityException("Disciplina com código " + dto.code() + " já existe");
-        }
-
-        Subject subject = subjectMapper.toEntity(dto);
-        Subject saved = subjectRepository.save(subject);
-        return subjectMapper.toResponseDTO(saved);
+    protected SubjectResponseDTO toResponseDTO(Subject subject) {
+        return mapper.toResponseDTO(subject);
     }
 
     @Override
     public SubjectResponseDTO findById(Long id) {
-        Subject subject = subjectRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Disciplina com ID " + id + " não encontrada"));
-        return subjectMapper.toResponseDTO(subject);
+        return toResponseDTO(findEntityById(id));
     }
 
     @Override
-    public SubjectResponseDTO findByCode(Integer code) {
-        Subject subject = subjectRepository.findByCode(code)
-                .orElseThrow(() -> new EntityNotFoundException("Disciplina com código " + code + " não encontrada"));
-        return subjectMapper.toResponseDTO(subject);
-    }
+    public SubjectResponseDTO create(SubjectRequestDTO dto) {
+        if (repository.findByCode(dto.code()).isPresent()) {
+            throw new DuplicateEntityException("Disciplina com código " + dto.code() + " já existe");
+        }
+        return toResponseDTO(repository.save((mapper.toEntity(dto))));
 
-    @Override
-    public List<SubjectResponseDTO> findBySemester(Integer semester) {
-        return subjectRepository.findBySemester(semester)
-                .stream()
-                .map(subjectMapper::toResponseDTO)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public List<SubjectResponseDTO> findByName(String name) {
-        return subjectRepository.findByName(name)
-                .stream()
-                .map(subjectMapper::toResponseDTO)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public List<SubjectResponseDTO> findByProfessorId(Long professorId) {
-        return subjectRepository.findByProfessorId(professorId)
-                .stream()
-                .map(subjectMapper::toResponseDTO)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public List<SubjectResponseDTO> findAllRequired() {
-        return subjectRepository.findAllRequiredSubjects()
-                .stream()
-                .map(subjectMapper::toResponseDTO)
-                .collect(Collectors.toList());
     }
 
     @Override
     public SubjectResponseDTO update(Long id, SubjectRequestDTO dto) {
-        Subject subject = subjectRepository.findById(id)
+        repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Disciplina com ID " + id + " não encontrada"));
 
-        if (!subject.getCode().equals(dto.code()) && subjectRepository.findByCode(dto.code()).isPresent()) {
-            throw new DuplicateEntityException("Disciplina com código " + dto.code() + " já existe");
-        }
-
-        subject.setWorkload(dto.workload());
-        subject.setSemester(dto.semester());
-        subject.setOptative(dto.optative());
-        subject.setCredits(dto.credits());
-
-        Subject updated = subjectRepository.save(subject);
-        return subjectMapper.toResponseDTO(updated);
+        Subject subject = findEntityById(id);
+        mapper.updateEntity(dto, subject);
+        return toResponseDTO(repository.save(subject));
     }
 
     @Override
     public void delete(Long id) {
-        Subject subject = subjectRepository.findById(id)
+        Subject subject = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Disciplina com ID " + id + " não encontrada"));
 
-        if (subjectRepository.isUsedAsPrerequisite(subject)) {
+        if (repository.isUsedAsPrerequisite(subject)) {
             throw new InvalidOperationException(
                     "Não é possível remover essa disciplina pois é pré-requisito de outra");
         }
+    }
 
-        subjectRepository.delete(subject);
+    @Override
+    public SubjectResponseDTO findByCode(Integer code) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'findByCode'");
+    }
+
+    @Override
+    public List<SubjectResponseDTO> findBySemester(Integer semester) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'findBySemester'");
+    }
+
+    @Override
+    public List<SubjectResponseDTO> findByName(String name) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'findByName'");
+    }
+
+    @Override
+    public List<SubjectResponseDTO> findByProfessorId(Long professorId) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'findByProfessorId'");
+    }
+
+    @Override
+    public List<SubjectResponseDTO> findAllRequired() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'findAllRequired'");
     }
 
 }
