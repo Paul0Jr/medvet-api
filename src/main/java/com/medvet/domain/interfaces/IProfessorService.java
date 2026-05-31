@@ -21,7 +21,4 @@ public interface IProfessorService {
 
     void delete(Long id);
 
-    void assignSubject(Long professorId, Long subjectId);
-
-    void unassignSubject(Long professorId, Long subjectId);
 }

@@ -1,5 +1,6 @@
 package com.medvet.controller;
 
+import com.medvet.service.SubjectAssignmentService;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -24,10 +25,12 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/professors")
 public class ProfessorController {
 
+    private final SubjectAssignmentService subjectAssignmentService;
     private final IProfessorService professorService;
 
-    public ProfessorController(IProfessorService professorService) {
+    public ProfessorController(IProfessorService professorService, SubjectAssignmentService subjectAssignmentService) {
         this.professorService = professorService;
+        this.subjectAssignmentService = subjectAssignmentService;
     }
 
     @GetMapping
@@ -68,7 +71,7 @@ public class ProfessorController {
     public ResponseEntity<Void> assignSubject(
             @PathVariable Long id,
             @PathVariable Long subjectId) {
-        professorService.assignSubject(id, subjectId);
+        subjectAssignmentService.assignSubject(id, subjectId);
         return ResponseEntity.ok().build(); // 200
     }
 
@@ -76,7 +79,7 @@ public class ProfessorController {
     public ResponseEntity<Void> unassignSubject(
             @PathVariable Long id,
             @PathVariable Long subjectId) {
-        professorService.unassignSubject(id, subjectId);
+        subjectAssignmentService.unassignSubject(id, subjectId);
         return ResponseEntity.ok().build(); // 200
     }
 }

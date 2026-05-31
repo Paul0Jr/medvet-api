@@ -9,7 +9,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.medvet.domain.dto.request.ProfessorRequestDTO;
 import com.medvet.domain.dto.response.ProfessorResponseDTO;
 import com.medvet.domain.entity.Professor;
-import com.medvet.domain.entity.Subject;
 import com.medvet.domain.interfaces.IProfessorService;
 import com.medvet.exception.EntityNotFoundException;
 import com.medvet.mapper.ProfessorMapper;
@@ -21,7 +20,6 @@ import com.medvet.repository.SubjectRepository;
 public class ProfessorService implements IProfessorService {
 
     private final ProfessorRepository professorRepository;
-    private final SubjectRepository subjectRepository;
     private final ProfessorMapper professorMapper;
 
     public ProfessorService(
@@ -29,7 +27,6 @@ public class ProfessorService implements IProfessorService {
         SubjectRepository subjectRepository,
         ProfessorMapper professorMapper) {
         this.professorRepository = professorRepository;
-        this.subjectRepository = subjectRepository;
         this.professorMapper = professorMapper;
     }
 
@@ -92,27 +89,4 @@ public class ProfessorService implements IProfessorService {
             .collect(Collectors.toList());
     }
 
-    @Override
-    public void assignSubject(Long professorId, Long subjectId) {
-        Professor professor = professorRepository.findById(professorId)
-            .orElseThrow(() -> new EntityNotFoundException("Professor com ID " + professorId + " não encontrado"));
-
-        Subject subject = subjectRepository.findById(subjectId)
-            .orElseThrow(() -> new EntityNotFoundException("Disciplina com ID " + subjectId + " não encontrada"));
-
-        professor.addSubject(subject);
-        professorRepository.save(professor);
-    }
-
-    @Override
-    public void unassignSubject(Long professorId, Long subjectId) {
-        Professor professor = professorRepository.findById(professorId)
-            .orElseThrow(() -> new EntityNotFoundException("Professor com ID " + professorId + " não encontrado"));
-
-        Subject subject = subjectRepository.findById(subjectId)
-            .orElseThrow(() -> new EntityNotFoundException("Disciplina com ID " + subjectId + " não encontrada"));
-
-        professor.removeSubject(subject);
-        professorRepository.save(professor);
-    }
 }
