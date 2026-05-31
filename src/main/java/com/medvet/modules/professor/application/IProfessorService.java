@@ -2,6 +2,9 @@ package com.medvet.modules.professor.application;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import com.medvet.modules.professor.dto.request.ProfessorRequestDTO;
 import com.medvet.modules.professor.dto.response.ProfessorResponseDTO;
 
@@ -11,7 +14,7 @@ public interface IProfessorService {
 
     ProfessorResponseDTO findById(Long id);
 
-    List<ProfessorResponseDTO> findByName(String name);
+    Page<ProfessorResponseDTO> findAll(Pageable pageable);
 
     List<ProfessorResponseDTO> findBySubjectId(Long subjectId);
 

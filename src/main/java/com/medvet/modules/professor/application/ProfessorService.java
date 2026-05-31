@@ -11,81 +11,57 @@ import com.medvet.modules.professor.dto.request.ProfessorRequestDTO;
 import com.medvet.modules.professor.dto.response.ProfessorResponseDTO;
 import com.medvet.modules.professor.infrastructure.mapper.IProfessorMapper;
 import com.medvet.modules.professor.infrastructure.repository.ProfessorRepository;
-import com.medvet.modules.subject.infrastructure.repository.SubjectRepository;
-import com.medvet.shared.exception.EntityNotFoundException;
+import com.medvet.shared.utils.AbstractService;
 
 @Service
 @Transactional
-public class ProfessorService implements IProfessorService {
+public class ProfessorService extends AbstractService<Professor, ProfessorResponseDTO, ProfessorRepository>
+        implements IProfessorService {
 
-    private final ProfessorRepository professorRepository;
-    private final IProfessorMapper professorMapper;
+    private final IProfessorMapper mapper;
 
     public ProfessorService(
-        ProfessorRepository professorRepository,
-        SubjectRepository subjectRepository,
-        IProfessorMapper professorMapper) {
-        this.professorRepository = professorRepository;
-        this.professorMapper = professorMapper;
+            ProfessorRepository professorRepository,
+            IProfessorMapper mapper) {
+        super(professorRepository, "Professor");
+        this.mapper = mapper;
     }
 
     @Override
-    public ProfessorResponseDTO create(ProfessorRequestDTO dto) {
-        Professor professor = professorMapper.toEntity(dto);
-        Professor saved = professorRepository.save(professor);
-        return professorMapper.toResponseDTO(saved);
+    protected ProfessorResponseDTO toResponseDTO(Professor professor) {
+        return mapper.toResponseDTO(professor);
     }
 
     @Override
     public ProfessorResponseDTO findById(Long id) {
-        Professor professor = professorRepository.findById(id)
-            .orElseThrow(() -> new EntityNotFoundException("Professor com ID " + id + " não encontrado"));
-        return professorMapper.toResponseDTO(professor);
+        return toResponseDTO(findEntityById(id));
+    }
+
+    @Override
+    public ProfessorResponseDTO create(ProfessorRequestDTO dto) {
+        return toResponseDTO(repository.save(mapper.toEntity(dto)));
     }
 
     @Override
     public ProfessorResponseDTO update(Long id, ProfessorRequestDTO dto) {
-        Professor professor = professorRepository.findById(id)
-            .orElseThrow(() -> new EntityNotFoundException("Professor com ID " + id + " não encontrado"));
-
-        professor.setCode(dto.code());
-        professor.setName(dto.name());
-
-        Professor updated = professorRepository.save(professor);
-        return professorMapper.toResponseDTO(updated);
-    }
-
-    @Override
-    public void delete(Long id) {
-        Professor professor = professorRepository.findById(id)
-            .orElseThrow(() -> new EntityNotFoundException("Professor com ID " + id + " não encontrado"));
-
-        professor.getSubjects().clear();
-        professorRepository.delete(professor);
-    }
-
-    @Override
-    public List<ProfessorResponseDTO> findByName(String name) {
-        return professorRepository.findByName(name)
-            .stream()
-            .map(professorMapper::toResponseDTO)
-            .collect(Collectors.toList());
+        Professor professor = findEntityById(id);
+        mapper.updateEntity(dto, professor);
+        return toResponseDTO(repository.save(professor));
     }
 
     @Override
     public List<ProfessorResponseDTO> findBySubjectId(Long subjectId) {
-        return professorRepository.findBySubjectId(subjectId)
-            .stream()
-            .map(professorMapper::toResponseDTO)
-            .collect(Collectors.toList());
+        return repository.findBySubjectId(subjectId)
+                .stream()
+                .map(mapper::toResponseDTO)
+                .collect(Collectors.toList());
     }
 
     @Override
     public List<ProfessorResponseDTO> findAllWithSubjects() {
-        return professorRepository.findAllWithSubjects()
-            .stream()
-            .map(professorMapper::toResponseDTO)
-            .collect(Collectors.toList());
+        return repository.findAllWithSubjects()
+                .stream()
+                .map(mapper::toResponseDTO)
+                .collect(Collectors.toList());
     }
-
 }
