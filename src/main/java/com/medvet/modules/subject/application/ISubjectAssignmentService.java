@@ -1,4 +1,4 @@
-package com.medvet.modules.subject.domain.interfaces;
+package com.medvet.modules.subject.application;
 
 public interface ISubjectAssignmentService {
     void assignSubject(Long professorId, Long subjectId);

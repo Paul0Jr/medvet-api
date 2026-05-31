@@ -1,4 +1,4 @@
-package com.medvet.modules.professor.infraestuture.repository;
+package com.medvet.modules.professor.infrastructure.repository;
 
 import java.util.List;
 

@@ -7,12 +7,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.medvet.modules.professor.domain.entity.Professor;
-import com.medvet.modules.professor.domain.interfaces.IProfessorService;
 import com.medvet.modules.professor.dto.request.ProfessorRequestDTO;
 import com.medvet.modules.professor.dto.response.ProfessorResponseDTO;
-import com.medvet.modules.professor.infraestuture.mapper.ProfessorMapper;
-import com.medvet.modules.professor.infraestuture.repository.ProfessorRepository;
-import com.medvet.modules.subject.infraestuture.repository.SubjectRepository;
+import com.medvet.modules.professor.infrastructure.mapper.ProfessorMapper;
+import com.medvet.modules.professor.infrastructure.repository.ProfessorRepository;
+import com.medvet.modules.subject.infrastructure.repository.SubjectRepository;
 import com.medvet.shared.exception.EntityNotFoundException;
 
 @Service

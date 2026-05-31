@@ -3,8 +3,7 @@ package com.medvet.modules.subject.application;
 import org.springframework.stereotype.Service;
 
 import com.medvet.modules.subject.domain.entity.Subject;
-import com.medvet.modules.subject.domain.interfaces.IPrerequisiteService;
-import com.medvet.modules.subject.infraestuture.repository.SubjectRepository;
+import com.medvet.modules.subject.infrastructure.repository.SubjectRepository;
 import com.medvet.shared.exception.EntityNotFoundException;
 import com.medvet.shared.exception.InvalidOperationException;
 

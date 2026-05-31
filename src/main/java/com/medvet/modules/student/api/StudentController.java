@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.medvet.modules.student.domain.interfaces.IStudentService;
+import com.medvet.modules.student.application.IStudentService;
 import com.medvet.modules.student.dto.request.StudentRequestDTO;
 import com.medvet.modules.student.dto.response.StudentResponseDTO;
 

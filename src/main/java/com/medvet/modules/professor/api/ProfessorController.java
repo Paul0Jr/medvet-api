@@ -14,10 +14,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.medvet.modules.professor.domain.interfaces.IProfessorService;
+import com.medvet.modules.professor.application.IProfessorService;
 import com.medvet.modules.professor.dto.request.ProfessorRequestDTO;
 import com.medvet.modules.professor.dto.response.ProfessorResponseDTO;
-import com.medvet.modules.subject.domain.interfaces.ISubjectAssignmentService;
+import com.medvet.modules.subject.application.ISubjectAssignmentService;
 
 import jakarta.validation.Valid;
 

@@ -1,4 +1,4 @@
-package com.medvet.modules.subject.infraestuture.mapper;
+package com.medvet.modules.subject.infrastructure.mapper;
 
 import java.time.LocalDate;
 import java.util.Set;

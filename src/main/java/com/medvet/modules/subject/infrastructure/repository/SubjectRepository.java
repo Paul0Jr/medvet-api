@@ -1,4 +1,4 @@
-package com.medvet.modules.subject.infraestuture.repository;
+package com.medvet.modules.subject.infrastructure.repository;
 
 import java.util.List;
 import java.util.Optional;

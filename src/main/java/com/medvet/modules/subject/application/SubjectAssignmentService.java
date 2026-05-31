@@ -3,11 +3,10 @@ package com.medvet.modules.subject.application;
 import org.springframework.stereotype.Service;
 
 import com.medvet.modules.professor.domain.entity.Professor;
-import com.medvet.modules.professor.infraestuture.mapper.ProfessorMapper;
-import com.medvet.modules.professor.infraestuture.repository.ProfessorRepository;
+import com.medvet.modules.professor.infrastructure.mapper.ProfessorMapper;
+import com.medvet.modules.professor.infrastructure.repository.ProfessorRepository;
 import com.medvet.modules.subject.domain.entity.Subject;
-import com.medvet.modules.subject.domain.interfaces.ISubjectAssignmentService;
-import com.medvet.modules.subject.infraestuture.repository.SubjectRepository;
+import com.medvet.modules.subject.infrastructure.repository.SubjectRepository;
 import com.medvet.shared.exception.EntityNotFoundException;
 
 @Service

@@ -1,4 +1,4 @@
-package com.medvet.modules.subject.domain.interfaces;
+package com.medvet.modules.subject.application;
 
 import java.util.List;
 

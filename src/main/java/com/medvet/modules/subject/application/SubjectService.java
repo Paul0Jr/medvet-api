@@ -7,11 +7,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.medvet.modules.subject.domain.entity.Subject;
-import com.medvet.modules.subject.domain.interfaces.ISubjectService;
 import com.medvet.modules.subject.dto.request.SubjectRequestDTO;
 import com.medvet.modules.subject.dto.response.SubjectResponseDTO;
-import com.medvet.modules.subject.infraestuture.mapper.SubjectMapper;
-import com.medvet.modules.subject.infraestuture.repository.SubjectRepository;
+import com.medvet.modules.subject.infrastructure.mapper.SubjectMapper;
+import com.medvet.modules.subject.infrastructure.repository.SubjectRepository;
 import com.medvet.shared.exception.DuplicateEntityException;
 import com.medvet.shared.exception.EntityNotFoundException;
 import com.medvet.shared.exception.InvalidOperationException;

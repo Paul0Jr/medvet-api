@@ -1,4 +1,4 @@
-package com.medvet.modules.professor.infraestuture.mapper;
+package com.medvet.modules.professor.infrastructure.mapper;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
