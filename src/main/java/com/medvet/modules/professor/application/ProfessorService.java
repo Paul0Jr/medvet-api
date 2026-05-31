@@ -21,9 +21,9 @@ public class ProfessorService extends AbstractService<Professor, ProfessorRespon
     private final IProfessorMapper mapper;
 
     public ProfessorService(
-            ProfessorRepository professorRepository,
+            ProfessorRepository repository,
             IProfessorMapper mapper) {
-        super(professorRepository, "Professor");
+        super(repository, "Professor");
         this.mapper = mapper;
     }
 

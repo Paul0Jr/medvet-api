@@ -1,7 +1,5 @@
 package com.medvet.modules.student.api;
 
-import java.util.List;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -13,9 +11,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.medvet.modules.student.application.IStudentService;
 import com.medvet.modules.student.dto.request.StudentRequestDTO;
 import com.medvet.modules.student.dto.response.StudentResponseDTO;
+import com.medvet.modules.student.application.IStudentService;
 
 import jakarta.validation.Valid;
 
@@ -29,30 +27,21 @@ public class StudentController {
         this.studentService = studentService;
     }
 
-    @GetMapping
-    public List<StudentResponseDTO> findAll() {
-        return studentService.findAll();
-    }
-
     @GetMapping("/{id}")
-    public StudentResponseDTO findById(@PathVariable Long id) {
-        return studentService.findById(id);
+     public ResponseEntity<StudentResponseDTO> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(studentService.findById(id));
     }
 
     @PostMapping
-    public ResponseEntity<StudentResponseDTO> create(
-        @Valid @RequestBody StudentRequestDTO dto
-    ) {
-        StudentResponseDTO created = studentService.create(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    public ResponseEntity<StudentResponseDTO> create(@RequestBody @Valid StudentRequestDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(studentService.create(dto));
     }
 
     @PutMapping("/{id}")
-    public StudentResponseDTO update(
-        @PathVariable Long id,
-        @Valid @RequestBody StudentRequestDTO dto
-    ) {
-        return studentService.update(id, dto);
+    public ResponseEntity<StudentResponseDTO> update(
+            @PathVariable Long id,
+            @RequestBody @Valid StudentRequestDTO dto) {
+        return ResponseEntity.ok(studentService.update(id, dto));
     }
 
     @DeleteMapping("/{id}")
