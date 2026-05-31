@@ -1,6 +1,6 @@
 package com.medvet.controller;
 
-import com.medvet.service.SubjectAssignmentService;
+import com.medvet.domain.interfaces.ISubjectAssignmentService;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -25,10 +25,10 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/professors")
 public class ProfessorController {
 
-    private final SubjectAssignmentService subjectAssignmentService;
+    private final ISubjectAssignmentService subjectAssignmentService;
     private final IProfessorService professorService;
 
-    public ProfessorController(IProfessorService professorService, SubjectAssignmentService subjectAssignmentService) {
+    public ProfessorController(IProfessorService professorService, ISubjectAssignmentService subjectAssignmentService) {
         this.professorService = professorService;
         this.subjectAssignmentService = subjectAssignmentService;
     }

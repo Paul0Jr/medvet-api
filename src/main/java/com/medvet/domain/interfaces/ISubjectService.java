@@ -24,8 +24,4 @@ public interface ISubjectService {
     SubjectResponseDTO update(Long id, SubjectRequestDTO dto);
 
     void delete(Long id);
-
-    void addPrerequisite(Long subjectId, Long prerequisiteId);
-
-    void removePrerequisite(Long subjectId, Long prerequisiteId);
 }

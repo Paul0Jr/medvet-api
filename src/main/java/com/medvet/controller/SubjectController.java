@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.medvet.domain.dto.request.SubjectRequestDTO;
 import com.medvet.domain.dto.response.SubjectResponseDTO;
+import com.medvet.domain.interfaces.IPrerequisiteService;
 import com.medvet.domain.interfaces.ISubjectService;
 
 import jakarta.validation.Valid;
@@ -25,17 +26,18 @@ import jakarta.validation.Valid;
 public class SubjectController {
 
     private final ISubjectService subjectService;
+    private final IPrerequisiteService prerequisiteService;
 
-    public SubjectController(ISubjectService subjectService) {
+    public SubjectController(ISubjectService subjectService, IPrerequisiteService prerequisiteService) {
         this.subjectService = subjectService;
+        this.prerequisiteService = prerequisiteService;
     }
 
     @GetMapping
     public List<SubjectResponseDTO> findAll(
-        @RequestParam(required = false) Integer semester,
-        @RequestParam(required = false) String name,
-        @RequestParam(required = false) Long professorId
-    ) {
+            @RequestParam(required = false) Integer semester,
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) Long professorId) {
         if (semester != null) {
             return subjectService.findBySemester(semester);
         }
@@ -60,17 +62,15 @@ public class SubjectController {
 
     @PostMapping
     public ResponseEntity<SubjectResponseDTO> create(
-        @Valid @RequestBody SubjectRequestDTO dto
-    ) {
+            @Valid @RequestBody SubjectRequestDTO dto) {
         SubjectResponseDTO created = subjectService.create(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PutMapping("/{id}")
     public SubjectResponseDTO update(
-        @PathVariable Long id,
-        @Valid @RequestBody SubjectRequestDTO dto
-    ) {
+            @PathVariable Long id,
+            @Valid @RequestBody SubjectRequestDTO dto) {
         return subjectService.update(id, dto);
     }
 
@@ -82,19 +82,17 @@ public class SubjectController {
 
     @PostMapping("/{id}/prerequisites/{prereqId}")
     public ResponseEntity<Void> addPrerequisite(
-        @PathVariable Long id,
-        @PathVariable Long prereqId
-    ) {
-        subjectService.addPrerequisite(id, prereqId);
+            @PathVariable Long id,
+            @PathVariable Long prereqId) {
+        prerequisiteService.addPrerequisite(id, prereqId);
         return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/{id}/prerequisites/{prereqId}")
     public ResponseEntity<Void> removePrerequisite(
-        @PathVariable Long id,
-        @PathVariable Long prereqId
-    ) {
-        subjectService.removePrerequisite(id, prereqId);
+            @PathVariable Long id,
+            @PathVariable Long prereqId) {
+        prerequisiteService.removePrerequisite(id, prereqId);
         return ResponseEntity.ok().build();
     }
 }

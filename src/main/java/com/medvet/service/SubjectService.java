@@ -116,31 +116,4 @@ public class SubjectService implements ISubjectService {
         subjectRepository.delete(subject);
     }
 
-    @Override
-    public void addPrerequisite(Long subjectId, Long prerequisiteId) {
-        Subject subject = subjectRepository.findById(subjectId)
-                .orElseThrow(() -> new EntityNotFoundException("Disciplina com ID " + subjectId + " não encontrada"));
-
-        Subject prerequisite = subjectRepository.findById(prerequisiteId)
-                .orElseThrow(() -> new EntityNotFoundException("Pré-requisito com ID " + prerequisiteId + " não encontrado"));
-
-        if (subjectId.equals(prerequisiteId)) {
-            throw new InvalidOperationException("Uma disciplina não pode ser pré-requisito de si mesma");
-        }
-
-        subject.addPrerequisite(prerequisite);
-        subjectRepository.save(subject);
-    }
-
-    @Override
-    public void removePrerequisite(Long subjectId, Long prerequisiteId) {
-        Subject subject = subjectRepository.findById(subjectId)
-                .orElseThrow(() -> new EntityNotFoundException("Disciplina com ID " + subjectId + " não encontrada"));
-
-        Subject prerequisite = subjectRepository.findById(prerequisiteId)
-                .orElseThrow(() -> new EntityNotFoundException("Pré-requisito com ID " + prerequisiteId + " não encontrado"));
-
-        subject.removePrerequisite(prerequisite);
-        subjectRepository.save(subject);
-    }
 }
