@@ -17,14 +17,15 @@ import com.medvet.shared.utils.AbstractService;
 @Transactional
 public class ProfessorService extends AbstractService<Professor, ProfessorResponseDTO, ProfessorRepository>
         implements IProfessorService {
-
+    private Professor professor;
     private final IProfessorMapper mapper;
 
     public ProfessorService(
             ProfessorRepository repository,
-            IProfessorMapper mapper) {
+            IProfessorMapper mapper, Professor professor) {
         super(repository, "Professor");
         this.mapper = mapper;
+        this.professor = professor;
     }
 
     @Override
@@ -38,13 +39,21 @@ public class ProfessorService extends AbstractService<Professor, ProfessorRespon
     }
 
     @Override
+    public List<ProfessorResponseDTO> findByName(String name) {
+        return repository.findByName(name)
+                .stream()
+                .map(mapper::toResponseDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public ProfessorResponseDTO create(ProfessorRequestDTO dto) {
         return toResponseDTO(repository.save(mapper.toEntity(dto)));
     }
 
     @Override
     public ProfessorResponseDTO update(Long id, ProfessorRequestDTO dto) {
-        Professor professor = findEntityById(id);
+        professor = findEntityById(id);
         mapper.updateEntity(dto, professor);
         return toResponseDTO(repository.save(professor));
     }
@@ -64,4 +73,5 @@ public class ProfessorService extends AbstractService<Professor, ProfessorRespon
                 .map(mapper::toResponseDTO)
                 .collect(Collectors.toList());
     }
+
 }

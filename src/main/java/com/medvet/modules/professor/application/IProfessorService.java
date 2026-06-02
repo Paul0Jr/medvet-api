@@ -16,6 +16,8 @@ public interface IProfessorService {
 
     Page<ProfessorResponseDTO> findAll(Pageable pageable);
 
+    List<ProfessorResponseDTO> findByName (String name);
+
     List<ProfessorResponseDTO> findBySubjectId(Long subjectId);
 
     List<ProfessorResponseDTO> findAllWithSubjects();
