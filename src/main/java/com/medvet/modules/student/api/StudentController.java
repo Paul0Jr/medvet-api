@@ -17,6 +17,7 @@ import com.medvet.modules.student.application.IStudentService;
 
 import jakarta.validation.Valid;
 
+
 @RestController
 @RequestMapping("/api/students")
 public class StudentController {
@@ -31,6 +32,12 @@ public class StudentController {
      public ResponseEntity<StudentResponseDTO> findById(@PathVariable Long id) {
         return ResponseEntity.ok(studentService.findById(id));
     }
+
+    @GetMapping("/email/{email}")
+    public ResponseEntity<StudentResponseDTO> findByEmail(@PathVariable String email) {
+        return ResponseEntity.ok(studentService.findByEmail(email));
+    }
+    
 
     @PostMapping
     public ResponseEntity<StudentResponseDTO> create(@RequestBody @Valid StudentRequestDTO dto) {
