@@ -22,7 +22,7 @@ public interface ISubjectService {
 
     List<SubjectResponseDTO> findByName(String name);
 
-    List<SubjectResponseDTO> findByProfessorId(Long professorId);
+    SubjectResponseDTO findByProfessorId(Long professorId);
 
     List<SubjectResponseDTO> findAllRequired();
 

@@ -1,6 +1,7 @@
 package com.medvet.modules.subject.application;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,7 +13,6 @@ import com.medvet.modules.subject.infrastructure.mapper.ISubjectMapper;
 import com.medvet.modules.subject.infrastructure.repository.SubjectRepository;
 import com.medvet.shared.exception.DuplicateEntityException;
 import com.medvet.shared.exception.EntityNotFoundException;
-import com.medvet.shared.exception.InvalidOperationException;
 import com.medvet.shared.utils.AbstractService;
 
 @Service
@@ -20,11 +20,13 @@ import com.medvet.shared.utils.AbstractService;
 public class SubjectService extends AbstractService<Subject, SubjectResponseDTO, SubjectRepository>
         implements ISubjectService {
 
+    private Subject subject;
     private final ISubjectMapper mapper;
 
-    public SubjectService(SubjectRepository subjectRepository, ISubjectMapper mapper) {
+    public SubjectService(SubjectRepository subjectRepository, ISubjectMapper mapper, Subject subject) {
         super(subjectRepository, "Subject");
         this.mapper = mapper;
+        this.subject = subject;
     }
 
     @Override
@@ -50,51 +52,49 @@ public class SubjectService extends AbstractService<Subject, SubjectResponseDTO,
     public SubjectResponseDTO update(Long id, SubjectRequestDTO dto) {
         repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Disciplina com ID " + id + " não encontrada"));
-
-        Subject subject = findEntityById(id);
+        subject = findEntityById(id);
         mapper.updateEntity(dto, subject);
         return toResponseDTO(repository.save(subject));
     }
 
     @Override
-    public void delete(Long id) {
-        Subject subject = repository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Disciplina com ID " + id + " não encontrada"));
-
-        if (repository.isUsedAsPrerequisite(subject)) {
-            throw new InvalidOperationException(
-                    "Não é possível remover essa disciplina pois é pré-requisito de outra");
-        }
-    }
-
-    @Override
     public SubjectResponseDTO findByCode(Integer code) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findByCode'");
+        subject = repository.findByCode(code)
+                .orElseThrow(() -> new EntityNotFoundException("Disciplina com código " + code + " não encontrada"));
+        return mapper.toResponseDTO(subject);
+
     }
 
     @Override
     public List<SubjectResponseDTO> findBySemester(Integer semester) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findBySemester'");
+        return repository.findBySemester(semester)
+                .stream()
+                .map(mapper::toResponseDTO)
+                .collect(Collectors.toList());
     }
 
     @Override
     public List<SubjectResponseDTO> findByName(String name) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findByName'");
+        return repository.findByName(name)
+                .stream()
+                .map(mapper::toResponseDTO)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public List<SubjectResponseDTO> findByProfessorId(Long professorId) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findByProfessorId'");
+    public SubjectResponseDTO findByProfessorId(Long professorId) {
+        subject = repository.findByProfessorId(professorId)
+                .orElseThrow(
+                        () -> new EntityNotFoundException("Disciplina com código " + professorId + " não encontrada"));
+        return mapper.toResponseDTO(subject);
     }
 
     @Override
     public List<SubjectResponseDTO> findAllRequired() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findAllRequired'");
+        return repository.findAllRequired()
+                .stream()
+                .map(mapper::toResponseDTO)
+                .collect(Collectors.toList());
     }
 
 }

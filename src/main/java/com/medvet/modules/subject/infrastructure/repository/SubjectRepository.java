@@ -21,10 +21,10 @@ public interface SubjectRepository extends JpaRepository<Subject, Long> {
     List<Subject> findByName(@Param("name") String name);
 
     @Query("SELECT s FROM Subject s JOIN s.professors p WHERE p.id = :professorId")
-    List<Subject> findByProfessorId(@Param("professorId") Long professorId);
+    Optional<Subject> findByProfessorId(@Param("professorId") Long professorId);
 
     @Query("SELECT s FROM Subject s WHERE s.optative = false ORDER BY s.semester ASC")
-    List<Subject> findAllRequiredSubjects();
+    List<Subject> findAllRequired();
 
     @Query("SELECT COUNT(s) > 0 FROM Subject s WHERE :subject MEMBER OF s.prerequisites")
     boolean isUsedAsPrerequisite(@Param("subject") Subject subject);
