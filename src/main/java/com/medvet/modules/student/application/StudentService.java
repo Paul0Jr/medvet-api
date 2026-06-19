@@ -16,13 +16,11 @@ import com.medvet.shared.utils.AbstractService;
 public class StudentService extends AbstractService<Student, StudentResponseDTO, StudentRepository>
         implements IStudentService {
     
-    private Student student;
     private final IStudentMapper mapper;
 
-    public StudentService(StudentRepository repository, IStudentMapper mapper, Student student) {
+    public StudentService(StudentRepository repository, IStudentMapper mapper) {
         super(repository, "Student");
         this.mapper = mapper;
-        this.student = student;
     }
 
     @Override
@@ -37,10 +35,9 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
 
     @Override
     public StudentResponseDTO findByEmail(String email) {
-        student = repository.findByEmail(email)
+        Student student = repository.findByEmail(email)
                 .orElseThrow(() -> new EntityNotFoundException("Aluno com email " + email + " não encontrado"));
         return mapper.toResponseDTO(student);
-
     }
 
     @Override
