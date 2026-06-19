@@ -1,6 +1,7 @@
 package com.medvet.modules.professor.infrastructure.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -20,4 +21,6 @@ public interface ProfessorRepository extends JpaRepository<Professor, Long> {
 
     @Query("SELECT DISTINCT p FROM Professor p LEFT JOIN p.subjects")
     List<Professor> findAllWithSubjects();
+
+    Optional<Professor> findByCode(Integer code);
 }
