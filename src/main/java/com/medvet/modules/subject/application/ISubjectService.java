@@ -18,6 +18,8 @@ public interface ISubjectService {
 
     Page<SubjectResponseDTO> findAll(Pageable pageable);
 
+    List<SubjectResponseDTO> findAll();
+
     List<SubjectResponseDTO> findBySemester(Integer semester);
 
     List<SubjectResponseDTO> findByName(String name);

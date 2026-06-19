@@ -20,13 +20,11 @@ import com.medvet.shared.utils.AbstractService;
 public class SubjectService extends AbstractService<Subject, SubjectResponseDTO, SubjectRepository>
         implements ISubjectService {
 
-    private Subject subject;
     private final ISubjectMapper mapper;
 
-    public SubjectService(SubjectRepository subjectRepository, ISubjectMapper mapper, Subject subject) {
+    public SubjectService(SubjectRepository subjectRepository, ISubjectMapper mapper) {
         super(subjectRepository, "Subject");
         this.mapper = mapper;
-        this.subject = subject;
     }
 
     @Override
@@ -52,14 +50,14 @@ public class SubjectService extends AbstractService<Subject, SubjectResponseDTO,
     public SubjectResponseDTO update(Long id, SubjectRequestDTO dto) {
         repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Disciplina com ID " + id + " não encontrada"));
-        subject = findEntityById(id);
+        Subject subject = findEntityById(id);
         mapper.updateEntity(dto, subject);
         return toResponseDTO(repository.save(subject));
     }
 
     @Override
     public SubjectResponseDTO findByCode(Integer code) {
-        subject = repository.findByCode(code)
+        Subject subject = repository.findByCode(code)
                 .orElseThrow(() -> new EntityNotFoundException("Disciplina com código " + code + " não encontrada"));
         return mapper.toResponseDTO(subject);
 
@@ -83,15 +81,23 @@ public class SubjectService extends AbstractService<Subject, SubjectResponseDTO,
 
     @Override
     public SubjectResponseDTO findByProfessorId(Long professorId) {
-        subject = repository.findByProfessorId(professorId)
+        Subject subject = repository.findByProfessorId(professorId)
                 .orElseThrow(
-                        () -> new EntityNotFoundException("Disciplina com código " + professorId + " não encontrada"));
+                        () -> new EntityNotFoundException("Disciplina com código de professor " + professorId + " não encontrada"));
         return mapper.toResponseDTO(subject);
     }
 
     @Override
     public List<SubjectResponseDTO> findAllRequired() {
         return repository.findAllRequired()
+                .stream()
+                .map(mapper::toResponseDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<SubjectResponseDTO> findAll() {
+        return repository.findAll()
                 .stream()
                 .map(mapper::toResponseDTO)
                 .collect(Collectors.toList());
