@@ -11,21 +11,21 @@ import com.medvet.modules.professor.dto.request.ProfessorRequestDTO;
 import com.medvet.modules.professor.dto.response.ProfessorResponseDTO;
 import com.medvet.modules.professor.infrastructure.mapper.IProfessorMapper;
 import com.medvet.modules.professor.infrastructure.repository.ProfessorRepository;
+import com.medvet.shared.exception.DuplicateEntityException;
+import com.medvet.shared.exception.EntityNotFoundException;
 import com.medvet.shared.utils.AbstractService;
 
 @Service
 @Transactional
 public class ProfessorService extends AbstractService<Professor, ProfessorResponseDTO, ProfessorRepository>
         implements IProfessorService {
-    private Professor professor;
     private final IProfessorMapper mapper;
 
     public ProfessorService(
             ProfessorRepository repository,
-            IProfessorMapper mapper, Professor professor) {
+            IProfessorMapper mapper) {
         super(repository, "Professor");
         this.mapper = mapper;
-        this.professor = professor;
     }
 
     @Override
@@ -48,12 +48,22 @@ public class ProfessorService extends AbstractService<Professor, ProfessorRespon
 
     @Override
     public ProfessorResponseDTO create(ProfessorRequestDTO dto) {
+        if (repository.findByCode(dto.code()).isPresent()) {
+            throw new DuplicateEntityException("Professor com código " + dto.code() + " já existe");
+        }
         return toResponseDTO(repository.save(mapper.toEntity(dto)));
     }
 
     @Override
+    public ProfessorResponseDTO findByCode(Integer code) {
+        Professor professor = repository.findByCode(code)
+                .orElseThrow(() -> new EntityNotFoundException("Professor com código " + code + " não encontrado"));
+        return mapper.toResponseDTO(professor);
+    }
+
+    @Override
     public ProfessorResponseDTO update(Long id, ProfessorRequestDTO dto) {
-        professor = findEntityById(id);
+        Professor professor = findEntityById(id);
         mapper.updateEntity(dto, professor);
         return toResponseDTO(repository.save(professor));
     }

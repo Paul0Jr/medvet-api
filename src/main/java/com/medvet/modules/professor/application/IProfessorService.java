@@ -22,6 +22,8 @@ public interface IProfessorService {
 
     List<ProfessorResponseDTO> findAllWithSubjects();
 
+    ProfessorResponseDTO findByCode(Integer code);
+
     ProfessorResponseDTO update(Long id, ProfessorRequestDTO dto);
 
     void delete(Long id);
