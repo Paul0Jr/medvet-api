@@ -9,6 +9,9 @@ public record ProfessorResponseDTO(
     Long id,
     Integer code,
     String name,
+    String status,
+    String position,
+    String email,
     LocalDate created_at,
     Set<SubjectMinimalDTO> subjects
 ) {}

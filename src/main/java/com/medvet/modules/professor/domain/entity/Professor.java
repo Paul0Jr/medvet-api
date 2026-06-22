@@ -16,13 +16,17 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table (name = "professor")
+@Table(name = "professor")
 @Getter
 @Setter
+@AllArgsConstructor
+@NoArgsConstructor
 public class Professor {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -35,6 +39,15 @@ public class Professor {
     private String name;
 
     @Column(nullable = false)
+    private String status;
+
+    @Column(nullable = false)
+    private String position;
+
+    @Column(nullable = false)
+    private String email;
+
+    @Column(nullable = false)
     private LocalDate created_at;
 
     @Column(nullable = false)
@@ -42,28 +55,18 @@ public class Professor {
 
     @ManyToMany
     @JoinTable(
-        name = "professor_subject",
-        joinColumns = @JoinColumn(name = "professor_id"),
-        inverseJoinColumns = @JoinColumn(name = "subject_id")
+            name = "professor_subject",
+            joinColumns = @JoinColumn(name = "professor_id"),
+            inverseJoinColumns = @JoinColumn(name = "subject_id")
     )
     private Set<Subject> subjects = new LinkedHashSet<>();
 
-    public Professor() {
-    }
-
-    public Professor(Integer code, String name, LocalDate created_at, LocalDateTime updated_at) {
-        this.code = code;
-        this.name = name;
-        this.created_at = created_at;
-        this.updated_at = updated_at;
-    }
-
-    public void addSubject(Subject subject){
+    public void addSubject(Subject subject) {
         subjects.add(subject);
         subject.getProfessors().add(this);
     }
 
-    public void removeSubject(Subject subject){
+    public void removeSubject(Subject subject) {
         subjects.remove(subject);
         subject.getProfessors().remove(this);
     }

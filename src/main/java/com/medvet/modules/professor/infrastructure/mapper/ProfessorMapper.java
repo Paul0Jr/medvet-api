@@ -26,17 +26,24 @@ public class ProfessorMapper implements IProfessorMapper {
                 professor.getId(),
                 professor.getCode(),
                 professor.getName(),
+                professor.getStatus(),
+                professor.getPosition(),
+                professor.getEmail(),
                 professor.getCreated_at(),
                 subjects);
     }
 
     @Override
     public Professor toEntity(ProfessorRequestDTO dto) {
-        return new Professor(
-                dto.code(),
-                dto.name(),
-                LocalDate.now(),
-                LocalDateTime.now());
+        Professor professor = new Professor();
+        professor.setCode(dto.code());
+        professor.setName(dto.name());
+        professor.setStatus(dto.status());
+        professor.setPosition(dto.position());
+        professor.setEmail(dto.email());
+        professor.setCreated_at(LocalDate.now());
+        professor.setUpdated_at(LocalDateTime.now());
+        return professor;
     }
 
     @Override
@@ -45,6 +52,12 @@ public class ProfessorMapper implements IProfessorMapper {
             professor.setName(dto.name());
         if (dto.code() != null)
             professor.setCode(dto.code());
+        if (dto.status() != null)
+            professor.setStatus(dto.status());
+        if (dto.position() != null)
+            professor.setPosition(dto.position());
+        if (dto.email() != null)
+            professor.setEmail(dto.email());
 
         professor.setUpdated_at(LocalDateTime.now());
     }
