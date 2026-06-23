@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gerenciamento de professores e alocação de disciplinas do curso de Medicina Veterinária.">
+    <title>Professores - Medvet System</title>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <header>
+        <a href="/" class="logo" id="nav-logo">
+            Medvet System
+        </a>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="/" id="link-home">Home</a></li>
+                <li><a href="/grade" id="link-grade">Grade Curricular</a></li>
+                <li><a href="/professores" class="active" id="link-professores">Docentes</a></li>
+                <li><a href="/login" id="link-login">Entrar</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="professors-container">
+        <section class="professors-header">
+            <h1 id="professors-title">Gerenciamento de Docentes</h1>
+            <p id="professors-subtitle">Cadastre docentes e gerencie suas alocações nas disciplinas do curso de Medicina Veterinária.</p>
+            <div style="margin-top: 1.5rem;">
+                <button type="button" id="btn-toggle-edit-mode" class="btn" style="background: var(--surface); border: 1px solid var(--border); color: var(--text-primary); transition: all 0.2s;">Ativar Modo de Edição</button>
+            </div>
+        </section>
+
+        <!-- Feedback Messages -->
+        <div th:if="${successMessage}" class="alert alert-success" role="alert" id="alert-success">
+            <span th:text="${successMessage}">Mensagem de sucesso.</span>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger" role="alert" id="alert-error">
+            <span th:text="${errorMessage}">Mensagem de erro.</span>
+        </div>
+
+        <div class="professors-grid edit-mode-hidden">
+            <!-- Left Side: Forms -->
+            <div class="forms-aside">
+                <!-- Form: Create Professor -->
+                <div class="form-card" id="card-new-professor">
+                    <h2>Cadastrar Novo Professor</h2>
+                    <form th:action="@{/professores}" th:object="${professorForm}" method="post">
+                        <div class="form-group">
+                            <label for="professor-code">Código do Professor (Inteiro)</label>
+                            <input type="number" id="professor-code" th:field="*{code}" class="form-control" placeholder="Ex: 1001" required />
+                            <div class="field-error" th:if="${#fields.hasErrors('code')}" th:errors="*{code}">Erro no código</div>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="professor-name">Nome do Professor</label>
+                            <input type="text" id="professor-name" th:field="*{name}" class="form-control" placeholder="Ex: Dr. Silva" required />
+                            <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Erro no nome</div>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="professor-email">E-mail do Professor</label>
+                            <input type="email" id="professor-email" th:field="*{email}" class="form-control" placeholder="Ex: silva@medvet.edu" required />
+                            <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Erro no e-mail</div>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="professor-position">Cargo</label>
+                            <select id="professor-position" th:field="*{position}" class="form-control" required>
+                                <option value="Adjunto">Adjunto</option>
+                                <option value="Temporario">Temporario</option>
+                                <option value="Associado">Associado</option>
+                                <option value="Auxiliar">Auxiliar</option>
+                                <option value="Assistente">Assistente</option>
+                            </select>
+                            <div class="field-error" th:if="${#fields.hasErrors('position')}" th:errors="*{position}">Erro no cargo</div>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="professor-status">Titulação</label>
+                            <input type="text" id="professor-status" th:field="*{status}" class="form-control" placeholder="Ex: Doutor, Mestre" required />
+                            <div class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}">Erro no status</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block" id="btn-save-professor" style="margin-top: 1.5rem;">Cadastrar</button>
+                    </form>
+                </div>
+
+                <!-- Form: Associate Professor to Subject -->
+                <div class="form-card" id="card-assign-subject" style="margin-top: 2rem;">
+                    <h2>Associar Professor a Disciplina</h2>
+                    <form th:action="@{/professores/associar}" method="post">
+                        <div class="form-group">
+                            <label for="select-professor">Professor</label>
+                            <select name="professorId" id="select-professor" class="form-control" required>
+                                <option value="" disabled selected>Selecione um professor...</option>
+                                <option th:each="prof : ${professors}" th:value="${prof.id}" th:text="${prof.code + ' - ' + prof.name}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="select-subject">Disciplina</label>
+                            <select name="subjectId" id="select-subject" class="form-control" required>
+                                <option value="" disabled selected>Selecione uma disciplina...</option>
+                                <option th:each="sub : ${subjects}" th:value="${sub.id}" th:text="${sub.code + ' - ' + sub.name}"></option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block" id="btn-assign" style="margin-top: 1.5rem;">Associar</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Side: Teachers Table -->
+            <div class="table-area">
+                <div class="table-card" id="card-professors-list">
+                    <h2>Professores Cadastrados</h2>
+                    <!-- Barra de Busca -->
+                    <div class="search-bar-container">
+                        <div class="search-input-wrapper">
+                            <input type="text" id="search-professor-input" class="form-control search-input" placeholder="Buscar professor por nome, código, e-mail, cargo ou disciplina..." autocomplete="off" />
+                            <button type="button" id="clear-search-btn" class="clear-search-btn" title="Limpar busca">&times;</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="premium-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 10%;">Código</th>
+                                    <th style="width: 25%;">Nome</th>
+                                    <th style="width: 15%;">Cargo</th>
+                                    <th style="width: 20%;">E-mail</th>
+                                    <th style="width: 10%;">Titulação</th>
+                                    <th style="width: 15%;">Disciplinas Associadas</th>
+                                    <th style="width: 10%;">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${professors.isEmpty()}">
+                                    <td colspan="7" class="empty-table-state">Nenhum professor cadastrado até o momento.</td>
+                                </tr>
+                                <tr th:each="prof : ${professors}" th:id="'row-professor-' + ${prof.id}" th:data-id="${prof.id}">
+                                    <td class="prof-code" th:text="${prof.code}">1001</td>
+                                    <td class="prof-name" th:text="${prof.name}" style="font-weight: 600;">Dr. Silva</td>
+                                    <td class="prof-position" th:text="${prof.position}">Adjunto</td>
+                                    <td class="prof-email" th:text="${prof.email}">silva@medvet.edu</td>
+                                    <td>
+                                        <span class="prof-status status-badge status-neutral" th:text="${prof.status}">Doutor</span>
+                                    </td>
+                                    <td>
+                                        <div th:if="${prof.subjects == null || prof.subjects.isEmpty()}" class="no-subjects">
+                                            Nenhuma disciplina associada.
+                                        </div>
+                                        <div th:unless="${prof.subjects == null || prof.subjects.isEmpty()}" class="teacher-subjects-list">
+                                            <span th:each="sub : ${prof.subjects}" class="teacher-subject-tag" th:id="'tag-association-' + ${prof.id} + '-' + ${sub.id}">
+                                                <span th:text="${sub.code + ' - ' + sub.name}">VET101 - Anatomia</span>
+                                                <form th:action="@{/professores/desassociar}" method="post" style="display:inline;">
+                                                    <input type="hidden" name="professorId" th:value="${prof.id}" />
+                                                    <input type="hidden" name="subjectId" th:value="${sub.id}" />
+                                                    <button type="submit" class="btn-unassign" title="Desassociar disciplina" aria-label="Desassociar disciplina">
+                                                        &times;
+                                                    </button>
+                                                </form>
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn-edit-professor" th:data-id="${prof.id}" onclick="openEditProfessorModal(this)"
+                                                style="background: transparent; border: 1px solid var(--border); color: var(--text-primary); padding: 0.35rem 0.7rem; font-size: 0.8rem; border-radius: 6px; cursor: pointer; transition: var(--transition);"
+                                                onmouseover="this.style.borderColor='var(--primary)'; this.style.color='var(--primary)';"
+                                                onmouseout="this.style.borderColor='var(--border)'; this.style.color='var(--text-primary)';">
+                                            Editar
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Overlay para Edição de Professor -->
+    <div id="professor-modal" class="modal-overlay" onclick="closeModalOnBackdrop(event)">
+        <div class="modal-container" role="dialog" aria-modal="true" aria-labelledby="modal-professor-title" style="max-width: 500px;">
+            <div class="modal-header">
+                <div class="modal-title-area">
+                    <span id="modal-professor-code" class="subject-code-badge modal-title-code">1000</span>
+                    <h2 id="modal-professor-title" class="modal-title">Editar Professor</h2>
+                </div>
+                <button type="button" class="modal-close" onclick="closeProfessorModal()" aria-label="Fechar Modal">&times;</button>
+            </div>
+            
+            <form th:action="@{/professores/editar}" th:object="${editProfessorForm}" method="post">
+                <div class="modal-body" style="padding-top: 1rem;">
+                    <input type="hidden" id="edit-professor-id" name="id" />
+                    
+                    <div class="form-group">
+                        <label for="edit-professor-code">Código do Professor (Inteiro)</label>
+                        <input type="number" id="edit-professor-code" th:field="*{code}" class="form-control" placeholder="Ex: 1001" required />
+                    </div>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label for="edit-professor-name">Nome do Professor</label>
+                        <input type="text" id="edit-professor-name" th:field="*{name}" class="form-control" placeholder="Ex: Dr. Silva" required />
+                    </div>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label for="edit-professor-email">E-mail do Professor</label>
+                        <input type="email" id="edit-professor-email" th:field="*{email}" class="form-control" placeholder="Ex: silva@medvet.edu" required />
+                    </div>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label for="edit-professor-position">Cargo</label>
+                        <select id="edit-professor-position" th:field="*{position}" class="form-control" required>
+                            <option value="Adjunto">Adjunto</option>
+                            <option value="Temporario">Temporario</option>
+                            <option value="Associado">Associado</option>
+                            <option value="Auxiliar">Auxiliar</option>
+                            <option value="Assistente">Assistente</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label for="edit-professor-status">Titulação</label>
+                        <input type="text" id="edit-professor-status" th:field="*{status}" class="form-control" placeholder="Ex: Doutor, Mestre" required />
+                    </div>
+                </div>
+                <div class="modal-footer" style="gap: 0.5rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeProfessorModal()" style="background: transparent; border: 1px solid var(--border); color: var(--text-primary);">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btn-update-professor">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- Pure Javascript Logic -->
+    <script>
+        // Helper function for edit mode status
+        function isEditModeActive() {
+            return localStorage.getItem('professorsEditModeActive') === 'true';
+        }
+
+        const professorModal = document.getElementById('professor-modal');
+
+        function openEditProfessorModal(button) {
+            const professorId = button.getAttribute('data-id');
+            const row = document.getElementById('row-professor-' + professorId);
+            
+            // Extract data from the row
+            const code = row.querySelector('.prof-code').textContent;
+            const name = row.querySelector('.prof-name').textContent;
+            const position = row.querySelector('.prof-position').textContent;
+            const email = row.querySelector('.prof-email').textContent;
+            const status = row.querySelector('.prof-status').textContent;
+
+            // Populate form
+            document.getElementById('edit-professor-id').value = professorId;
+            document.getElementById('modal-professor-code').textContent = code;
+            document.getElementById('edit-professor-code').value = code;
+            document.getElementById('edit-professor-name').value = name;
+            document.getElementById('edit-professor-email').value = email;
+            document.getElementById('edit-professor-position').value = position;
+            document.getElementById('edit-professor-status').value = status;
+
+            // Show modal
+            professorModal.classList.add('active');
+            document.addEventListener('keydown', handleEscapeKey);
+        }
+
+        function closeProfessorModal() {
+            professorModal.classList.remove('active');
+            document.removeEventListener('keydown', handleEscapeKey);
+        }
+
+        function closeModalOnBackdrop(event) {
+            if (event.target === professorModal) {
+                closeProfessorModal();
+            }
+        }
+
+        function handleEscapeKey(event) {
+            if (event.key === 'Escape') {
+                closeProfessorModal();
+            }
+        }
+
+        // Auto-dismiss alert messages after 4 seconds
+        document.addEventListener('DOMContentLoaded', () => {
+            const successAlert = document.getElementById('alert-success');
+            const errorAlert = document.getElementById('alert-error');
+            
+            const fadeOutAndRemove = (element) => {
+                if (element) {
+                    element.style.transition = 'opacity 0.5s ease-out';
+                    setTimeout(() => {
+                        element.style.opacity = '0';
+                        setTimeout(() => {
+                            element.remove();
+                        }, 500); // Wait for transition
+                    }, 4000); // Display time: 4 seconds
+                }
+            };
+            
+            fadeOutAndRemove(successAlert);
+            fadeOutAndRemove(errorAlert);
+
+            // Real-time search/filtering for professors
+            const searchInput = document.getElementById('search-professor-input');
+            const clearBtn = document.getElementById('clear-search-btn');
+            const tbody = document.querySelector('.premium-table tbody');
+            
+            if (searchInput && clearBtn && tbody) {
+                const tableRows = tbody.querySelectorAll('tr');
+                
+                // Create an empty search result row to show when no matches are found
+                const emptySearchRow = document.createElement('tr');
+                emptySearchRow.className = 'empty-search-row';
+                emptySearchRow.style.display = 'none';
+                emptySearchRow.innerHTML = '<td colspan="7" class="empty-table-state" style="text-align: center; padding: 2rem; color: var(--text-secondary);">Nenhum professor encontrado para a busca realizada.</td>';
+                tbody.appendChild(emptySearchRow);
+
+                searchInput.addEventListener('input', () => {
+                    const query = searchInput.value.toLowerCase().trim();
+                    if (query === '') {
+                        clearBtn.style.display = 'none';
+                        tableRows.forEach(row => row.style.display = '');
+                        emptySearchRow.style.display = 'none';
+                        return;
+                    }
+                    
+                    clearBtn.style.display = 'block';
+                    let visibleCount = 0;
+                    
+                    tableRows.forEach(row => {
+                        // Skip if it's the database empty state row
+                        if (row.querySelector('.empty-table-state')) {
+                            row.style.display = 'none';
+                            return;
+                        }
+                        
+                        const code = row.querySelector('.prof-code')?.textContent.toLowerCase() || '';
+                        const name = row.querySelector('.prof-name')?.textContent.toLowerCase() || '';
+                        const position = row.querySelector('.prof-position')?.textContent.toLowerCase() || '';
+                        const email = row.querySelector('.prof-email')?.textContent.toLowerCase() || '';
+                        const status = row.querySelector('.prof-status')?.textContent.toLowerCase() || '';
+                        
+                        // Get associated subjects tag texts
+                        const subjectTags = Array.from(row.querySelectorAll('.teacher-subject-tag span')).map(span => span.textContent.toLowerCase()).join(' ');
+                        
+                        if (code.includes(query) || name.includes(query) || position.includes(query) || email.includes(query) || status.includes(query) || subjectTags.includes(query)) {
+                            row.style.display = '';
+                            visibleCount++;
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                    
+                    if (visibleCount === 0) {
+                        emptySearchRow.style.display = '';
+                    } else {
+                        emptySearchRow.style.display = 'none';
+                    }
+                });
+
+                clearBtn.addEventListener('click', () => {
+                    searchInput.value = '';
+                    searchInput.dispatchEvent(new Event('input'));
+                    searchInput.focus();
+                });
+            }
+
+            // Modo de Edição Logic
+            const btnToggleEditMode = document.getElementById('btn-toggle-edit-mode');
+            const professorsGrid = document.querySelector('.professors-grid');
+            
+            function updateEditModeUI() {
+                const active = isEditModeActive();
+                if (active) {
+                    professorsGrid.classList.remove('edit-mode-hidden');
+                    btnToggleEditMode.textContent = 'Desativar Modo de Edição';
+                    btnToggleEditMode.style.backgroundColor = 'var(--primary)';
+                    btnToggleEditMode.style.color = '#ffffff';
+                    btnToggleEditMode.style.borderColor = 'var(--primary)';
+                } else {
+                    professorsGrid.classList.add('edit-mode-hidden');
+                    btnToggleEditMode.textContent = 'Ativar Modo de Edição';
+                    btnToggleEditMode.style.backgroundColor = 'var(--surface)';
+                    btnToggleEditMode.style.color = 'var(--text-primary)';
+                    btnToggleEditMode.style.borderColor = 'var(--border)';
+                }
+            }
+            
+            if (btnToggleEditMode && professorsGrid) {
+                // Initialize state
+                updateEditModeUI();
+                
+                btnToggleEditMode.addEventListener('click', () => {
+                    const active = isEditModeActive();
+                    localStorage.setItem('professorsEditModeActive', !active ? 'true' : 'false');
+                    updateEditModeUI();
+                });
+            }
+
+            // Hash routing to focus and highlight a specific professor row
+            const hash = window.location.hash;
+            if (hash && hash.startsWith('#professor-')) {
+                const profId = hash.replace('#professor-', '');
+                const targetRow = document.getElementById('row-professor-' + profId);
+                if (targetRow) {
+                    setTimeout(() => {
+                        targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        
+                        // Highlight target row
+                        targetRow.style.backgroundColor = 'rgba(15, 118, 110, 0.15)';
+                        targetRow.style.transition = 'background-color 0.3s';
+                        
+                        setTimeout(() => {
+                            targetRow.style.transition = 'background-color 1.5s ease-out';
+                            targetRow.style.backgroundColor = '';
+                        }, 2000);
+                    }, 500);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

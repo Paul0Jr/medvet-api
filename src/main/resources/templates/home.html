@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema acadêmico de gestão curricular e acompanhamento de progresso para o curso de Medicina Veterinária.">
+    <title>Medvet System - Gestão Curricular</title>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <header>
+        <a href="/" class="logo" id="nav-logo">
+            Medvet System
+        </a>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="/" class="active" id="link-home">Home</a></li>
+                <li><a href="/grade" id="link-grade">Grade Curricular</a></li>
+                <li><a href="/professores" id="link-professores">Docentes</a></li>
+                <li><a href="/login" id="link-login">Entrar</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1 id="hero-title">Gestão Curricular de Medicina Veterinária</h1>
+            <p id="hero-subtitle">Visualize a matriz curricular por semestre e consulte os docentes de forma simples e intuitiva.</p>
+            <a href="/grade" class="btn" id="btn-explore">Explorar Grade Curricular</a>
+        </section>
+
+        <section class="features-grid">
+            <div class="card" id="card-aviso">
+                <h2>AVISO</h2>
+                <p>Algumas disciplinas podem estar com docentes desatualizados ou não implementados.</p>
+            </div>
+        </section>
+    </main>
+
+</body>
+</html>
