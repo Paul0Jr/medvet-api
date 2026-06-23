@@ -39,9 +39,6 @@ public class Subject {
     private Integer workload;
 
     @Column(nullable = false)
-    private String description;
-
-    @Column(nullable = false)
     private Integer semester;
 
     @Column(nullable = false)
@@ -69,12 +66,11 @@ public class Subject {
     public Subject() {
     }
 
-    public Subject(Integer code, String name, Integer workload, String description, Integer semester,
+    public Subject(Integer code, String name, Integer workload, Integer semester,
             Boolean optative, Integer credits, LocalDate created_at, LocalDateTime updated_at) {
         this.code = code;
         this.name = name;
         this.workload = workload;
-        this.description = description;
         this.semester = semester;
         this.optative = optative;
         this.credits = credits;

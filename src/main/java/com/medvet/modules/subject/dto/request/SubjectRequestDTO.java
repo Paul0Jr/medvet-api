@@ -13,9 +13,6 @@ public record SubjectRequestDTO(
     @NotNull(message = "Carga horária obrigatória")
     Integer workload,
 
-    @NotBlank(message = "Descrição obrigatória")
-    String description,
-
     @NotNull(message = "Semestre obrigatório")
     Integer semester,
 

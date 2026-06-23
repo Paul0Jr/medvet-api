@@ -33,7 +33,6 @@ public class SubjectMapper implements ISubjectMapper {
                 subject.getCode(),
                 subject.getName(),
                 subject.getWorkload(),
-                subject.getDescription(),
                 subject.getSemester(),
                 subject.getOptative(),
                 subject.getCredits(),
@@ -48,7 +47,6 @@ public class SubjectMapper implements ISubjectMapper {
                 dto.code(),
                 dto.name(),
                 dto.workload(),
-                dto.description(),
                 dto.semester(),
                 dto.optative(),
                 dto.credits(),
@@ -64,12 +62,12 @@ public class SubjectMapper implements ISubjectMapper {
             subject.setName(dto.name());
         if (dto.workload() != null)
             subject.setWorkload(dto.workload());
-        if (dto.description() != null)
-            subject.setDescription(dto.description());
         if (dto.semester() != null)
             subject.setSemester(dto.semester());
+        if (dto.optative() != null)
+            subject.setOptative(dto.optative());
         if (dto.credits() != null)
-            subject.setCode(dto.code());
+            subject.setCredits(dto.credits());
         subject.setUpdated_at(LocalDateTime.now());
     }
 }

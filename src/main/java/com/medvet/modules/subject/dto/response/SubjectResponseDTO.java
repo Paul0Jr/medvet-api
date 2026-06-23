@@ -10,7 +10,6 @@ public record SubjectResponseDTO(
     Integer code,
     String name,
     Integer workload,
-    String description,
     Integer semester,
     Boolean optative,
     Integer credits,
