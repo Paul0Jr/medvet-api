@@ -90,6 +90,37 @@ header {
     font-weight: 600;
 }
 
+/* Header section containers */
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex: 1;
+}
+
+.header-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.header-right {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex: 1;
+}
+
+@media (max-width: 768px) {
+    .header-left, .header-center, .header-right {
+        flex: none;
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+        gap: 1rem;
+    }
+}
+
 main {
     flex: 1;
     max-width: 1200px;

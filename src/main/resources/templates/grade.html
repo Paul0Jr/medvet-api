@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Visualize a grade curricular do curso de Medicina Veterinária estruturada por semestres, contendo ementa, créditos e pré-requisitos.">
+    <meta name="description"
+          content="Visualize a grade curricular do curso de Medicina Veterinária estruturada por semestres, contendo ementa, créditos e pré-requisitos.">
     <title>Grade Curricular - WebFAVET</title>
     <!-- Google Fonts Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,784 +15,861 @@
 </head>
 <body>
 
-    <header>
-        <a href="/" class="logo" id="nav-logo">
-            WebFAVET
-        </a>
-        <nav>
-            <ul class="nav-links">
-                <li><a href="/" id="link-home">Home</a></li>
-                <li><a href="/grade" class="active" id="link-grade">Grade Curricular</a></li>
-                <li><a href="/grupos" id="link-grupos">Grupos de Estudo</a></li>
-                <li><a href="/professores" id="link-professores">Docentes</a></li>
-                <li><a href="/perfil" id="link-perfil" sec:authorize="hasRole('STUDENT')">Minha Conta</a></li>
-                <li sec:authorize="hasRole('ADMIN')"><span class="user-greeting">Olá, Admin</span></li>
-                <li sec:authorize="hasRole('STUDENT')"><span class="user-greeting" th:text="'Olá, ' + ${#authentication.principal.fullName}">Olá, Aluno</span></li>
-                <li sec:authorize="isAuthenticated()"><a href="/logout" id="link-logout">Sair</a></li>
-                <li sec:authorize="isAnonymous()"><a href="/login" id="link-login">Entrar</a></li>
-            </ul>
-        </nav>
-    </header>
+<header>
+    <div class="header-left">
+        <a href="/" class="logo" id="nav-logo">WebFAVET</a>
+        <div class="user-greeting-container" sec:authorize="isAuthenticated()">
+            <span class="user-greeting" sec:authorize="hasRole('ADMIN')">Olá, Admin</span>
+            <span class="user-greeting" sec:authorize="hasRole('STUDENT')" th:text="'Olá, ' + ${#authentication.principal.fullName}">Olá, Aluno</span>
+        </div>
+    </div>
+    <nav class="header-center">
+        <ul class="nav-links">
+            <li><a href="/grade" class="active" id="link-grade">Grade Curricular</a></li>
+            <li><a href="/professores" id="link-professores">Docentes</a></li>
+            <li><a href="/grupos" id="link-grupos">Grupos de Estudo</a></li>
+        </ul>
+    </nav>
+    <div class="header-right">
+        <ul class="nav-links">
+            <li sec:authorize="hasRole('STUDENT')"><a href="/perfil" id="link-perfil">Meu Perfil</a></li>
+            <li sec:authorize="isAuthenticated()"><a href="/logout" id="link-logout">Sair</a></li>
+            <li sec:authorize="isAnonymous()"><a href="/login" id="link-login">Entrar</a></li>
+        </ul>
+    </div>
+</header>
 
-    <main>
-        <section class="grade-container">
-            <section class="groups-hero">
-                <div class="groups-hero-content">
-                    <!-- Para visitantes anônimos ou estudantes -->
-                    <div sec:authorize="!hasRole('ADMIN')">
-                        <h1 id="grade-title">Grade Curricular</h1>
-                        <p id="grade-subtitle">Explore a matriz curricular de Medicina Veterinária UECE dividida por semestre acadêmico</p>
-                        <div sec:authorize="hasRole('STUDENT')" style="margin-top: 1.5rem;">
-                            <a href="/perfil?editar=true" class="btn btn-primary" id="btn-edit-grade-bulk" style="text-decoration: none; display: inline-block;">Editar Minha Grade</a>
-                        </div>
-                    </div>
-                    <!-- Para administradores logados -->
-                    <div sec:authorize="hasRole('ADMIN')">
-                        <h1 id="grade-title">Gerenciamento da Grade Curricular</h1>
-                        <p id="grade-subtitle">Cadastre novas disciplinas, edite informações e gerencie os pré-requisitos da matriz curricular.</p>
-                        <div style="margin-top: 1.5rem;">
-                            <button type="button" id="btn-toggle-edit-mode" class="btn" style="background: var(--surface); border: 1px solid var(--border); color: var(--text-primary); transition: all 0.2s;">Ativar Modo de Edição</button>
-                        </div>
+<main>
+    <section class="grade-container">
+        <section class="groups-hero">
+            <div class="groups-hero-content">
+                <!-- Para visitantes anônimos ou estudantes -->
+                <div sec:authorize="!hasRole('ADMIN')">
+                    <h1 id="grade-title">Grade Curricular</h1>
+                    <p id="grade-subtitle">Explore a matriz curricular de Medicina Veterinária UECE dividida por
+                        semestre acadêmico</p>
+                    <div sec:authorize="hasRole('STUDENT')" style="margin-top: 1.5rem;">
+                        <a href="/perfil?editar=true" class="btn btn-primary" id="btn-edit-grade-bulk"
+                           style="text-decoration: none; display: inline-block;">Editar Minha Grade</a>
                     </div>
                 </div>
-            </section>
-
-            <!-- Feedback Messages -->
-            <div th:if="${successMessage}" class="alert alert-success" role="alert" id="alert-success">
-                <span th:text="${successMessage}">Mensagem de sucesso.</span>
-            </div>
-            <div th:if="${errorMessage}" class="alert alert-danger" role="alert" id="alert-error">
-                <span th:text="${errorMessage}">Mensagem de erro.</span>
-            </div>
-
-            <div class="grade-grid edit-mode-hidden">
-                <!-- Left Side: Form -->
-                <aside class="form-aside" sec:authorize="hasRole('ADMIN')">
-                    <div class="form-card" id="card-new-subject">
-                        <h2>Cadastrar Nova Disciplina</h2>
-                        <form th:action="@{/grade}" th:object="${subjectForm}" method="post">
-                            <div class="form-group">
-                                <label for="subject-code">Código da Disciplina (Inteiro)</label>
-                                <input type="number" id="subject-code" th:field="*{code}" class="form-control" placeholder="Ex: 101" required />
-                                <div class="field-error" th:if="${#fields.hasErrors('code')}" th:errors="*{code}">Erro no código</div>
-                            </div>
-                            <div class="form-group" style="margin-top: 1rem;">
-                                <label for="subject-name">Nome da Disciplina</label>
-                                <input type="text" id="subject-name" th:field="*{name}" class="form-control" placeholder="Ex: Anatomia I" required />
-                                <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Erro no nome</div>
-                            </div>
-                            <div class="form-group" style="margin-top: 1rem;">
-                                <label for="subject-workload">Carga Horária (horas)</label>
-                                <input type="number" id="subject-workload" th:field="*{workload}" class="form-control" placeholder="Ex: 60" required />
-                                <div class="field-error" th:if="${#fields.hasErrors('workload')}" th:errors="*{workload}">Erro na carga horária</div>
-                            </div>
-                            <div class="form-group" style="margin-top: 1rem;">
-                                <label for="subject-credits">Créditos</label>
-                                <input type="number" id="subject-credits" th:field="*{credits}" class="form-control" placeholder="Ex: 4" required />
-                                <div class="field-error" th:if="${#fields.hasErrors('credits')}" th:errors="*{credits}">Erro nos créditos</div>
-                            </div>
-                            <div class="form-group" style="margin-top: 1rem;">
-                                <label for="subject-semester">Semestre</label>
-                                <select id="subject-semester" th:field="*{semester}" class="form-control" required>
-                                    <option value="" disabled selected>Selecione o semestre...</option>
-                                    <option th:each="i : ${#numbers.sequence(1, 11)}" th:value="${i}" th:text="${i} + 'º Semestre'"></option>
-                                </select>
-                                <div class="field-error" th:if="${#fields.hasErrors('semester')}" th:errors="*{semester}">Erro no semestre</div>
-                            </div>
-                            <div class="form-group" style="margin-top: 1rem;">
-                                <label for="subject-optative">Tipo de Disciplina</label>
-                                <select id="subject-optative" th:field="*{optative}" class="form-control" required>
-                                    <option value="" disabled selected>Selecione o tipo...</option>
-                                    <option th:value="false">Obrigatória</option>
-                                    <option th:value="true">Optativa</option>
-                                </select>
-                                <div class="field-error" th:if="${#fields.hasErrors('optative')}" th:errors="*{optative}">Erro no tipo</div>
-                            </div>
-                            <button type="submit" class="btn btn-primary btn-block" id="btn-save-subject" style="margin-top: 1.5rem;">Cadastrar</button>
-                        </form>
+                <!-- Para administradores logados -->
+                <div sec:authorize="hasRole('ADMIN')">
+                    <h1 id="grade-title">Gerenciamento da Grade Curricular</h1>
+                    <p id="grade-subtitle">Cadastre novas disciplinas, edite informações e gerencie os pré-requisitos da
+                        matriz curricular.</p>
+                    <div style="margin-top: 1.5rem;">
+                        <button type="button" id="btn-toggle-edit-mode" class="btn"
+                                style="background: var(--surface); border: 1px solid var(--border); color: var(--text-primary); transition: all 0.2s;">
+                            Ativar Modo de Edição
+                        </button>
                     </div>
+                </div>
+            </div>
+        </section>
 
-                    <div class="form-card" id="card-associate-prerequisite" style="margin-top: 2rem;">
-                        <h2>Associar Pré-requisito</h2>
-                        <form th:action="@{/grade/prerequisito/associar}" method="post">
-                            <div class="form-group">
-                                <label for="subjectId">Disciplina Alvo</label>
-                                <select id="subjectId" name="subjectId" class="form-control" required>
-                                    <option value="" disabled selected>Selecione a disciplina alvo...</option>
-                                    <option th:each="s : ${subjects}" th:value="${s.id}" th:text="${s.code + ' - ' + s.name}"></option>
-                                </select>
+        <!-- Toast Notifications -->
+        <div id="toast-container" class="toast-container">
+            <div th:if="${successMessage}" class="toast toast-success" role="alert">
+                <div class="toast-icon">✅</div>
+                <div class="toast-body">
+                    <span class="toast-title">Sucesso</span>
+                    <span class="toast-text" th:text="${successMessage}">Operação realizada.</span>
+                </div>
+                <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
+            </div>
+            <div th:if="${errorMessage}" class="toast toast-error" role="alert">
+                <div class="toast-icon">⚠️</div>
+                <div class="toast-body">
+                    <span class="toast-title">Erro</span>
+                    <span class="toast-text" th:text="${errorMessage}">Erro.</span>
+                </div>
+                <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
+            </div>
+            <div th:if="${errorMessages}" th:each="errMsg : ${errorMessages}" class="toast toast-error" role="alert">
+                <div class="toast-icon">⚠️</div>
+                <div class="toast-body">
+                    <span class="toast-title">Pré-requisito</span>
+                    <span class="toast-text" th:text="${errMsg}">Erro de pré-requisito.</span>
+                </div>
+                <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
+            </div>
+        </div>
+
+        <div class="grade-grid edit-mode-hidden">
+            <!-- Left Side: Form -->
+            <aside class="form-aside" sec:authorize="hasRole('ADMIN')">
+                <div class="form-card" id="card-new-subject">
+                    <h2>Cadastrar Nova Disciplina</h2>
+                    <form th:action="@{/grade}" th:object="${subjectForm}" method="post">
+                        <div class="form-group">
+                            <label for="subject-code">Código da Disciplina (Inteiro)</label>
+                            <input type="number" id="subject-code" th:field="*{code}" class="form-control"
+                                   placeholder="Ex: 101" required/>
+                            <div class="field-error" th:if="${#fields.hasErrors('code')}" th:errors="*{code}">Erro no
+                                código
                             </div>
-                            <div class="form-group" style="margin-top: 1rem;">
-                                <label for="prerequisiteId">Disciplina Pré-requisito</label>
-                                <select id="prerequisiteId" name="prerequisiteId" class="form-control" required>
-                                    <option value="" disabled selected>Selecione a disciplina pré-requisito...</option>
-                                    <option th:each="s : ${subjects}" th:value="${s.id}" th:text="${s.code + ' - ' + s.name}"></option>
-                                </select>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="subject-name">Nome da Disciplina</label>
+                            <input type="text" id="subject-name" th:field="*{name}" class="form-control"
+                                   placeholder="Ex: Anatomia I" required/>
+                            <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Erro no
+                                nome
                             </div>
-                            <button type="submit" class="btn btn-primary btn-block" id="btn-save-prerequisite" style="margin-top: 1.5rem;">Associar</button>
-                        </form>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="subject-workload">Carga Horária (horas)</label>
+                            <input type="number" id="subject-workload" th:field="*{workload}" class="form-control"
+                                   placeholder="Ex: 60" required/>
+                            <div class="field-error" th:if="${#fields.hasErrors('workload')}" th:errors="*{workload}">
+                                Erro na carga horária
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="subject-credits">Créditos</label>
+                            <input type="number" id="subject-credits" th:field="*{credits}" class="form-control"
+                                   placeholder="Ex: 4" required/>
+                            <div class="field-error" th:if="${#fields.hasErrors('credits')}" th:errors="*{credits}">Erro
+                                nos créditos
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="subject-semester">Semestre</label>
+                            <select id="subject-semester" th:field="*{semester}" class="form-control" required>
+                                <option value="" disabled selected>Selecione o semestre...</option>
+                                <option th:each="i : ${#numbers.sequence(1, 11)}" th:value="${i}"
+                                        th:text="${i} + 'º Semestre'"></option>
+                            </select>
+                            <div class="field-error" th:if="${#fields.hasErrors('semester')}" th:errors="*{semester}">
+                                Erro no semestre
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="subject-optative">Tipo de Disciplina</label>
+                            <select id="subject-optative" th:field="*{optative}" class="form-control" required>
+                                <option value="" disabled selected>Selecione o tipo...</option>
+                                <option th:value="false">Obrigatória</option>
+                                <option th:value="true">Optativa</option>
+                            </select>
+                            <div class="field-error" th:if="${#fields.hasErrors('optative')}" th:errors="*{optative}">
+                                Erro no tipo
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block" id="btn-save-subject"
+                                style="margin-top: 1.5rem;">Cadastrar
+                        </button>
+                    </form>
+                </div>
+
+                <div class="form-card" id="card-associate-prerequisite" style="margin-top: 2rem;">
+                    <h2>Associar Pré-requisito</h2>
+                    <form th:action="@{/grade/prerequisito/associar}" method="post">
+                        <div class="form-group">
+                            <label for="subjectId">Disciplina Alvo</label>
+                            <select id="subjectId" name="subjectId" class="form-control" required>
+                                <option value="" disabled selected>Selecione a disciplina alvo...</option>
+                                <option th:each="s : ${subjects}" th:value="${s.id}"
+                                        th:text="${s.code + ' - ' + s.name}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="prerequisiteId">Disciplina Pré-requisito</label>
+                            <select id="prerequisiteId" name="prerequisiteId" class="form-control" required>
+                                <option value="" disabled selected>Selecione a disciplina pré-requisito...</option>
+                                <option th:each="s : ${subjects}" th:value="${s.id}"
+                                        th:text="${s.code + ' - ' + s.name}"></option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block" id="btn-save-prerequisite"
+                                style="margin-top: 1.5rem;">Associar
+                        </button>
+                    </form>
+                </div>
+            </aside>
+
+            <!-- Right Side: Accordion list -->
+            <div class="semesters-list">
+                <!-- Barra de Busca -->
+                <div class="search-bar-container">
+                    <div class="search-input-wrapper">
+                        <input type="text" id="search-subject-input" class="form-control search-input"
+                               placeholder="Buscar disciplina por nome ou código..." autocomplete="off"/>
+                        <button type="button" id="clear-search-btn" class="clear-search-btn" title="Limpar busca">
+                            &times;
+                        </button>
                     </div>
-                </aside>
+                </div>
 
-                <!-- Right Side: Accordion list -->
-                <div class="semesters-list">
-                    <!-- Barra de Busca -->
-                    <div class="search-bar-container">
-                        <div class="search-input-wrapper">
-                            <input type="text" id="search-subject-input" class="form-control search-input" placeholder="Buscar disciplina por nome ou código..." autocomplete="off" />
-                            <button type="button" id="clear-search-btn" class="clear-search-btn" title="Limpar busca">&times;</button>
+                <div th:each="entry : ${semesters}"
+                     class="semester-accordion"
+                     th:id="'semester-' + ${entry.key}">
+
+                    <div class="semester-header" onclick="toggleSemester(this)" tabindex="0"
+                         onkeydown="if(event.key==='Enter'||event.key===' '){toggleSemester(this); event.preventDefault();}">
+                        <div class="semester-title-group">
+                            <span class="semester-number" th:text="${entry.key == 12 ? 'Opt' : entry.key}">1</span>
+                            <span class="semester-title"
+                                  th:text="${entry.key == 12 ? 'Disciplinas Optativas' : entry.key + 'º Semestre'}">1º Semestre</span>
+                        </div>
+                        <div class="semester-meta">
+                            <span class="subject-count"
+                                  th:text="${entry.value.size()} + ' Disciplina' + (${entry.value.size() != 1} ? 's' : '')">0 Disciplinas</span>
+                            <span class="total-workload"
+                                  th:with="totalWorkload=${entry.value != null && !entry.value.isEmpty() ? #aggregates.sum(entry.value.![workload]) : 0}"
+                                  th:text="${totalWorkload != null ? totalWorkload : 0} + 'h'">0h</span>
+                            <span class="semester-chevron">▼</span>
                         </div>
                     </div>
 
-                    <div th:each="entry : ${semesters}" 
-                          class="semester-accordion" 
-                          th:id="'semester-' + ${entry.key}">
-                        
-                        <div class="semester-header" onclick="toggleSemester(this)" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){toggleSemester(this); event.preventDefault();}">
-                            <div class="semester-title-group">
-                                <span class="semester-number" th:text="${entry.key == 12 ? 'Opt' : entry.key}">1</span>
-                                <span class="semester-title" th:text="${entry.key == 12 ? 'Disciplinas Optativas' : entry.key + 'º Semestre'}">1º Semestre</span>
+                    <div class="semester-content" style="max-height: 0px; opacity: 0;">
+                        <div class="semester-inner-content">
+                            <div th:if="${entry.value.isEmpty()}" class="empty-semester">
+                                <p>Nenhuma disciplina alocada neste semestre.</p>
                             </div>
-                            <div class="semester-meta">
-                                <span class="subject-count" th:text="${entry.value.size()} + ' Disciplina' + (${entry.value.size() != 1} ? 's' : '')">0 Disciplinas</span>
-                                <span class="total-workload" 
-                                      th:with="totalWorkload=${entry.value != null && !entry.value.isEmpty() ? #aggregates.sum(entry.value.![workload]) : 0}"
-                                      th:text="${totalWorkload != null ? totalWorkload : 0} + 'h'">0h</span>
-                                <span class="semester-chevron">▼</span>
-                            </div>
-                        </div>
 
-                        <div class="semester-content" style="max-height: 0px; opacity: 0;">
-                            <div class="semester-inner-content">
-                                <div th:if="${entry.value.isEmpty()}" class="empty-semester">
-                                    <p>Nenhuma disciplina alocada neste semestre.</p>
-                                </div>
-                                
-                                <div th:unless="${entry.value.isEmpty()}" class="subject-grid">
-                                    <!-- Subject Card -->
-                                    <div th:each="subject : ${entry.value}" 
-                                         class="subject-card" 
-                                         th:id="'subject-' + ${subject.id}"
-                                         th:data-id="${subject.id}"
-                                         onclick="openSubjectModal(this)"
-                                         tabindex="0"
-                                         onkeydown="if(event.key==='Enter'||event.key===' '){openSubjectModal(this); event.preventDefault();}">
-                                        
-                                        <div class="subject-card-header">
-                                            <span class="subject-code-badge" th:text="${subject.code}">VET101</span>
-                                            <span th:class="${subject.optative} ? 'badge badge-optative' : 'badge badge-mandatory'"
-                                                  th:text="${subject.optative} ? 'Optativa' : 'Obrigatória'">Obrigatória</span>
-                                        </div>
-                                        <h3 class="subject-card-title" th:text="${subject.name}">Nome da Disciplina</h3>
-                                        <div class="subject-card-meta">
-                                            <span>Carga horária: <span th:text="${subject.workload}">60</span>h</span>
-                                            <span>Créditos: <span th:text="${subject.credits}">4</span></span>
-                                        </div>
+                            <div th:unless="${entry.value.isEmpty()}" class="subject-grid">
+                                <!-- Subject Card -->
+                                <div th:each="subject : ${entry.value}"
+                                     class="subject-card"
+                                     th:id="'subject-' + ${subject.id}"
+                                     th:data-id="${subject.id}"
+                                     onclick="openSubjectModal(this)"
+                                     tabindex="0"
+                                     onkeydown="if(event.key==='Enter'||event.key===' '){openSubjectModal(this); event.preventDefault();}">
 
-                                        <!-- Hidden Details for Modal -->
-                                        <div class="subject-details-data" style="display: none;">
-                                            <span class="data-code" th:text="${subject.code}"></span>
-                                            <span class="data-name" th:text="${subject.name}"></span>
-                                            <span class="data-workload" th:text="${subject.workload}"></span>
-                                            <span class="data-credits" th:text="${subject.credits}"></span>
-                                            <span class="data-optative" th:text="${subject.optative}"></span>
-                                            <span class="data-semester" th:text="${subject.semester}"></span>
-                                            <ul class="data-professors">
-                                                <li th:each="p : ${subject.professors}" th:data-id="${p.id}" th:text="${p.name}"></li>
-                                            </ul>
-                                            <ul class="data-prerequisites">
-                                                <li th:each="pr : ${subject.prerequisites}" th:data-id="${pr.id}" th:text="${pr.code + ' - ' + pr.name}"></li>
-                                            </ul>
-                                        </div>
+                                    <div class="subject-card-header">
+                                        <span class="subject-code-badge" th:text="${subject.code}">VET101</span>
+                                        <span th:class="${subject.optative} ? 'badge badge-optative' : 'badge badge-mandatory'"
+                                              th:text="${subject.optative} ? 'Optativa' : 'Obrigatória'">Obrigatória</span>
+                                    </div>
+                                    <h3 class="subject-card-title" th:text="${subject.name}">Nome da Disciplina</h3>
+                                    <div class="subject-card-meta">
+                                        <span>Carga horária: <span th:text="${subject.workload}">60</span>h</span>
+                                        <span>Créditos: <span th:text="${subject.credits}">4</span></span>
+                                    </div>
+
+                                    <!-- Hidden Details for Modal -->
+                                    <div class="subject-details-data" style="display: none;">
+                                        <span class="data-code" th:text="${subject.code}"></span>
+                                        <span class="data-name" th:text="${subject.name}"></span>
+                                        <span class="data-workload" th:text="${subject.workload}"></span>
+                                        <span class="data-credits" th:text="${subject.credits}"></span>
+                                        <span class="data-optative" th:text="${subject.optative}"></span>
+                                        <span class="data-semester" th:text="${subject.semester}"></span>
+                                        <ul class="data-professors">
+                                            <li th:each="p : ${subject.professors}" th:data-id="${p.id}"
+                                                th:text="${p.name}"></li>
+                                        </ul>
+                                        <ul class="data-prerequisites">
+                                            <li th:each="pr : ${subject.prerequisites}" th:data-id="${pr.id}"
+                                                th:text="${pr.code + ' - ' + pr.name}"></li>
+                                        </ul>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <!-- Estado de Busca Vazia -->
-                    <div id="no-subjects-found-msg" style="display: none; text-align: center; padding: 3rem; color: var(--text-secondary); background: var(--surface); border: 1px solid var(--border); border-radius: 8px;">
-                        <p style="font-weight: 500;">Nenhuma disciplina encontrada para a busca realizada.</p>
-                    </div>
                 </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Modal Overlay -->
-    <div id="subject-modal" class="modal-overlay" onclick="closeModalOnBackdrop(event)">
-        <div class="modal-container" role="dialog" aria-modal="true" aria-labelledby="modal-subject-name">
-            <div class="modal-header">
-                <div class="modal-title-area">
-                    <span id="modal-subject-code" class="subject-code-badge modal-title-code">VET000</span>
-                    <h2 id="modal-subject-name" class="modal-title">Nome da Disciplina</h2>
+                <!-- Estado de Busca Vazia -->
+                <div id="no-subjects-found-msg"
+                     style="display: none; text-align: center; padding: 3rem; color: var(--text-secondary); background: var(--surface); border: 1px solid var(--border); border-radius: 8px;">
+                    <p style="font-weight: 500;">Nenhuma disciplina encontrada para a busca realizada.</p>
                 </div>
-                <button type="button" class="modal-close" onclick="closeModal()" aria-label="Fechar Modal">&times;</button>
-            </div>
-            
-            <!-- VIEW MODE -->
-            <div id="modal-view-mode" style="display: flex; flex-direction: column;">
-                <div class="modal-body">
-                    <!-- Info Cards -->
-                    <div class="info-grid">
-                        <div class="info-card">
-                            <span class="info-card-label">Carga Horária</span>
-                            <span id="modal-subject-workload" class="info-card-value">60h</span>
-                        </div>
-                        <div class="info-card">
-                            <span class="info-card-label">Créditos</span>
-                            <span id="modal-subject-credits" class="info-card-value">4</span>
-                        </div>
-                        <div class="info-card">
-                            <span class="info-card-label">Natureza</span>
-                            <span id="modal-subject-nature" class="info-card-value">Obrigatória</span>
-                        </div>
-                    </div>
-
-
-                    <!-- Prerequisites -->
-                    <div class="info-section">
-                        <h3 class="info-section-title">Pré-requisitos</h3>
-                        <ul id="modal-subject-prerequisites" class="info-list">
-                            <!-- Populated by JavaScript -->
-                        </ul>
-                    </div>
-
-                    <!-- Professors -->
-                    <div class="info-section">
-                        <h3 class="info-section-title">Docente(s) Responsável(eis)</h3>
-                        <ul id="modal-subject-professors" class="info-list">
-                            <!-- Populated by JavaScript -->
-                        </ul>
-                    </div>
-                    
-                    <!-- Student Actions -->
-                    <div id="student-actions" class="student-actions-container" style="display: none;">
-                        <div id="student-error-message" class="modal-error-message"></div>
-                        <div id="student-buttons-area" style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-                            <!-- Dinamicamente renderizado por JavaScript -->
-                        </div>
-                    </div>
-                </div>
-
-                <div class="modal-footer" style="gap: 0.5rem; justify-content: flex-end;">
-                    <button sec:authorize="hasRole('ADMIN')" type="button" class="btn btn-secondary-outline" id="btn-edit-subject" onclick="toggleEditMode(true)" style="background: transparent; border: 1px solid var(--border); color: var(--text-primary);">Editar Disciplina</button>
-                    <button type="button" class="btn btn-primary" onclick="closeModal()">Fechar</button>
-                </div>
-            </div>
-
-            <!-- EDIT MODE -->
-            <div id="modal-edit-mode" style="display: none; flex-direction: column;" sec:authorize="hasRole('ADMIN')">
-                <form th:action="@{/grade/editar}" th:object="${editSubjectForm}" method="post">
-                    <div class="modal-body" style="padding-top: 1rem;">
-                        <input type="hidden" id="edit-subject-id" name="id" />
-                        
-                        <div class="form-group">
-                            <label for="edit-subject-code">Código da Disciplina (Inteiro)</label>
-                            <input type="number" id="edit-subject-code" th:field="*{code}" class="form-control" placeholder="Ex: 101" required />
-                        </div>
-                        <div class="form-group" style="margin-top: 1rem;">
-                            <label for="edit-subject-name">Nome da Disciplina</label>
-                            <input type="text" id="edit-subject-name" th:field="*{name}" class="form-control" placeholder="Ex: Anatomia I" required />
-                        </div>
-                        <div class="form-group" style="margin-top: 1rem;">
-                            <label for="edit-subject-workload">Carga Horária (horas)</label>
-                            <input type="number" id="edit-subject-workload" th:field="*{workload}" class="form-control" placeholder="Ex: 60" required />
-                        </div>
-                        <div class="form-group" style="margin-top: 1rem;">
-                            <label for="edit-subject-credits">Créditos</label>
-                            <input type="number" id="edit-subject-credits" th:field="*{credits}" class="form-control" placeholder="Ex: 4" required />
-                        </div>
-                        <div class="form-group" style="margin-top: 1rem;">
-                            <label for="edit-subject-semester">Semestre</label>
-                            <select id="edit-subject-semester" th:field="*{semester}" class="form-control" required>
-                                <option th:each="i : ${#numbers.sequence(1, 11)}" th:value="${i}" th:text="${i} + 'º Semestre'"></option>
-                            </select>
-                        </div>
-                        <div class="form-group" style="margin-top: 1rem;">
-                            <label for="edit-subject-optative">Tipo de Disciplina</label>
-                            <select id="edit-subject-optative" th:field="*{optative}" class="form-control" required>
-                                <option th:value="false">Obrigatória</option>
-                                <option th:value="true">Optativa</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="modal-footer" style="gap: 0.5rem; justify-content: flex-end;">
-                        <button type="button" class="btn btn-secondary" onclick="toggleEditMode(false)" style="background: transparent; border: 1px solid var(--border); color: var(--text-primary);">Cancelar</button>
-                        <button type="submit" class="btn btn-primary" id="btn-update-subject">Salvar Alterações</button>
-                    </div>
-                </form>
             </div>
         </div>
+    </section>
+</main>
+
+<!-- Modal Overlay -->
+<div id="subject-modal" class="modal-overlay" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-container" role="dialog" aria-modal="true" aria-labelledby="modal-subject-name">
+        <div class="modal-header">
+            <div class="modal-title-area">
+                <span id="modal-subject-code" class="subject-code-badge modal-title-code">VET000</span>
+                <h2 id="modal-subject-name" class="modal-title">Nome da Disciplina</h2>
+            </div>
+            <button type="button" class="modal-close" onclick="closeModal()" aria-label="Fechar Modal">&times;</button>
+        </div>
+
+        <!-- VIEW MODE -->
+        <div id="modal-view-mode" style="display: flex; flex-direction: column;">
+            <div class="modal-body">
+                <!-- Info Cards -->
+                <div class="info-grid">
+                    <div class="info-card">
+                        <span class="info-card-label">Carga Horária</span>
+                        <span id="modal-subject-workload" class="info-card-value">60h</span>
+                    </div>
+                    <div class="info-card">
+                        <span class="info-card-label">Créditos</span>
+                        <span id="modal-subject-credits" class="info-card-value">4</span>
+                    </div>
+                    <div class="info-card">
+                        <span class="info-card-label">Natureza</span>
+                        <span id="modal-subject-nature" class="info-card-value">Obrigatória</span>
+                    </div>
+                </div>
+
+
+                <!-- Prerequisites -->
+                <div class="info-section">
+                    <h3 class="info-section-title">Pré-requisitos</h3>
+                    <ul id="modal-subject-prerequisites" class="info-list">
+                        <!-- Populated by JavaScript -->
+                    </ul>
+                </div>
+
+                <!-- Professors -->
+                <div class="info-section">
+                    <h3 class="info-section-title">Docente(s) Responsável(eis)</h3>
+                    <ul id="modal-subject-professors" class="info-list">
+                        <!-- Populated by JavaScript -->
+                    </ul>
+                </div>
+
+                <!-- Student Actions -->
+                <div id="student-actions" class="student-actions-container" style="display: none;">
+                    <div id="student-error-message" class="modal-error-message"></div>
+                    <div id="student-buttons-area"
+                         style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                        <!-- Dinamicamente renderizado por JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer" style="gap: 0.5rem; justify-content: flex-end;">
+                <button sec:authorize="hasRole('ADMIN')" type="button" class="btn btn-secondary-outline"
+                        id="btn-edit-subject" onclick="toggleEditMode(true)"
+                        style="background: transparent; border: 1px solid var(--border); color: var(--text-primary);">
+                    Editar Disciplina
+                </button>
+                <button type="button" class="btn btn-primary" onclick="closeModal()">Fechar</button>
+            </div>
+        </div>
+
+        <!-- EDIT MODE -->
+        <div id="modal-edit-mode" style="display: none; flex-direction: column;" sec:authorize="hasRole('ADMIN')">
+            <form th:action="@{/grade/editar}" th:object="${editSubjectForm}" method="post">
+                <div class="modal-body" style="padding-top: 1rem;">
+                    <input type="hidden" id="edit-subject-id" name="id"/>
+
+                    <div class="form-group">
+                        <label for="edit-subject-code">Código da Disciplina (Inteiro)</label>
+                        <input type="number" id="edit-subject-code" th:field="*{code}" class="form-control"
+                               placeholder="Ex: 101" required/>
+                    </div>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label for="edit-subject-name">Nome da Disciplina</label>
+                        <input type="text" id="edit-subject-name" th:field="*{name}" class="form-control"
+                               placeholder="Ex: Anatomia I" required/>
+                    </div>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label for="edit-subject-workload">Carga Horária (horas)</label>
+                        <input type="number" id="edit-subject-workload" th:field="*{workload}" class="form-control"
+                               placeholder="Ex: 60" required/>
+                    </div>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label for="edit-subject-credits">Créditos</label>
+                        <input type="number" id="edit-subject-credits" th:field="*{credits}" class="form-control"
+                               placeholder="Ex: 4" required/>
+                    </div>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label for="edit-subject-semester">Semestre</label>
+                        <select id="edit-subject-semester" th:field="*{semester}" class="form-control" required>
+                            <option th:each="i : ${#numbers.sequence(1, 11)}" th:value="${i}"
+                                    th:text="${i} + 'º Semestre'"></option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label for="edit-subject-optative">Tipo de Disciplina</label>
+                        <select id="edit-subject-optative" th:field="*{optative}" class="form-control" required>
+                            <option th:value="false">Obrigatória</option>
+                            <option th:value="true">Optativa</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer" style="gap: 0.5rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="toggleEditMode(false)"
+                            style="background: transparent; border: 1px solid var(--border); color: var(--text-primary);">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="btn-update-subject">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
     </div>
+</div>
 
 
-    <!-- Pure Javascript Logic -->
-    <script sec:authorize="hasRole('STUDENT')">const IS_STUDENT = true;</script>
-    <script sec:authorize="!hasRole('STUDENT')">const IS_STUDENT = false;</script>
-    <script>
-        // Helper function for edit mode status
-        function isEditModeActive() {
-            if (!document.getElementById('btn-toggle-edit-mode')) {
-                return false;
-            }
-            return localStorage.getItem('gradeEditModeActive') === 'true';
+<!-- Pure Javascript Logic -->
+<script sec:authorize="hasRole('STUDENT')">const IS_STUDENT = true;</script>
+<script sec:authorize="!hasRole('STUDENT')">const IS_STUDENT = false;</script>
+<script>
+    // Helper function for edit mode status
+    function isEditModeActive() {
+        if (!document.getElementById('btn-toggle-edit-mode')) {
+            return false;
         }
+        return localStorage.getItem('gradeEditModeActive') === 'true';
+    }
 
-        // Semester Accordion Logic
-        function toggleSemester(header) {
-            const accordion = header.parentElement;
-            const content = accordion.querySelector('.semester-content');
-            const isOpen = accordion.classList.contains('open');
+    // Semester Accordion Logic
+    function toggleSemester(header) {
+        const accordion = header.parentElement;
+        const content = accordion.querySelector('.semester-content');
+        const isOpen = accordion.classList.contains('open');
 
-            if (isOpen) {
-                // Set height back to scrollHeight before transition
-                content.style.maxHeight = content.scrollHeight + 'px';
-                // Force layout repaint
-                content.offsetHeight;
-                // Transition to 0
-                content.style.maxHeight = '0px';
-                content.style.opacity = '0';
-                accordion.classList.remove('open');
-            } else {
-                // Transition to scrollHeight
-                content.style.maxHeight = content.scrollHeight + 'px';
-                content.style.opacity = '1';
-                accordion.classList.add('open');
-                
-                // Let transition finish, then remove restriction so that resizing works
-                setTimeout(() => {
-                    if (accordion.classList.contains('open')) {
-                        content.style.maxHeight = 'none';
-                    }
-                }, 300);
-            }
+        if (isOpen) {
+            // Set height back to scrollHeight before transition
+            content.style.maxHeight = content.scrollHeight + 'px';
+            // Force layout repaint
+            content.offsetHeight;
+            // Transition to 0
+            content.style.maxHeight = '0px';
+            content.style.opacity = '0';
+            accordion.classList.remove('open');
+        } else {
+            // Transition to scrollHeight
+            content.style.maxHeight = content.scrollHeight + 'px';
+            content.style.opacity = '1';
+            accordion.classList.add('open');
+
+            // Let transition finish, then remove restriction so that resizing works
+            setTimeout(() => {
+                if (accordion.classList.contains('open')) {
+                    content.style.maxHeight = 'none';
+                }
+            }, 300);
         }
+    }
 
-        // Modal Logic
-        const modal = document.getElementById('subject-modal');
-        let currentSubjectId = null;
+    // Modal Logic
+    const modal = document.getElementById('subject-modal');
+    let currentSubjectId = null;
 
-        function toggleEditMode(enable) {
-            const viewMode = document.getElementById('modal-view-mode');
-            const editMode = document.getElementById('modal-edit-mode');
-            
-            if (enable) {
-                if (!editMode) return;
-                const card = document.getElementById('subject-' + currentSubjectId) || document.querySelector(`.subject-card[data-id="${currentSubjectId}"]`);
-                const dataContainer = card.querySelector('.subject-details-data');
-                
-                document.getElementById('edit-subject-id').value = currentSubjectId;
-                document.getElementById('edit-subject-code').value = dataContainer.querySelector('.data-code').textContent;
-                document.getElementById('edit-subject-name').value = dataContainer.querySelector('.data-name').textContent;
-                document.getElementById('edit-subject-workload').value = dataContainer.querySelector('.data-workload').textContent;
-                document.getElementById('edit-subject-credits').value = dataContainer.querySelector('.data-credits').textContent;
-                
-                const optative = dataContainer.querySelector('.data-optative').textContent === 'true';
-                document.getElementById('edit-subject-optative').value = optative ? "true" : "false";
-                
-                const semester = dataContainer.querySelector('.data-semester').textContent;
-                document.getElementById('edit-subject-semester').value = semester;
-                
-                if (viewMode) viewMode.style.display = 'none';
-                editMode.style.display = 'flex';
-            } else {
-                if (viewMode) viewMode.style.display = 'flex';
-                if (editMode) editMode.style.display = 'none';
-            }
-        }
+    function toggleEditMode(enable) {
+        const viewMode = document.getElementById('modal-view-mode');
+        const editMode = document.getElementById('modal-edit-mode');
 
-        function openSubjectModal(card) {
-            currentSubjectId = card.getAttribute('data-id') || card.id.replace('subject-', '');
-            toggleEditMode(false);
-            
-            // Hide or show Edit button based on Edit Mode
-            const editBtn = document.getElementById('btn-edit-subject');
-            if (editBtn) {
-                editBtn.style.display = isEditModeActive() ? '' : 'none';
-            }
-            
+        if (enable) {
+            if (!editMode) return;
+            const card = document.getElementById('subject-' + currentSubjectId) || document.querySelector(`.subject-card[data-id="${currentSubjectId}"]`);
             const dataContainer = card.querySelector('.subject-details-data');
-            
-            // Extract data from the hidden element
-            const code = dataContainer.querySelector('.data-code').textContent;
-            const name = dataContainer.querySelector('.data-name').textContent;
-            const workload = dataContainer.querySelector('.data-workload').textContent;
-            const credits = dataContainer.querySelector('.data-credits').textContent;
+
+            document.getElementById('edit-subject-id').value = currentSubjectId;
+            document.getElementById('edit-subject-code').value = dataContainer.querySelector('.data-code').textContent;
+            document.getElementById('edit-subject-name').value = dataContainer.querySelector('.data-name').textContent;
+            document.getElementById('edit-subject-workload').value = dataContainer.querySelector('.data-workload').textContent;
+            document.getElementById('edit-subject-credits').value = dataContainer.querySelector('.data-credits').textContent;
+
             const optative = dataContainer.querySelector('.data-optative').textContent === 'true';
+            document.getElementById('edit-subject-optative').value = optative ? "true" : "false";
 
-            // Extract lists
-            const professors = Array.from(dataContainer.querySelectorAll('.data-professors li')).map(li => ({
-                id: li.getAttribute('data-id'),
-                name: li.textContent
-            }));
-            const prerequisites = Array.from(dataContainer.querySelectorAll('.data-prerequisites li')).map(li => ({
-                id: li.getAttribute('data-id'),
-                text: li.textContent
-            }));
+            const semester = dataContainer.querySelector('.data-semester').textContent;
+            document.getElementById('edit-subject-semester').value = semester;
 
-            // Populate Modal Content
-            document.getElementById('modal-subject-code').textContent = code;
-            document.getElementById('modal-subject-name').textContent = name;
-            document.getElementById('modal-subject-workload').textContent = workload + 'h';
-            document.getElementById('modal-subject-credits').textContent = credits;
-            
-            const natureEl = document.getElementById('modal-subject-nature');
-            natureEl.textContent = optative ? 'Optativa' : 'Obrigatória';
-            
+            if (viewMode) viewMode.style.display = 'none';
+            editMode.style.display = 'flex';
+        } else {
+            if (viewMode) viewMode.style.display = 'flex';
+            if (editMode) editMode.style.display = 'none';
+        }
+    }
 
-            // Populate list items (Prerequisites)
-            const prereqList = document.getElementById('modal-subject-prerequisites');
-            prereqList.innerHTML = '';
-            if (prerequisites.length === 0) {
-                prereqList.innerHTML = '<li class="info-list-item none">Nenhum pré-requisito</li>';
-            } else {
-                const subjectId = currentSubjectId;
-                prerequisites.forEach(prereq => {
-                    const li = document.createElement('li');
-                    li.className = 'info-list-item clickable';
-                    li.style.display = 'inline-flex';
-                    li.style.alignItems = 'center';
-                    li.style.gap = '0.5rem';
+    function openSubjectModal(card) {
+        currentSubjectId = card.getAttribute('data-id') || card.id.replace('subject-', '');
+        toggleEditMode(false);
 
-                    const span = document.createElement('span');
-                    span.textContent = prereq.text;
-                    li.appendChild(span);
-
-                    li.addEventListener('click', (e) => {
-                        if (e.target.closest('form') || e.target.closest('button')) {
-                            return;
-                        }
-                        closeModal();
-                        const targetCard = document.getElementById('subject-' + prereq.id) || document.querySelector(`.subject-card[data-id="${prereq.id}"]`);
-                        if (targetCard) {
-                            const accordion = targetCard.closest('.semester-accordion');
-                            if (accordion && !accordion.classList.contains('open')) {
-                                const header = accordion.querySelector('.semester-header');
-                                toggleSemester(header);
-                            }
-                            setTimeout(() => {
-                                targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                                targetCard.style.boxShadow = '0 0 0 4px var(--primary)';
-                                targetCard.style.transform = 'scale(1.03)';
-                                setTimeout(() => {
-                                    targetCard.style.boxShadow = '';
-                                    targetCard.style.transform = '';
-                                    openSubjectModal(targetCard);
-                                }, 800);
-                            }, 350);
-                        }
-                    });
-
-                    if (isEditModeActive()) {
-                        const form = document.createElement('form');
-                        form.action = '/grade/prerequisito/desassociar';
-                        form.method = 'post';
-                        form.style.display = 'inline-flex';
-                        form.style.alignItems = 'center';
-
-                        const inputSubject = document.createElement('input');
-                        inputSubject.type = 'hidden';
-                        inputSubject.name = 'subjectId';
-                        inputSubject.value = subjectId;
-                        form.appendChild(inputSubject);
-
-                        const inputPrereq = document.createElement('input');
-                        inputPrereq.type = 'hidden';
-                        inputPrereq.name = 'prerequisiteId';
-                        inputPrereq.value = prereq.id;
-                        form.appendChild(inputPrereq);
-
-                        const button = document.createElement('button');
-                        button.type = 'submit';
-                        button.className = 'btn-unassign';
-                        button.title = 'Desassociar pré-requisito';
-                        button.setAttribute('aria-label', 'Desassociar pré-requisito');
-                        button.innerHTML = '&times;';
-                        form.appendChild(button);
-
-                        li.appendChild(form);
-                    }
-                    prereqList.appendChild(li);
-                });
-            }
-
-            // Populate list items (Professors)
-            const profList = document.getElementById('modal-subject-professors');
-            profList.innerHTML = '';
-            if (professors.length === 0) {
-                profList.innerHTML = '<li class="info-list-item none">Nenhum professor alocado</li>';
-            } else {
-                professors.forEach(prof => {
-                    const li = document.createElement('li');
-                    li.className = 'info-list-item clickable';
-                    
-                    const span = document.createElement('span');
-                    span.textContent = prof.name;
-                    li.appendChild(span);
-                    
-                    li.addEventListener('click', () => {
-                        if (prof.id) {
-                            window.location.href = '/professores#professor-' + prof.id;
-                        } else {
-                            window.location.href = '/professores';
-                        }
-                    });
-                    profList.appendChild(li);
-                });
-            }
-
-            if (IS_STUDENT) {
-                const editBtn = document.getElementById('btn-edit-subject');
-                if (editBtn) editBtn.style.display = 'none';
-
-                const studentActions = document.getElementById('student-actions');
-                if (studentActions) studentActions.style.display = 'block';
-
-                const errorMsgEl = document.getElementById('student-error-message');
-                if (errorMsgEl) {
-                    errorMsgEl.textContent = '';
-                    errorMsgEl.style.display = 'none';
-                }
-
-                renderStudentButtons(currentSubjectId);
-            } else {
-                const studentActions = document.getElementById('student-actions');
-                if (studentActions) studentActions.style.display = 'none';
-            }
-
-            // Show modal with animation
-            modal.classList.add('active');
-            
-            // Trap focus or add accessibility listener
-            document.addEventListener('keydown', handleEscapeKey);
+        // Hide or show Edit button based on Edit Mode
+        const editBtn = document.getElementById('btn-edit-subject');
+        if (editBtn) {
+            editBtn.style.display = isEditModeActive() ? '' : 'none';
         }
 
-        function closeModal() {
-            modal.classList.remove('active');
-            document.removeEventListener('keydown', handleEscapeKey);
-        }
+        const dataContainer = card.querySelector('.subject-details-data');
 
-        function closeModalOnBackdrop(event) {
-            if (event.target === modal) {
-                closeModal();
-            }
-        }
+        // Extract data from the hidden element
+        const code = dataContainer.querySelector('.data-code').textContent;
+        const name = dataContainer.querySelector('.data-name').textContent;
+        const workload = dataContainer.querySelector('.data-workload').textContent;
+        const credits = dataContainer.querySelector('.data-credits').textContent;
+        const optative = dataContainer.querySelector('.data-optative').textContent === 'true';
 
-        function handleEscapeKey(event) {
-            if (event.key === 'Escape') {
-                closeModal();
-            }
-        }
+        // Extract lists
+        const professors = Array.from(dataContainer.querySelectorAll('.data-professors li')).map(li => ({
+            id: li.getAttribute('data-id'),
+            name: li.textContent
+        }));
+        const prerequisites = Array.from(dataContainer.querySelectorAll('.data-prerequisites li')).map(li => ({
+            id: li.getAttribute('data-id'),
+            text: li.textContent
+        }));
 
-        // Auto-dismiss alert messages after 4 seconds
-        document.addEventListener('DOMContentLoaded', () => {
-            const successAlert = document.getElementById('alert-success');
-            const errorAlert = document.getElementById('alert-error');
-            
-            const fadeOutAndRemove = (element) => {
-                if (element) {
-                    element.style.transition = 'opacity 0.5s ease-out';
-                    setTimeout(() => {
-                        element.style.opacity = '0';
-                        setTimeout(() => {
-                            element.remove();
-                        }, 500); // Wait for transition
-                    }, 4000); // Display time: 4 seconds
-                }
-            };
-            
-            fadeOutAndRemove(successAlert);
-            fadeOutAndRemove(errorAlert);
+        // Populate Modal Content
+        document.getElementById('modal-subject-code').textContent = code;
+        document.getElementById('modal-subject-name').textContent = name;
+        document.getElementById('modal-subject-workload').textContent = workload + 'h';
+        document.getElementById('modal-subject-credits').textContent = credits;
 
-            // Real-time search/filtering for subjects
-            const searchInput = document.getElementById('search-subject-input');
-            const clearBtn = document.getElementById('clear-search-btn');
-            const accordions = document.querySelectorAll('.semester-accordion');
-            const globalEmptyMsg = document.getElementById('no-subjects-found-msg');
-            
-            if (searchInput && clearBtn) {
-                searchInput.addEventListener('input', () => {
-                    const query = searchInput.value.toLowerCase().trim();
-                    
-                    if (query === '') {
-                        clearBtn.style.display = 'none';
-                        accordions.forEach(accordion => {
-                            accordion.style.display = '';
-                            const content = accordion.querySelector('.semester-content');
-                            const cards = accordion.querySelectorAll('.subject-card');
-                            cards.forEach(card => card.style.display = '');
-                            
-                            // Reset accordion display height/opacity to its class state
-                            if (accordion.classList.contains('open')) {
-                                content.style.maxHeight = 'none';
-                                content.style.opacity = '1';
-                            } else {
-                                content.style.maxHeight = '0px';
-                                content.style.opacity = '0';
-                            }
-                            
-                            const originalEmpty = accordion.querySelector('.empty-semester');
-                            if (originalEmpty) originalEmpty.style.display = '';
-                        });
-                        globalEmptyMsg.style.display = 'none';
+        const natureEl = document.getElementById('modal-subject-nature');
+        natureEl.textContent = optative ? 'Optativa' : 'Obrigatória';
+
+
+        // Populate list items (Prerequisites)
+        const prereqList = document.getElementById('modal-subject-prerequisites');
+        prereqList.innerHTML = '';
+        if (prerequisites.length === 0) {
+            prereqList.innerHTML = '<li class="info-list-item none">Nenhum pré-requisito</li>';
+        } else {
+            const subjectId = currentSubjectId;
+            prerequisites.forEach(prereq => {
+                const li = document.createElement('li');
+                li.className = 'info-list-item clickable';
+                li.style.display = 'inline-flex';
+                li.style.alignItems = 'center';
+                li.style.gap = '0.5rem';
+
+                const span = document.createElement('span');
+                span.textContent = prereq.text;
+                li.appendChild(span);
+
+                li.addEventListener('click', (e) => {
+                    if (e.target.closest('form') || e.target.closest('button')) {
                         return;
                     }
-                    
-                    clearBtn.style.display = 'block';
-                    let totalVisible = 0;
-                    
-                    accordions.forEach(accordion => {
-                        const content = accordion.querySelector('.semester-content');
-                        const cards = accordion.querySelectorAll('.subject-card');
-                        let visibleInSemester = 0;
-                        
-                        cards.forEach(card => {
-                            const title = card.querySelector('.subject-card-title').textContent.toLowerCase();
-                            const code = card.querySelector('.subject-code-badge').textContent.toLowerCase();
-                            if (title.includes(query) || code.includes(query)) {
-                                card.style.display = '';
-                                visibleInSemester++;
-                            } else {
-                                card.style.display = 'none';
-                            }
-                        });
-                        
-                        if (visibleInSemester > 0) {
-                            accordion.style.display = '';
-                            content.style.maxHeight = 'none';
-                            content.style.opacity = '1';
-                            totalVisible++;
-                            
-                            const originalEmpty = accordion.querySelector('.empty-semester');
-                            if (originalEmpty) originalEmpty.style.display = 'none';
-                        } else {
-                            accordion.style.display = 'none';
+                    closeModal();
+                    const targetCard = document.getElementById('subject-' + prereq.id) || document.querySelector(`.subject-card[data-id="${prereq.id}"]`);
+                    if (targetCard) {
+                        const accordion = targetCard.closest('.semester-accordion');
+                        if (accordion && !accordion.classList.contains('open')) {
+                            const header = accordion.querySelector('.semester-header');
+                            toggleSemester(header);
                         }
-                    });
-                    
-                    if (totalVisible === 0) {
-                        globalEmptyMsg.style.display = 'block';
+                        setTimeout(() => {
+                            targetCard.scrollIntoView({behavior: 'smooth', block: 'center'});
+                            targetCard.style.boxShadow = '0 0 0 4px var(--primary)';
+                            targetCard.style.transform = 'scale(1.03)';
+                            setTimeout(() => {
+                                targetCard.style.boxShadow = '';
+                                targetCard.style.transform = '';
+                                openSubjectModal(targetCard);
+                            }, 800);
+                        }, 350);
+                    }
+                });
+
+                if (isEditModeActive()) {
+                    const form = document.createElement('form');
+                    form.action = '/grade/prerequisito/desassociar';
+                    form.method = 'post';
+                    form.style.display = 'inline-flex';
+                    form.style.alignItems = 'center';
+
+                    const csrfInput = document.querySelector('input[name="_csrf"]');
+                    if (csrfInput) {
+                        const inputCsrf = document.createElement('input');
+                        inputCsrf.type = 'hidden';
+                        inputCsrf.name = '_csrf';
+                        inputCsrf.value = csrfInput.value;
+                        form.appendChild(inputCsrf);
+                    }
+
+                    const inputSubject = document.createElement('input');
+                    inputSubject.type = 'hidden';
+                    inputSubject.name = 'subjectId';
+                    inputSubject.value = subjectId;
+                    form.appendChild(inputSubject);
+
+                    const inputPrereq = document.createElement('input');
+                    inputPrereq.type = 'hidden';
+                    inputPrereq.name = 'prerequisiteId';
+                    inputPrereq.value = prereq.id;
+                    form.appendChild(inputPrereq);
+
+                    const button = document.createElement('button');
+                    button.type = 'submit';
+                    button.className = 'btn-unassign';
+                    button.title = 'Desassociar pré-requisito';
+                    button.setAttribute('aria-label', 'Desassociar pré-requisito');
+                    button.innerHTML = '&times;';
+                    form.appendChild(button);
+
+                    li.appendChild(form);
+                }
+                prereqList.appendChild(li);
+            });
+        }
+
+        // Populate list items (Professors)
+        const profList = document.getElementById('modal-subject-professors');
+        profList.innerHTML = '';
+        if (professors.length === 0) {
+            profList.innerHTML = '<li class="info-list-item none">Nenhum professor alocado</li>';
+        } else {
+            professors.forEach(prof => {
+                const li = document.createElement('li');
+                li.className = 'info-list-item clickable';
+
+                const span = document.createElement('span');
+                span.textContent = prof.name;
+                li.appendChild(span);
+
+                li.addEventListener('click', () => {
+                    if (prof.id) {
+                        window.location.href = '/professores#professor-' + prof.id;
                     } else {
-                        globalEmptyMsg.style.display = 'none';
+                        window.location.href = '/professores';
                     }
                 });
-                
-                clearBtn.addEventListener('click', () => {
-                    searchInput.value = '';
-                    searchInput.dispatchEvent(new Event('input'));
-                    searchInput.focus();
-                });
+                profList.appendChild(li);
+            });
+        }
+
+        if (IS_STUDENT) {
+            const editBtn = document.getElementById('btn-edit-subject');
+            if (editBtn) editBtn.style.display = 'none';
+
+            const studentActions = document.getElementById('student-actions');
+            if (studentActions) studentActions.style.display = 'block';
+
+            const errorMsgEl = document.getElementById('student-error-message');
+            if (errorMsgEl) {
+                errorMsgEl.textContent = '';
+                errorMsgEl.style.display = 'none';
             }
 
-            // Modo de Edição Logic
-            const btnToggleEditMode = document.getElementById('btn-toggle-edit-mode');
-            const gradeGrid = document.querySelector('.grade-grid');
-            
-            function updateEditModeUI() {
-                const active = isEditModeActive();
-                if (active && btnToggleEditMode) {
-                    if (gradeGrid) gradeGrid.classList.remove('edit-mode-hidden');
-                    btnToggleEditMode.textContent = 'Desativar Modo de Edição';
-                    btnToggleEditMode.style.backgroundColor = 'var(--primary)';
-                    btnToggleEditMode.style.color = '#ffffff';
-                    btnToggleEditMode.style.borderColor = 'var(--primary)';
-                } else {
-                    if (gradeGrid) gradeGrid.classList.add('edit-mode-hidden');
-                    if (btnToggleEditMode) {
-                        btnToggleEditMode.textContent = 'Ativar Modo de Edição';
-                        btnToggleEditMode.style.backgroundColor = 'var(--surface)';
-                        btnToggleEditMode.style.color = 'var(--text-primary)';
-                        btnToggleEditMode.style.borderColor = 'var(--border)';
-                    }
-                }
-            }
-            
-            if (gradeGrid) {
-                // Initialize state
-                updateEditModeUI();
-                
-                if (btnToggleEditMode) {
-                    btnToggleEditMode.addEventListener('click', () => {
-                        const active = isEditModeActive();
-                        localStorage.setItem('gradeEditModeActive', !active ? 'true' : 'false');
-                        updateEditModeUI();
-                    });
-                }
-            }
+            renderStudentButtons(currentSubjectId);
+        } else {
+            const studentActions = document.getElementById('student-actions');
+            if (studentActions) studentActions.style.display = 'none';
+        }
 
-            if (IS_STUDENT) {
-                fetchAndRenderStudentProgress();
-            }
+        // Show modal with animation
+        modal.classList.add('active');
+
+        // Trap focus or add accessibility listener
+        document.addEventListener('keydown', handleEscapeKey);
+    }
+
+    function closeModal() {
+        modal.classList.remove('active');
+        document.removeEventListener('keydown', handleEscapeKey);
+    }
+
+    function closeModalOnBackdrop(event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    }
+
+    function handleEscapeKey(event) {
+        if (event.key === 'Escape') {
+            closeModal();
+        }
+    }
+
+    // === DOM Content Loaded Handlers ===
+    document.addEventListener('DOMContentLoaded', () => {
+        // 1. Toast Auto-Dismiss
+        const toasts = document.querySelectorAll('.toast');
+        toasts.forEach(function(toast, index) {
+            toast.style.animationDelay = (index * 0.15) + 's';
+            setTimeout(function() {
+                toast.classList.add('toast-fade-out');
+                setTimeout(function() { toast.remove(); }, 400);
+            }, 6000 + (index * 150));
         });
 
-        // Student Progress Functions
-        let studentProgress = [];
+        // 2. Real-time search/filtering for subjects
+        const searchInput = document.getElementById('search-subject-input');
+        const clearBtn = document.getElementById('clear-search-btn');
+        const accordions = document.querySelectorAll('.semester-accordion');
+        const globalEmptyMsg = document.getElementById('no-subjects-found-msg');
 
-        async function fetchAndRenderStudentProgress() {
-            try {
-                const response = await fetch('/api/students/me/subjects');
-                if (response.ok) {
-                    studentProgress = await response.json();
-                    renderProgressOnCards();
+        if (searchInput && clearBtn) {
+            searchInput.addEventListener('input', () => {
+                const query = searchInput.value.toLowerCase().trim();
+
+                if (query === '') {
+                    clearBtn.style.display = 'none';
+                    accordions.forEach(accordion => {
+                        accordion.style.display = '';
+                        const content = accordion.querySelector('.semester-content');
+                        const cards = accordion.querySelectorAll('.subject-card');
+                        cards.forEach(card => card.style.display = '');
+
+                        // Reset accordion display height/opacity to its class state
+                        if (accordion.classList.contains('open')) {
+                            content.style.maxHeight = 'none';
+                            content.style.opacity = '1';
+                        } else {
+                            content.style.maxHeight = '0px';
+                            content.style.opacity = '0';
+                        }
+
+                        const originalEmpty = accordion.querySelector('.empty-semester');
+                        if (originalEmpty) originalEmpty.style.display = '';
+                    });
+                    globalEmptyMsg.style.display = 'none';
+                    return;
                 }
-            } catch (error) {
-                console.error('Erro ao buscar o progresso do estudante:', error);
-            }
-        }
 
-        function renderProgressOnCards() {
-            // Reset de todos os cards
-            document.querySelectorAll('.subject-card').forEach(card => {
-                card.classList.remove('status-cursando', 'status-concluida');
-                const badge = card.querySelector('.badge-progress-state');
-                if (badge) badge.remove();
-            });
+                clearBtn.style.display = 'block';
+                let totalVisible = 0;
 
-            // Aplicar progresso atual
-            studentProgress.forEach(item => {
-                const card = document.getElementById('subject-' + item.subjectId) || document.querySelector(`.subject-card[data-id="${item.subjectId}"]`);
-                if (card) {
-                    const header = card.querySelector('.subject-card-header');
-                    if (item.status === 'CURSANDO') {
-                        card.classList.add('status-cursando');
-                        const badge = document.createElement('span');
-                        badge.className = 'badge-progress-state badge-cursando';
-                        badge.textContent = 'Cursando';
-                        if (header) header.appendChild(badge);
-                    } else if (item.status === 'CONCLUIDA') {
-                        card.classList.add('status-concluida');
-                        const badge = document.createElement('span');
-                        badge.className = 'badge-progress-state badge-concluida';
-                        badge.innerHTML = '✓ Concluída';
-                        if (header) header.appendChild(badge);
+                accordions.forEach(accordion => {
+                    const content = accordion.querySelector('.semester-content');
+                    const cards = accordion.querySelectorAll('.subject-card');
+                    let visibleInSemester = 0;
+
+                    cards.forEach(card => {
+                        const title = card.querySelector('.subject-card-title').textContent.toLowerCase();
+                        const code = card.querySelector('.subject-code-badge').textContent.toLowerCase();
+                        if (title.includes(query) || code.includes(query)) {
+                            card.style.display = '';
+                            visibleInSemester++;
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+
+                    if (visibleInSemester > 0) {
+                        accordion.style.display = '';
+                        content.style.maxHeight = 'none';
+                        content.style.opacity = '1';
+                        totalVisible++;
+
+                        const originalEmpty = accordion.querySelector('.empty-semester');
+                        if (originalEmpty) originalEmpty.style.display = 'none';
+                    } else {
+                        accordion.style.display = 'none';
                     }
+                });
+
+                if (totalVisible === 0) {
+                    globalEmptyMsg.style.display = 'block';
+                } else {
+                    globalEmptyMsg.style.display = 'none';
                 }
+            });
+
+            clearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                searchInput.dispatchEvent(new Event('input'));
+                searchInput.focus();
             });
         }
 
-        function renderStudentButtons(subjectId) {
-            const buttonsArea = document.getElementById('student-buttons-area');
-            if (!buttonsArea) return;
-            buttonsArea.innerHTML = '';
+        // 3. Modo de Edição Logic
+        const btnToggleEditMode = document.getElementById('btn-toggle-edit-mode');
+        const gradeGrid = document.querySelector('.grade-grid');
 
-            const progress = studentProgress.find(item => Number(item.subjectId) === Number(subjectId));
-
-            if (progress) {
-                if (progress.status === 'CURSANDO') {
-                    const infoLabel = document.createElement('span');
-                    infoLabel.className = 'student-status-info cursando';
-                    infoLabel.innerHTML = '🔵 Cursando no momento';
-                    buttonsArea.appendChild(infoLabel);
-                } else if (progress.status === 'CONCLUIDA') {
-                    const infoLabel = document.createElement('span');
-                    infoLabel.className = 'student-status-info concluida';
-                    infoLabel.innerHTML = '🟢 Concluída';
-                    buttonsArea.appendChild(infoLabel);
+        function updateEditModeUI() {
+            const active = isEditModeActive();
+            if (active && btnToggleEditMode) {
+                if (gradeGrid) gradeGrid.classList.remove('edit-mode-hidden');
+                btnToggleEditMode.textContent = 'Desativar Modo de Edição';
+                btnToggleEditMode.style.backgroundColor = 'var(--primary)';
+                btnToggleEditMode.style.color = '#ffffff';
+                btnToggleEditMode.style.borderColor = 'var(--primary)';
+            } else {
+                if (gradeGrid) gradeGrid.classList.add('edit-mode-hidden');
+                if (btnToggleEditMode) {
+                    btnToggleEditMode.textContent = 'Ativar Modo de Edição';
+                    btnToggleEditMode.style.backgroundColor = 'var(--surface)';
+                    btnToggleEditMode.style.color = 'var(--text-primary)';
+                    btnToggleEditMode.style.borderColor = 'var(--border)';
                 }
             }
         }
 
+        if (gradeGrid) {
+            // Initialize state
+            updateEditModeUI();
 
-    </script>
+            if (btnToggleEditMode) {
+                btnToggleEditMode.addEventListener('click', () => {
+                    const active = isEditModeActive();
+                    localStorage.setItem('gradeEditModeActive', !active ? 'true' : 'false');
+                    updateEditModeUI();
+                });
+            }
+        }
+
+        if (IS_STUDENT) {
+            fetchAndRenderStudentProgress();
+        }
+    });
+
+    // Student Progress Functions
+    let studentProgress = [];
+
+    async function fetchAndRenderStudentProgress() {
+        try {
+            const response = await fetch('/api/students/me/subjects');
+            if (response.ok) {
+                studentProgress = await response.json();
+                renderProgressOnCards();
+            }
+        } catch (error) {
+            console.error('Erro ao buscar o progresso do estudante:', error);
+        }
+    }
+
+    function renderProgressOnCards() {
+        // Reset de todos os cards
+        document.querySelectorAll('.subject-card').forEach(card => {
+            card.classList.remove('status-cursando', 'status-concluida');
+            const badge = card.querySelector('.badge-progress-state');
+            if (badge) badge.remove();
+        });
+
+        // Aplicar progresso atual
+        studentProgress.forEach(item => {
+            const card = document.getElementById('subject-' + item.subjectId) || document.querySelector(`.subject-card[data-id="${item.subjectId}"]`);
+            if (card) {
+                const header = card.querySelector('.subject-card-header');
+                if (item.status === 'CURSANDO') {
+                    card.classList.add('status-cursando');
+                    const badge = document.createElement('span');
+                    badge.className = 'badge-progress-state badge-cursando';
+                    badge.textContent = 'Cursando';
+                    if (header) header.appendChild(badge);
+                } else if (item.status === 'CONCLUIDA') {
+                    card.classList.add('status-concluida');
+                    const badge = document.createElement('span');
+                    badge.className = 'badge-progress-state badge-concluida';
+                    badge.innerHTML = '✓ Concluída';
+                    if (header) header.appendChild(badge);
+                }
+            }
+        });
+    }
+
+    function renderStudentButtons(subjectId) {
+        const buttonsArea = document.getElementById('student-buttons-area');
+        if (!buttonsArea) return;
+        buttonsArea.innerHTML = '';
+
+        const progress = studentProgress.find(item => Number(item.subjectId) === Number(subjectId));
+
+        if (progress) {
+            if (progress.status === 'CURSANDO') {
+                const infoLabel = document.createElement('span');
+                infoLabel.className = 'student-status-info cursando';
+                infoLabel.innerHTML = '🔵 Cursando no momento';
+                buttonsArea.appendChild(infoLabel);
+            } else if (progress.status === 'CONCLUIDA') {
+                const infoLabel = document.createElement('span');
+                infoLabel.className = 'student-status-info concluida';
+                infoLabel.innerHTML = '🟢 Concluída';
+                buttonsArea.appendChild(infoLabel);
+            }
+        }
+    }
+
+
+</script>
 </body>
 </html>
