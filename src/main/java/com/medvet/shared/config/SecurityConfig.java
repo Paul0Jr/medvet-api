@@ -28,9 +28,14 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
             .authorizeHttpRequests(authorize -> authorize
                 .requestMatchers(HttpMethod.GET, "/", "/grade", "/professores", "/grupos").permitAll()
-                .requestMatchers("/css/**", "/images/**", "/js/**", "/login", "/webjars/**").permitAll()
+                .requestMatchers("/css/**", "/images/**", "/js/**", "/login", "/cadastro", "/webjars/**").permitAll()
+                .requestMatchers("/api/students/me/subjects/**").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.POST, "/grade/**", "/professores/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/grade/**", "/professores/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/grade/**", "/professores/**").hasRole("ADMIN")
                 .anyRequest().hasRole("ADMIN")
             )
             .formLogin(form -> form
@@ -45,16 +50,6 @@ public class SecurityConfig {
             );
 
         return http.build();
-    }
-
-    @Bean
-    public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
-        UserDetails admin = User.builder()
-            .username(adminUsername)
-            .password(passwordEncoder.encode(adminPassword))
-            .roles("ADMIN")
-            .build();
-        return new InMemoryUserDetailsManager(admin);
     }
 
     @Bean

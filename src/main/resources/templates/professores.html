@@ -24,6 +24,8 @@
                 <li><a href="/grade" id="link-grade">Grade Curricular</a></li>
                 <li><a href="/grupos" id="link-grupos">Grupos de Estudo</a></li>
                 <li><a href="/professores" class="active" id="link-professores">Docentes</a></li>
+                <li sec:authorize="hasRole('ADMIN')"><span class="user-greeting">Olá, Admin</span></li>
+                <li sec:authorize="hasRole('STUDENT')"><span class="user-greeting" th:text="'Olá, ' + ${#authentication.name}">Olá, Aluno</span></li>
                 <li sec:authorize="isAuthenticated()"><a href="/logout" id="link-logout">Sair</a></li>
                 <li sec:authorize="isAnonymous()"><a href="/login" id="link-login">Entrar</a></li>
             </ul>
@@ -33,13 +35,13 @@
     <main>
         <section class="groups-hero">
             <div class="groups-hero-content">
-                <!-- Para visitantes anônimos -->
-                <div sec:authorize="isAnonymous()">
+                <!-- Para visitantes anônimos ou estudantes -->
+                <div sec:authorize="!hasRole('ADMIN')">
                     <h1 id="professors-title">Corpo Docente</h1>
                     <p id="professors-subtitle">Consulte a lista de professores do curso de Medicina Veterinária e as disciplinas associadas a cada um.</p>
                 </div>
                 <!-- Para administradores logados -->
-                <div sec:authorize="isAuthenticated()">
+                <div sec:authorize="hasRole('ADMIN')">
                     <h1 id="professors-title">Gerenciamento de Docentes</h1>
                     <p id="professors-subtitle">Cadastre docentes e gerencie suas alocações nas disciplinas do curso de Medicina Veterinária.</p>
                     <div style="margin-top: 1.5rem;">
@@ -59,7 +61,7 @@
 
         <div class="professors-grid edit-mode-hidden">
             <!-- Left Side: Forms -->
-            <div class="forms-aside" sec:authorize="isAuthenticated()">
+            <div class="forms-aside" sec:authorize="hasRole('ADMIN')">
                 <!-- Form: Create Professor -->
                 <div class="form-card" id="card-new-professor">
                     <h2>Cadastrar Novo Professor</h2>
@@ -143,7 +145,7 @@
                                     <th style="width: 20%;">E-mail</th>
                                     <th style="width: 10%;">Titulação</th>
                                     <th style="width: 15%;">Disciplinas Associadas</th>
-                                    <th style="width: 10%;" sec:authorize="isAuthenticated()">Ações</th>
+                                    <th style="width: 10%;" sec:authorize="hasRole('ADMIN')">Ações</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -165,7 +167,7 @@
                                         <div th:unless="${prof.subjects == null || prof.subjects.isEmpty()}" class="teacher-subjects-list">
                                             <span th:each="sub : ${prof.subjects}" class="teacher-subject-tag" th:id="'tag-association-' + ${prof.id} + '-' + ${sub.id}">
                                                 <span th:text="${sub.code + ' - ' + sub.name}">VET101 - Anatomia</span>
-                                                <form sec:authorize="isAuthenticated()" th:action="@{/professores/desassociar}" method="post" style="display:inline;">
+                                                <form sec:authorize="hasRole('ADMIN')" th:action="@{/professores/desassociar}" method="post" style="display:inline;">
                                                     <input type="hidden" name="professorId" th:value="${prof.id}" />
                                                     <input type="hidden" name="subjectId" th:value="${sub.id}" />
                                                     <button type="submit" class="btn-unassign" title="Desassociar disciplina" aria-label="Desassociar disciplina">
@@ -175,7 +177,7 @@
                                             </span>
                                         </div>
                                     </td>
-                                    <td sec:authorize="isAuthenticated()">
+                                    <td sec:authorize="hasRole('ADMIN')">
                                         <button type="button" class="btn-edit-professor" th:data-id="${prof.id}" onclick="openEditProfessorModal(this)"
                                                 style="background: transparent; border: 1px solid var(--border); color: var(--text-primary); padding: 0.35rem 0.7rem; font-size: 0.8rem; border-radius: 6px; cursor: pointer; transition: var(--transition);"
                                                 onmouseover="this.style.borderColor='var(--primary)'; this.style.color='var(--primary)';"
@@ -193,7 +195,7 @@
     </main>
 
     <!-- Modal Overlay para Edição de Professor -->
-    <div id="professor-modal" class="modal-overlay" onclick="closeModalOnBackdrop(event)" sec:authorize="isAuthenticated()">
+    <div id="professor-modal" class="modal-overlay" onclick="closeModalOnBackdrop(event)" sec:authorize="hasRole('ADMIN')">
         <div class="modal-container" role="dialog" aria-modal="true" aria-labelledby="modal-professor-title" style="max-width: 500px;">
             <div class="modal-header">
                 <div class="modal-title-area">

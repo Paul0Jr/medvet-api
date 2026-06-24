@@ -2,6 +2,9 @@ package com.medvet.modules.student.application;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import com.medvet.modules.student.domain.entity.Student;
 import com.medvet.modules.student.dto.request.StudentRequestDTO;
@@ -17,10 +20,12 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
         implements IStudentService {
     
     private final IStudentMapper mapper;
+    private final ObjectProvider<PasswordEncoder> passwordEncoderProvider;
 
-    public StudentService(StudentRepository repository, IStudentMapper mapper) {
+    public StudentService(StudentRepository repository, IStudentMapper mapper, ObjectProvider<PasswordEncoder> passwordEncoderProvider) {
         super(repository, "Student");
         this.mapper = mapper;
+        this.passwordEncoderProvider = passwordEncoderProvider;
     }
 
     @Override
@@ -42,7 +47,13 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
 
     @Override
     public StudentResponseDTO create(StudentRequestDTO dto) {
-        return toResponseDTO(repository.save(mapper.toEntity(dto)));
+        Student student = mapper.toEntity(dto);
+        PasswordEncoder encoder = passwordEncoderProvider.getIfAvailable();
+        if (encoder == null) {
+            encoder = new BCryptPasswordEncoder();
+        }
+        student.setPassword(encoder.encode(student.getPassword()));
+        return toResponseDTO(repository.save(student));
     }
 
     @Override
