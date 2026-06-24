@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Grupos de estudo e pesquisa da Faculdade de Veterinária (FAVET) - WebFAVET.">
+    <title>Grupos de Estudos - WebFAVET</title>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header>
+    <a href="/" class="logo" id="nav-logo">
+        WebFAVET
+    </a>
+    <nav>
+        <ul class="nav-links">
+            <li><a href="/" id="link-home">Home</a></li>
+            <li><a href="/grade" id="link-grade">Grade Curricular</a></li>
+            <li><a href="/grupos" class="active" id="link-grupos">Grupos de Estudos</a></li>
+            <li><a href="/professores" id="link-professores">Docentes</a></li>
+            <li><a href="/login" id="link-login">Entrar</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main>
+    <section class="groups-hero">
+        <div class="groups-hero-content">
+            <h1>Grupos de Estudo FAVET</h1>
+            <p>Aprofunde seus conhecimentos, compartilhe experiências práticas e participe de projetos de pesquisa coordenados por docentes do curso.</p>
+        </div>
+    </section>
+
+    <section class="groups-grid">
+        <div class="group-card" id="card-gepa" onclick="toggleCard(this)">
+            <div class="group-card-image-wrapper">
+                <img th:src="@{/images/gepauece.jpg}" alt="Foto do Grupo GEPA" class="group-card-image">
+                <div class="group-card-badge">Pequenos Animais</div>
+            </div>
+            <div class="group-card-content">
+                <h2 class="group-card-title">GEPA</h2>
+                <div class="group-card-compact-info">
+                    <span class="expand-prompt">Clique para ver mais</span>
+                </div>
+                
+                <div class="group-card-details">
+                    <div class="divider"></div>
+                    <h3 class="details-section-title">Sobre o Grupo</h3>
+                    <p class="group-description">Grupo de Estudos de Pequenos Animais</p>
+                    
+                    <h3 class="details-section-title">Orientadora</h3>
+                    <p class="group-professor">Steffi Lima</p>
+                    
+                    <h3 class="details-section-title">Meios de Contato</h3>
+                    <div class="group-contacts">
+                        <a href="https://instagram.com/gepauece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gepauece</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="group-card" id="card-gefel" onclick="toggleCard(this)">
+            <div class="group-card-image-wrapper">
+                <img th:src="@{/images/gefeluece.jpg}" alt="Foto do Gefel" class="group-card-image">
+                <div class="group-card-badge">Pequenos Animais</div>
+            </div>
+            <div class="group-card-content">
+                <h2 class="group-card-title">GEFEL</h2>
+                <div class="group-card-compact-info">
+                    <span class="expand-prompt">Clique para ver mais</span>
+                </div>
+
+                <div class="group-card-details">
+                    <div class="divider"></div>
+                    <h3 class="details-section-title">Sobre o Grupo</h3>
+                    <p class="group-description">Grupo de Estudos em Medicina Felina</p>
+
+                    <h3 class="details-section-title">Orientadora</h3>
+                    <p class="group-professor">Nina Bezerra</p>
+
+                    <h3 class="details-section-title">Meios de Contato</h3>
+                    <div class="group-contacts">
+                        <a href="https://instagram.com/gefeluece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gefeluece</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="group-card" id="card-gebea" onclick="toggleCard(this)">
+            <div class="group-card-image-wrapper">
+                <img th:src="@{/images/gebeauece.jpg}" alt="Foto do GEBEA" class="group-card-image">
+                <div class="group-card-badge">Bem-estar Animal</div>
+            </div>
+            <div class="group-card-content">
+                <h2 class="group-card-title">GEBEA</h2>
+                <div class="group-card-compact-info">
+                    <span class="expand-prompt">Clique para ver mais</span>
+                </div>
+
+                <div class="group-card-details">
+                    <div class="divider"></div>
+                    <h3 class="details-section-title">Sobre o Grupo</h3>
+                    <p class="group-description">Grupo de Estudos em Bem-estar Animal</p>
+
+                    <h3 class="details-section-title">Orientador</h3>
+                    <p class="group-professor">not implemented</p>
+
+                    <h3 class="details-section-title">Meios de Contato</h3>
+                    <div class="group-contacts">
+                        <a href="https://www.instagram.com/gebeauece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gebeauece</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="group-card" id="card-gera" onclick="toggleCard(this)">
+            <div class="group-card-image-wrapper">
+                <img th:src="@{/images/gerauece.jpg}" alt="Foto do GERA " class="group-card-image">
+                <div class="group-card-badge">Reprodução Animal</div>
+            </div>
+            <div class="group-card-content">
+                <h2 class="group-card-title">GERA</h2>
+                <div class="group-card-compact-info">
+                    <span class="expand-prompt">Clique para ver mais</span>
+                </div>
+
+                <div class="group-card-details">
+                    <div class="divider"></div>
+                    <h3 class="details-section-title">Sobre o Grupo</h3>
+                    <p class="group-description">Grupo de Estudos em Reprodução Animal</p>
+
+                    <h3 class="details-section-title">Orientador(a)</h3>
+                    <p class="group-professor">Not implemented</p>
+
+                    <h3 class="details-section-title">Meios de Contato</h3>
+                    <div class="group-contacts">
+                        <a href="https://instagram.com/gerauece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gerauece</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="group-card" id="card-geac" onclick="toggleCard(this)">
+            <div class="group-card-image-wrapper">
+                <img th:src="@{/images/geacuece.jpg}" alt="Foto do GEAC" class="group-card-image">
+                <div class="group-card-badge">Pequenos Animais</div>
+            </div>
+            <div class="group-card-content">
+                <h2 class="group-card-title">GEAC</h2>
+                <div class="group-card-compact-info">
+                    <span class="expand-prompt">Clique para ver mais</span>
+                </div>
+
+                <div class="group-card-details">
+                    <div class="divider"></div>
+                    <h3 class="details-section-title">Sobre o Grupo</h3>
+                    <p class="group-description">Grupo de Estudos em Anestesiologia e Cirurgia de Pequenos Animais</p>
+
+                    <h3 class="details-section-title">Orientador(a)</h3>
+                    <p class="group-professor">Not implemented</p>
+
+                    <h3 class="details-section-title">Meios de Contato</h3>
+                    <div class="group-contacts">
+                        <a href="https://instagram.com/geacuece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @geac_uece</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="group-card" id="card-geetiv" onclick="toggleCard(this)">
+            <div class="group-card-image-wrapper">
+                <img th:src="@{/images/geetivuece.jpg}" alt="Foto do GEETIV" class="group-card-image">
+                <div class="group-card-badge">Emergência e Terapia</div>
+            </div>
+            <div class="group-card-content">
+                <h2 class="group-card-title">GEETIV</h2>
+                <div class="group-card-compact-info">
+                    <span class="expand-prompt">Clique para ver mais</span>
+                </div>
+
+                <div class="group-card-details">
+                    <div class="divider"></div>
+                    <h3 class="details-section-title">Sobre o Grupo</h3>
+                    <p class="group-description">Grupo de Estudos em Emergência e Terapia Intensiva Veterinária</p>
+
+                    <h3 class="details-section-title">Orientador(a)</h3>
+                    <p class="group-professor">Lohanne Oliveira</p>
+
+                    <h3 class="details-section-title">Meios de Contato</h3>
+                    <div class="group-contacts">
+                        <a href="https://instagram.com/geetiv.uece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @geetiv.uece</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="group-card" id="card-gediv" onclick="toggleCard(this)">
+            <div class="group-card-image-wrapper">
+                <img th:src="@{/images/gedivuece.jpg}" alt="Foto do GEDIV" class="group-card-image">
+                <div class="group-card-badge">Diagnóstico por Imagem</div>
+            </div>
+            <div class="group-card-content">
+                <h2 class="group-card-title">GEDIV</h2>
+                <div class="group-card-compact-info">
+                    <span class="expand-prompt">Clique para ver mais</span>
+                </div>
+
+                <div class="group-card-details">
+                    <div class="divider"></div>
+                    <h3 class="details-section-title">Sobre o Grupo</h3>
+                    <p class="group-description">Grupo de Estudos em Diagnóstico por Imagem Veterinário</p>
+
+                    <h3 class="details-section-title">Orientador(a)</h3>
+                    <p class="group-professor">Luana Azevedo</p>
+
+                    <h3 class="details-section-title">Meios de Contato</h3>
+                    <div class="group-contacts">
+                        <a href="https://instagram.com/gedivuece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gedivuece</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="group-card" id="card-getipoa" onclick="toggleCard(this)">
+            <div class="group-card-image-wrapper">
+                <img th:src="@{/images/getipoauece.jpg}" alt="Foto do GETIPOA" class="group-card-image">
+                <div class="group-card-badge">Not implemented</div>
+            </div>
+            <div class="group-card-content">
+                <h2 class="group-card-title">GETIPOA</h2>
+                <div class="group-card-compact-info">
+                    <span class="expand-prompt">Clique para ver mais</span>
+                </div>
+
+                <div class="group-card-details">
+                    <div class="divider"></div>
+                    <h3 class="details-section-title">Sobre o Grupo</h3>
+                    <p class="group-description">Grupo de Estudos em Tecnologia e Inspeção de Produtos de Origem Animal</p>
+
+                    <h3 class="details-section-title">Orientador(a)</h3>
+                    <p class="group-professor">Ana Luiza Cazaux</p>
+
+                    <h3 class="details-section-title">Meios de Contato</h3>
+                    <div class="group-contacts">
+                        <a href="https://instagram.com/getipoa.uece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @getipoa.uece</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="group-card" id="card-gebovi" onclick="toggleCard(this)">
+            <div class="group-card-image-wrapper">
+                <img th:src="@{/images/geboviuece.jpg}" alt="Foto do GEBOVI" class="group-card-image">
+                <div class="group-card-badge">Bovinos</div>
+            </div>
+            <div class="group-card-content">
+                <h2 class="group-card-title">GEBOVI</h2>
+                <div class="group-card-compact-info">
+                    <span class="expand-prompt">Clique para ver mais</span>
+                </div>
+
+                <div class="group-card-details">
+                    <div class="divider"></div>
+                    <h3 class="details-section-title">Sobre o Grupo</h3>
+                    <p class="group-description">Grupo de Estudos em Bovinocultura</p>
+
+                    <h3 class="details-section-title">Orientador(a)</h3>
+                    <p class="group-professor">Not implemented</p>
+
+                    <h3 class="details-section-title">Meios de Contato</h3>
+                    <div class="group-contacts">
+                        <a href="https://instagram.com/gebovi.vuece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gebovi.uece</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="group-card" id="card-geavi" onclick="toggleCard(this)">
+            <div class="group-card-image-wrapper">
+                <img th:src="@{/images/geaviuece.jpg}" alt="Foto do GEAVI" class="group-card-image">
+                <div class="group-card-badge">Aves</div>
+            </div>
+            <div class="group-card-content">
+                <h2 class="group-card-title">GEAVI</h2>
+                <div class="group-card-compact-info">
+                    <span class="expand-prompt">Clique para ver mais</span>
+                </div>
+
+                <div class="group-card-details">
+                    <div class="divider"></div>
+                    <h3 class="details-section-title">Sobre o Grupo</h3>
+                    <p class="group-description">Grupo de Estudos em Avicultura Industrial</p>
+
+                    <h3 class="details-section-title">Orientador(a)</h3>
+                    <p class="group-professor">Not implemented</p>
+
+                    <h3 class="details-section-title">Meios de Contato</h3>
+                    <div class="group-contacts">
+                        <a href="https://instagram.com/geavi.favet" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @geavi.favet</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="group-card" id="card-geppac" onclick="toggleCard(this)">
+            <div class="group-card-image-wrapper">
+                <img th:src="@{/images/geppacuece.jpg}" alt="Foto do GEPPAC" class="group-card-image">
+                <div class="group-card-badge">Patologia</div>
+            </div>
+            <div class="group-card-content">
+                <h2 class="group-card-title">GEPPAC</h2>
+                <div class="group-card-compact-info">
+                    <span class="expand-prompt">Clique para ver mais</span>
+                </div>
+
+                <div class="group-card-details">
+                    <div class="divider"></div>
+                    <h3 class="details-section-title">Sobre o Grupo</h3>
+                    <p class="group-description">Grupo de Estudo e Pesquisa em Patologia Clínica Veterinária</p>
+
+                    <h3 class="details-section-title">Orientador(a)</h3>
+                    <p class="group-professor">Not implemented</p>
+
+                    <h3 class="details-section-title">Meios de Contato</h3>
+                    <div class="group-contacts">
+                        <a href="https://instagram.com/geppac.uece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @geppac.uece</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="group-card" id="card-gps" onclick="toggleCard(this)">
+            <div class="group-card-image-wrapper">
+                <img th:src="@{/images/gpsuece.jpg}" alt="Foto do GPS" class="group-card-image">
+                <div class="group-card-badge">Suínos</div>
+            </div>
+            <div class="group-card-content">
+                <h2 class="group-card-title">GPS</h2>
+                <div class="group-card-compact-info">
+                    <span class="expand-prompt">Clique para ver mais</span>
+                </div>
+
+                <div class="group-card-details">
+                    <div class="divider"></div>
+                    <h3 class="details-section-title">Sobre o Grupo</h3>
+                    <p class="group-description">Grupo de Pesquisa em Suinocultura</p>
+
+                    <h3 class="details-section-title">Orientador(a)</h3>
+                    <p class="group-professor">Not implemented</p>
+
+                    <h3 class="details-section-title">Meios de Contato</h3>
+                    <div class="group-contacts">
+                        <a href="https://instagram.com/gps.vuece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gps.uece</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="group-card" id="card-gemega" onclick="toggleCard(this)">
+            <div class="group-card-image-wrapper">
+                <img th:src="@{/images/gemegauece.jpg}" alt="Foto do GEMEGA" class="group-card-image">
+                <div class="group-card-badge">Genética Animal</div>
+            </div>
+            <div class="group-card-content">
+                <h2 class="group-card-title">GEMEGA</h2>
+                <div class="group-card-compact-info">
+                    <span class="expand-prompt">Clique para ver mais</span>
+                </div>
+
+                <div class="group-card-details">
+                    <div class="divider"></div>
+                    <h3 class="details-section-title">Sobre o Grupo</h3>
+                    <p class="group-description">Grupo de Estudos em Genética e Melhoramento animal.</p>
+
+                    <h3 class="details-section-title">Orientador(a)</h3>
+                    <p class="group-professor">Not implemented</p>
+
+                    <h3 class="details-section-title">Meios de Contato</h3>
+                    <div class="group-contacts">
+                        <a href="https://instagram.com/gemega_uece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gemega_uece</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+</main>
+
+<script>
+    function toggleCard(card) {
+        card.classList.toggle('expanded');
+        const prompt = card.querySelector('.expand-prompt');
+        if (card.classList.contains('expanded')) {
+            prompt.textContent = 'Clique para recolher';
+        } else {
+            prompt.textContent = 'Clique para ver mais';
+        }
+    }
+</script>
+
+</body>
+</html>

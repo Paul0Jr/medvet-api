@@ -10,4 +10,9 @@ public class HomeController {
     public String home() {
         return "home";
     }
+
+    @GetMapping("/grupos")
+    public String grupos() {
+        return "grupos";
+    }
 }
