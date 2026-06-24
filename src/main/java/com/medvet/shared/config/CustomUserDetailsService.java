@@ -43,6 +43,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .username(student.getEmail())
                 .password(student.getPassword())
                 .roles("STUDENT")
+                .disabled(!student.isActive())
                 .build();
     }
 }

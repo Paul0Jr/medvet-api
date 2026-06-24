@@ -36,6 +36,9 @@ public class Student {
     @Column(nullable = false)
     private LocalDateTime updated_at;
 
+    @Column(nullable = false)
+    private boolean active = true;
+
     public Student() {
     }
 

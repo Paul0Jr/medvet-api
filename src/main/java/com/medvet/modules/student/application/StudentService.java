@@ -21,11 +21,17 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
     
     private final IStudentMapper mapper;
     private final ObjectProvider<PasswordEncoder> passwordEncoderProvider;
+    private final com.medvet.modules.student.infrastructure.repository.VerificationTokenRepository verificationTokenRepository;
+    private final com.medvet.shared.service.EmailService emailService;
 
-    public StudentService(StudentRepository repository, IStudentMapper mapper, ObjectProvider<PasswordEncoder> passwordEncoderProvider) {
+    public StudentService(StudentRepository repository, IStudentMapper mapper, ObjectProvider<PasswordEncoder> passwordEncoderProvider,
+                          com.medvet.modules.student.infrastructure.repository.VerificationTokenRepository verificationTokenRepository,
+                          com.medvet.shared.service.EmailService emailService) {
         super(repository, "Student");
         this.mapper = mapper;
         this.passwordEncoderProvider = passwordEncoderProvider;
+        this.verificationTokenRepository = verificationTokenRepository;
+        this.emailService = emailService;
     }
 
     @Override
@@ -47,13 +53,38 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
 
     @Override
     public StudentResponseDTO create(StudentRequestDTO dto) {
-        Student student = mapper.toEntity(dto);
+        // 1. Verifica se já existe um estudante REAL cadastrado e ativado com este e-mail
+        if (repository.findByEmail(dto.email()).isPresent()) {
+            throw new com.medvet.shared.exception.DuplicateEntityException("Já existe uma conta com este e-mail.");
+        }
+
         PasswordEncoder encoder = passwordEncoderProvider.getIfAvailable();
         if (encoder == null) {
             encoder = new BCryptPasswordEncoder();
         }
-        student.setPassword(encoder.encode(student.getPassword()));
-        return toResponseDTO(repository.save(student));
+        String encryptedPassword = encoder.encode(dto.password());
+
+        // 2. Gera token único de 6 dígitos
+        String code = String.format("%06d", new java.util.Random().nextInt(999999));
+        
+        // 3. Remove token antigo se já existir para este e-mail (permite re-cadastrar alterando dados antes da ativação)
+        verificationTokenRepository.deleteByEmail(dto.email());
+
+        // 4. Salva o novo token com as informações temporárias
+        com.medvet.modules.student.domain.entity.VerificationToken verificationToken = new com.medvet.modules.student.domain.entity.VerificationToken(
+            code,
+            dto.email(),
+            java.time.LocalDateTime.now().plusMinutes(15),
+            dto.name(),
+            encryptedPassword
+        );
+        verificationTokenRepository.save(verificationToken);
+
+        // 5. Envia o e-mail
+        emailService.sendVerificationEmail(dto.email(), code);
+
+        // Retorna DTO temporário (estudante ainda não persistido com ID)
+        return new StudentResponseDTO(null, dto.name(), dto.email(), java.time.LocalDate.now());
     }
 
     @Override
@@ -63,4 +94,30 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
         return toResponseDTO(repository.save(student));
     }
 
+    @Override
+    public boolean activateAccount(String email, String code) {
+        java.util.Optional<com.medvet.modules.student.domain.entity.VerificationToken> tokenOpt = 
+                verificationTokenRepository.findByEmailAndToken(email, code);
+
+        if (tokenOpt.isEmpty() || tokenOpt.get().isExpired()) {
+            return false;
+        }
+
+        com.medvet.modules.student.domain.entity.VerificationToken token = tokenOpt.get();
+
+        // 1. Cria o estudante de fato no banco de dados agora que foi validado
+        Student student = new Student();
+        student.setName(token.getName());
+        student.setEmail(token.getEmail());
+        student.setPassword(token.getPassword());
+        student.setCreated_at(java.time.LocalDate.now());
+        student.setUpdated_at(java.time.LocalDateTime.now());
+        student.setActive(true);
+        
+        repository.save(student);
+
+        // 2. Apaga o token utilizado
+        verificationTokenRepository.delete(token);
+        return true;
+    }
 }

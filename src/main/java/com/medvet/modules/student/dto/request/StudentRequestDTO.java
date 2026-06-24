@@ -9,7 +9,7 @@ public record StudentRequestDTO(
     String name,
 
     @NotBlank(message = "Email obrigatório")
-    @Email(message = "Email inválido")
+    @com.medvet.shared.validation.RealEmail
     String email,
 
     @NotBlank(message = "Senha obrigatória")

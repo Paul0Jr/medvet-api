@@ -31,7 +31,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
             .authorizeHttpRequests(authorize -> authorize
                 .requestMatchers(HttpMethod.GET, "/", "/grade", "/professores", "/grupos").permitAll()
-                .requestMatchers("/css/**", "/images/**", "/js/**", "/login", "/cadastro", "/webjars/**").permitAll()
+                .requestMatchers("/css/**", "/images/**", "/js/**", "/login", "/cadastro", "/confirmacao", "/webjars/**").permitAll()
                 .requestMatchers("/api/students/me/subjects/**").hasRole("STUDENT")
                 .requestMatchers(HttpMethod.POST, "/grade/**", "/professores/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/grade/**", "/professores/**").hasRole("ADMIN")

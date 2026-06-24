@@ -66,7 +66,7 @@ class HomeControllerTest {
     }
 
     @Test
-    void registrarEstudante_WithValidData_ShouldRedirectToLoginWithSuccessMessage() throws Exception {
+    void registrarEstudante_WithValidData_ShouldRedirectToConfirmationWithSuccessMessage() throws Exception {
         // Arrange
         StudentResponseDTO responseDTO = new StudentResponseDTO(1L, "João Silva", "joao@email.com", java.time.LocalDate.now());
         when(studentService.create(any(StudentRequestDTO.class))).thenReturn(responseDTO);
@@ -77,8 +77,8 @@ class HomeControllerTest {
                 .param("email", "joao@email.com")
                 .param("password", "senhaSegura123"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"))
-                .andExpect(flash().attribute("successMessage", "Conta criada com sucesso! Faça login para continuar."));
+                .andExpect(redirectedUrl("/confirmacao?email=joao@email.com"))
+                .andExpect(flash().attribute("successMessage", "Cadastro realizado com sucesso! Enviamos um código de verificação para o seu e-mail."));
 
         verify(studentService, times(1)).create(any(StudentRequestDTO.class));
     }
@@ -113,5 +113,46 @@ class HomeControllerTest {
                 .andExpect(model().attribute("errorMessage", "Já existe uma conta com este e-mail."));
 
         verify(studentService, times(1)).create(any(StudentRequestDTO.class));
+    }
+
+    @Test
+    void getConfirmacao_ShouldReturnConfirmacaoViewAndAddEmailToModel() throws Exception {
+        mockMvc.perform(get("/confirmacao").param("email", "joao@email.com"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("confirmacao"))
+                .andExpect(model().attribute("email", "joao@email.com"));
+    }
+
+    @Test
+    void confirmarCodigo_WithValidCode_ShouldRedirectToLoginWithSuccessMessage() throws Exception {
+        // Arrange
+        when(studentService.activateAccount("joao@email.com", "123456")).thenReturn(true);
+
+        // Act & Assert
+        mockMvc.perform(post("/confirmacao")
+                .param("email", "joao@email.com")
+                .param("code", "123456"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"))
+                .andExpect(flash().attribute("successMessage", "Sua conta foi ativada com sucesso! Faça login para continuar."));
+
+        verify(studentService, times(1)).activateAccount("joao@email.com", "123456");
+    }
+
+    @Test
+    void confirmarCodigo_WithInvalidCode_ShouldReturnConfirmacaoViewWithErrorMessage() throws Exception {
+        // Arrange
+        when(studentService.activateAccount("joao@email.com", "654321")).thenReturn(false);
+
+        // Act & Assert
+        mockMvc.perform(post("/confirmacao")
+                .param("email", "joao@email.com")
+                .param("code", "654321"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("confirmacao"))
+                .andExpect(model().attribute("email", "joao@email.com"))
+                .andExpect(model().attribute("errorMessage", "Código de verificação inválido ou expirado. Tente novamente."));
+
+        verify(studentService, times(1)).activateAccount("joao@email.com", "654321");
     }
 }
