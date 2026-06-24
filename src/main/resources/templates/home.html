@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Sistema acadêmico de gestão curricular e acompanhamento de progresso para o curso de Medicina Veterinária.">
+    <meta name="description"
+          content="Sistema acadêmico de gestão curricular e acompanhamento de progresso para o curso de Medicina Veterinária.">
     <title>WebFAVET - Gestão Curricular</title>
     <!-- Google Fonts Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,35 +15,44 @@
 </head>
 <body>
 
-    <header>
-        <a href="/" class="logo" id="nav-logo">
-            WebFAVET
-        </a>
-        <nav>
-            <ul class="nav-links">
-                <li><a href="/" class="active" id="link-home">Home</a></li>
-                <li><a href="/grade" id="link-grade">Grade Curricular</a></li>
-                <li><a href="/grupos" id="link-grupos">Grupos de Estudos</a></li>
-                <li><a href="/professores" id="link-professores">Docentes</a></li>
-                <li><a href="/login" id="link-login">Entrar</a></li>
-            </ul>
-        </nav>
-    </header>
+<header>
+    <a href="/" class="logo" id="nav-logo">
+        WebFAVET
+    </a>
+    <nav>
+        <ul class="nav-links">
+            <li><a href="/" class="active" id="link-home">Home</a></li>
+            <li><a href="/grade" id="link-grade">Grade Curricular</a></li>
+            <li><a href="/grupos" id="link-grupos">Grupos de Estudo</a></li>
+            <li><a href="/professores" id="link-professores">Docentes</a></li>
+            <li sec:authorize="isAuthenticated()"><a href="/logout" id="link-logout">Sair</a></li>
+            <li sec:authorize="isAnonymous()"><a href="/login" id="link-login">Entrar</a></li>
+        </ul>
+    </nav>
+</header>
 
-    <main>
-        <section class="hero">
-            <h1 id="hero-title">Gestão Curricular de Medicina Veterinária</h1>
-            <p id="hero-subtitle">Visualize a matriz curricular por semestre e consulte os docentes de forma simples e intuitiva.</p>
+<main>
+    <section class="groups-hero">
+        <div class="groups-hero-content">
+            <h1>WebFAVET - UECE</h1>
+            <p id="hero-subtitle">Visualize a matriz curricular por semestre, conheça os grupos de estudo em atividade
+                no curso, acesse links úteis e consulte os docentes de forma simples e intuitiva.</p>
             <a href="/grade" class="btn" id="btn-explore">Explorar Grade Curricular</a>
-        </section>
+        </div>
+    </section>
 
-        <section class="features-grid">
-            <div class="card" id="card-aviso">
-                <h2>AVISO</h2>
-                <p>Algumas disciplinas podem estar com docentes desatualizados ou não implementados.</p>
-            </div>
-        </section>
-    </main>
+    <section class="features-grid">
+        <div class="card" id="card-aviso_docentes">
+            <h2>AVISO SOBRE DOCENTES</h2>
+            <p>Algumas disciplinas podem estar com docentes desatualizados ou não implementados.</p>
+        </div>
+
+        <div class="card" id="card-aviso_disciplinas">
+            <h2>AVISO SOBRE DISCIPLINAS</h2>
+            <p>Algumas disciplinas optativas ainda não foram implementadas.</p>
+        </div>
+    </section>
+</main>
 
 </body>
 </html>

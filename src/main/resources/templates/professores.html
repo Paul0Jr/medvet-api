@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,19 +22,30 @@
             <ul class="nav-links">
                 <li><a href="/" id="link-home">Home</a></li>
                 <li><a href="/grade" id="link-grade">Grade Curricular</a></li>
-                <li><a href="/grupos" id="link-grupos">Grupos de Estudos</a></li>
+                <li><a href="/grupos" id="link-grupos">Grupos de Estudo</a></li>
                 <li><a href="/professores" class="active" id="link-professores">Docentes</a></li>
-                <li><a href="/login" id="link-login">Entrar</a></li>
+                <li sec:authorize="isAuthenticated()"><a href="/logout" id="link-logout">Sair</a></li>
+                <li sec:authorize="isAnonymous()"><a href="/login" id="link-login">Entrar</a></li>
             </ul>
         </nav>
     </header>
 
-    <main class="professors-container">
-        <section class="professors-header">
-            <h1 id="professors-title">Gerenciamento de Docentes</h1>
-            <p id="professors-subtitle">Cadastre docentes e gerencie suas alocações nas disciplinas do curso de Medicina Veterinária.</p>
-            <div style="margin-top: 1.5rem;">
-                <button type="button" id="btn-toggle-edit-mode" class="btn" style="background: var(--surface); border: 1px solid var(--border); color: var(--text-primary); transition: all 0.2s;">Ativar Modo de Edição</button>
+    <main>
+        <section class="groups-hero">
+            <div class="groups-hero-content">
+                <!-- Para visitantes anônimos -->
+                <div sec:authorize="isAnonymous()">
+                    <h1 id="professors-title">Corpo Docente</h1>
+                    <p id="professors-subtitle">Consulte a lista de professores do curso de Medicina Veterinária e as disciplinas associadas a cada um.</p>
+                </div>
+                <!-- Para administradores logados -->
+                <div sec:authorize="isAuthenticated()">
+                    <h1 id="professors-title">Gerenciamento de Docentes</h1>
+                    <p id="professors-subtitle">Cadastre docentes e gerencie suas alocações nas disciplinas do curso de Medicina Veterinária.</p>
+                    <div style="margin-top: 1.5rem;">
+                        <button type="button" id="btn-toggle-edit-mode" class="btn" style="background: var(--surface); border: 1px solid var(--border); color: var(--text-primary); transition: all 0.2s;">Ativar Modo de Edição</button>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -48,7 +59,7 @@
 
         <div class="professors-grid edit-mode-hidden">
             <!-- Left Side: Forms -->
-            <div class="forms-aside">
+            <div class="forms-aside" sec:authorize="isAuthenticated()">
                 <!-- Form: Create Professor -->
                 <div class="form-card" id="card-new-professor">
                     <h2>Cadastrar Novo Professor</h2>
@@ -132,7 +143,7 @@
                                     <th style="width: 20%;">E-mail</th>
                                     <th style="width: 10%;">Titulação</th>
                                     <th style="width: 15%;">Disciplinas Associadas</th>
-                                    <th style="width: 10%;">Ações</th>
+                                    <th style="width: 10%;" sec:authorize="isAuthenticated()">Ações</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -154,7 +165,7 @@
                                         <div th:unless="${prof.subjects == null || prof.subjects.isEmpty()}" class="teacher-subjects-list">
                                             <span th:each="sub : ${prof.subjects}" class="teacher-subject-tag" th:id="'tag-association-' + ${prof.id} + '-' + ${sub.id}">
                                                 <span th:text="${sub.code + ' - ' + sub.name}">VET101 - Anatomia</span>
-                                                <form th:action="@{/professores/desassociar}" method="post" style="display:inline;">
+                                                <form sec:authorize="isAuthenticated()" th:action="@{/professores/desassociar}" method="post" style="display:inline;">
                                                     <input type="hidden" name="professorId" th:value="${prof.id}" />
                                                     <input type="hidden" name="subjectId" th:value="${sub.id}" />
                                                     <button type="submit" class="btn-unassign" title="Desassociar disciplina" aria-label="Desassociar disciplina">
@@ -164,7 +175,7 @@
                                             </span>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td sec:authorize="isAuthenticated()">
                                         <button type="button" class="btn-edit-professor" th:data-id="${prof.id}" onclick="openEditProfessorModal(this)"
                                                 style="background: transparent; border: 1px solid var(--border); color: var(--text-primary); padding: 0.35rem 0.7rem; font-size: 0.8rem; border-radius: 6px; cursor: pointer; transition: var(--transition);"
                                                 onmouseover="this.style.borderColor='var(--primary)'; this.style.color='var(--primary)';"
@@ -182,7 +193,7 @@
     </main>
 
     <!-- Modal Overlay para Edição de Professor -->
-    <div id="professor-modal" class="modal-overlay" onclick="closeModalOnBackdrop(event)">
+    <div id="professor-modal" class="modal-overlay" onclick="closeModalOnBackdrop(event)" sec:authorize="isAuthenticated()">
         <div class="modal-container" role="dialog" aria-modal="true" aria-labelledby="modal-professor-title" style="max-width: 500px;">
             <div class="modal-header">
                 <div class="modal-title-area">
@@ -236,12 +247,16 @@
     <script>
         // Helper function for edit mode status
         function isEditModeActive() {
+            if (!document.getElementById('btn-toggle-edit-mode')) {
+                return false;
+            }
             return localStorage.getItem('professorsEditModeActive') === 'true';
         }
 
         const professorModal = document.getElementById('professor-modal');
 
         function openEditProfessorModal(button) {
+            if (!professorModal) return;
             const professorId = button.getAttribute('data-id');
             const row = document.getElementById('row-professor-' + professorId);
             
@@ -267,12 +282,14 @@
         }
 
         function closeProfessorModal() {
-            professorModal.classList.remove('active');
+            if (professorModal) {
+                professorModal.classList.remove('active');
+            }
             document.removeEventListener('keydown', handleEscapeKey);
         }
 
         function closeModalOnBackdrop(event) {
-            if (event.target === professorModal) {
+            if (professorModal && event.target === professorModal) {
                 closeProfessorModal();
             }
         }
@@ -374,30 +391,34 @@
             
             function updateEditModeUI() {
                 const active = isEditModeActive();
-                if (active) {
-                    professorsGrid.classList.remove('edit-mode-hidden');
+                if (active && btnToggleEditMode) {
+                    if (professorsGrid) professorsGrid.classList.remove('edit-mode-hidden');
                     btnToggleEditMode.textContent = 'Desativar Modo de Edição';
                     btnToggleEditMode.style.backgroundColor = 'var(--primary)';
                     btnToggleEditMode.style.color = '#ffffff';
                     btnToggleEditMode.style.borderColor = 'var(--primary)';
                 } else {
-                    professorsGrid.classList.add('edit-mode-hidden');
-                    btnToggleEditMode.textContent = 'Ativar Modo de Edição';
-                    btnToggleEditMode.style.backgroundColor = 'var(--surface)';
-                    btnToggleEditMode.style.color = 'var(--text-primary)';
-                    btnToggleEditMode.style.borderColor = 'var(--border)';
+                    if (professorsGrid) professorsGrid.classList.add('edit-mode-hidden');
+                    if (btnToggleEditMode) {
+                        btnToggleEditMode.textContent = 'Ativar Modo de Edição';
+                        btnToggleEditMode.style.backgroundColor = 'var(--surface)';
+                        btnToggleEditMode.style.color = 'var(--text-primary)';
+                        btnToggleEditMode.style.borderColor = 'var(--border)';
+                    }
                 }
             }
             
-            if (btnToggleEditMode && professorsGrid) {
+            if (professorsGrid) {
                 // Initialize state
                 updateEditModeUI();
                 
-                btnToggleEditMode.addEventListener('click', () => {
-                    const active = isEditModeActive();
-                    localStorage.setItem('professorsEditModeActive', !active ? 'true' : 'false');
-                    updateEditModeUI();
-                });
+                if (btnToggleEditMode) {
+                    btnToggleEditMode.addEventListener('click', () => {
+                        const active = isEditModeActive();
+                        localStorage.setItem('professorsEditModeActive', !active ? 'true' : 'false');
+                        updateEditModeUI();
+                    });
+                }
             }
 
             // Hash routing to focus and highlight a specific professor row

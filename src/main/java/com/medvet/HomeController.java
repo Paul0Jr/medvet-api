@@ -15,4 +15,9 @@ public class HomeController {
     public String grupos() {
         return "grupos";
     }
+
+    @GetMapping("/login")
+    public String login() {
+        return "login";
+    }
 }
