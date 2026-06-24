@@ -95,6 +95,17 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
     }
 
     @Override
+    public StudentResponseDTO updateName(Long id, String name) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new com.medvet.shared.exception.ValidationException("O nome não pode ser nulo ou vazio.");
+        }
+        Student student = findEntityById(id);
+        student.setName(name.trim());
+        student.setUpdated_at(java.time.LocalDateTime.now());
+        return toResponseDTO(repository.save(student));
+    }
+
+    @Override
     public boolean activateAccount(String email, String code) {
         java.util.Optional<com.medvet.modules.student.domain.entity.VerificationToken> tokenOpt = 
                 verificationTokenRepository.findByEmailAndToken(email, code);

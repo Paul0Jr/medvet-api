@@ -25,6 +25,7 @@
             <li><a href="/grade" id="link-grade">Grade Curricular</a></li>
             <li><a href="/grupos" id="link-grupos">Grupos de Estudo</a></li>
             <li><a href="/professores" id="link-professores">Docentes</a></li>
+            <li><a href="/perfil" id="link-perfil" sec:authorize="hasRole('STUDENT')">Minha Conta</a></li>
             <li sec:authorize="hasRole('ADMIN')"><span class="user-greeting">Olá, Admin</span></li>
             <li sec:authorize="hasRole('STUDENT')"><span class="user-greeting" th:text="'Olá, ' + ${#authentication.principal.fullName}">Olá, Aluno</span></li>
             <li sec:authorize="isAuthenticated()"><a href="/logout" id="link-logout">Sair</a></li>

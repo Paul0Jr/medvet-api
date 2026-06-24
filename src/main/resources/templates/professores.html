@@ -24,6 +24,7 @@
                 <li><a href="/grade" id="link-grade">Grade Curricular</a></li>
                 <li><a href="/grupos" id="link-grupos">Grupos de Estudo</a></li>
                 <li><a href="/professores" class="active" id="link-professores">Docentes</a></li>
+                <li><a href="/perfil" id="link-perfil" sec:authorize="hasRole('STUDENT')">Minha Conta</a></li>
                 <li sec:authorize="hasRole('ADMIN')"><span class="user-greeting">Olá, Admin</span></li>
                 <li sec:authorize="hasRole('STUDENT')"><span class="user-greeting" th:text="'Olá, ' + ${#authentication.principal.fullName}">Olá, Aluno</span></li>
                 <li sec:authorize="isAuthenticated()"><a href="/logout" id="link-logout">Sair</a></li>
@@ -38,7 +39,7 @@
                 <!-- Para visitantes anônimos ou estudantes -->
                 <div sec:authorize="!hasRole('ADMIN')">
                     <h1 id="professors-title">Corpo Docente</h1>
-                    <p id="professors-subtitle">Consulte a lista de professores do curso de Medicina Veterinária e as disciplinas associadas a cada um.</p>
+                    <p id="professors-subtitle">Consulte a lista de professores do curso de Medicina Veterinária e as suas respectivas disciplinas</p>
                 </div>
                 <!-- Para administradores logados -->
                 <div sec:authorize="hasRole('ADMIN')">

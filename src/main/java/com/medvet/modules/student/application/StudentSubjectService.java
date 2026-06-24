@@ -45,8 +45,8 @@ public class StudentSubjectService implements IStudentSubjectService {
             return updateStatus(studentId, subjectId, status);
         }
 
-        if (status == EnrollmentStatus.CONCLUIDA) {
-            validatePrerequisites(studentId, subject);
+        if (status == EnrollmentStatus.CONCLUIDA || status == EnrollmentStatus.CURSANDO) {
+            validatePrerequisites(studentId, subject, status);
         }
 
         StudentSubject studentSubject = new StudentSubject(student, subject, status);
@@ -62,8 +62,8 @@ public class StudentSubjectService implements IStudentSubjectService {
             return studentSubject;
         }
 
-        if (status == EnrollmentStatus.CONCLUIDA) {
-            validatePrerequisites(studentId, studentSubject.getSubject());
+        if (status == EnrollmentStatus.CONCLUIDA || status == EnrollmentStatus.CURSANDO) {
+            validatePrerequisites(studentId, studentSubject.getSubject(), status);
         }
 
         studentSubject.setStatus(status);
@@ -86,11 +86,12 @@ public class StudentSubjectService implements IStudentSubjectService {
         return studentSubjectRepository.findByStudentId(studentId);
     }
 
-    private void validatePrerequisites(Long studentId, Subject subject) {
+    private void validatePrerequisites(Long studentId, Subject subject, EnrollmentStatus status) {
+        String action = status == EnrollmentStatus.CONCLUIDA ? "concluir" : "cursar";
         for (Subject prereq : subject.getPrerequisites()) {
             Optional<StudentSubject> progress = studentSubjectRepository.findByStudentIdAndSubjectId(studentId, prereq.getId());
             if (progress.isEmpty() || progress.get().getStatus() != EnrollmentStatus.CONCLUIDA) {
-                throw new InvalidOperationException("Não é possível concluir a disciplina '" + subject.getName()
+                throw new InvalidOperationException("Não é possível " + action + " a disciplina '" + subject.getName()
                         + "' porque o pré-requisito '" + prereq.getName() + "' não foi concluído.");
             }
         }

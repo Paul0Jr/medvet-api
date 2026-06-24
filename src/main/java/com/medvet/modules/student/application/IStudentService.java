@@ -18,6 +18,8 @@ public interface IStudentService {
 
     StudentResponseDTO update(Long id, StudentRequestDTO dto);
 
+    StudentResponseDTO updateName(Long id, String name);
+
     void delete(Long id);
 
     boolean activateAccount(String email, String code);

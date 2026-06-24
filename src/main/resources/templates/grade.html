@@ -24,6 +24,7 @@
                 <li><a href="/grade" class="active" id="link-grade">Grade Curricular</a></li>
                 <li><a href="/grupos" id="link-grupos">Grupos de Estudo</a></li>
                 <li><a href="/professores" id="link-professores">Docentes</a></li>
+                <li><a href="/perfil" id="link-perfil" sec:authorize="hasRole('STUDENT')">Minha Conta</a></li>
                 <li sec:authorize="hasRole('ADMIN')"><span class="user-greeting">Olá, Admin</span></li>
                 <li sec:authorize="hasRole('STUDENT')"><span class="user-greeting" th:text="'Olá, ' + ${#authentication.principal.fullName}">Olá, Aluno</span></li>
                 <li sec:authorize="isAuthenticated()"><a href="/logout" id="link-logout">Sair</a></li>
@@ -39,7 +40,10 @@
                     <!-- Para visitantes anônimos ou estudantes -->
                     <div sec:authorize="!hasRole('ADMIN')">
                         <h1 id="grade-title">Grade Curricular</h1>
-                        <p id="grade-subtitle">Explore a matriz curricular de Medicina Veterinária UECE dividida por semestre acadêmico.</p>
+                        <p id="grade-subtitle">Explore a matriz curricular de Medicina Veterinária UECE dividida por semestre acadêmico</p>
+                        <div sec:authorize="hasRole('STUDENT')" style="margin-top: 1.5rem;">
+                            <a href="/perfil?editar=true" class="btn btn-primary" id="btn-edit-grade-bulk" style="text-decoration: none; display: inline-block;">Editar Minha Grade</a>
+                        </div>
                     </div>
                     <!-- Para administradores logados -->
                     <div sec:authorize="hasRole('ADMIN')">
@@ -772,103 +776,22 @@
 
             const progress = studentProgress.find(item => Number(item.subjectId) === Number(subjectId));
 
-            if (!progress) {
-                const btnCursando = createActionButton('Marcar como Cursando', 'btn btn-secondary-outline', () => associateStudentSubject(subjectId, 'CURSANDO'));
-                const btnConcluida = createActionButton('Marcar como Concluída', 'btn btn-primary', () => associateStudentSubject(subjectId, 'CONCLUIDA'));
-                buttonsArea.appendChild(btnCursando);
-                buttonsArea.appendChild(btnConcluida);
-            } else if (progress.status === 'CURSANDO') {
-                const infoLabel = document.createElement('span');
-                infoLabel.className = 'student-status-info cursando';
-                infoLabel.innerHTML = '🔵 Cursando no momento';
-                
-                const btnConcluida = createActionButton('Marcar como Concluída', 'btn btn-primary', () => associateStudentSubject(subjectId, 'CONCLUIDA'));
-                const btnRemover = createActionButton('Remover do meu progresso', 'btn btn-danger-outline', () => disassociateStudentSubject(subjectId));
-                
-                buttonsArea.appendChild(infoLabel);
-                buttonsArea.appendChild(btnConcluida);
-                buttonsArea.appendChild(btnRemover);
-            } else if (progress.status === 'CONCLUIDA') {
-                const infoLabel = document.createElement('span');
-                infoLabel.className = 'student-status-info concluida';
-                infoLabel.innerHTML = '🟢 Concluída';
-                
-                const btnRemover = createActionButton('Remover do meu progresso', 'btn btn-danger-outline', () => disassociateStudentSubject(subjectId));
-                
-                buttonsArea.appendChild(infoLabel);
-                buttonsArea.appendChild(btnRemover);
-            }
-        }
-
-        function createActionButton(text, className, onClick) {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = className;
-            btn.textContent = text;
-            btn.addEventListener('click', onClick);
-            return btn;
-        }
-
-        async function associateStudentSubject(subjectId, status) {
-            const errorMsgEl = document.getElementById('student-error-message');
-            if (errorMsgEl) {
-                errorMsgEl.textContent = '';
-                errorMsgEl.style.display = 'none';
-            }
-
-            try {
-                const response = await fetch('/api/students/me/subjects', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        subjectId: Number(subjectId),
-                        status: status
-                    })
-                });
-
-                if (!response.ok) {
-                    const err = await response.json();
-                    throw new Error(err.message || 'Falha ao salvar o progresso da disciplina.');
-                }
-
-                await fetchAndRenderStudentProgress();
-                renderStudentButtons(subjectId);
-            } catch (error) {
-                if (errorMsgEl) {
-                    errorMsgEl.textContent = error.message;
-                    errorMsgEl.style.display = 'block';
+            if (progress) {
+                if (progress.status === 'CURSANDO') {
+                    const infoLabel = document.createElement('span');
+                    infoLabel.className = 'student-status-info cursando';
+                    infoLabel.innerHTML = '🔵 Cursando no momento';
+                    buttonsArea.appendChild(infoLabel);
+                } else if (progress.status === 'CONCLUIDA') {
+                    const infoLabel = document.createElement('span');
+                    infoLabel.className = 'student-status-info concluida';
+                    infoLabel.innerHTML = '🟢 Concluída';
+                    buttonsArea.appendChild(infoLabel);
                 }
             }
         }
 
-        async function disassociateStudentSubject(subjectId) {
-            const errorMsgEl = document.getElementById('student-error-message');
-            if (errorMsgEl) {
-                errorMsgEl.textContent = '';
-                errorMsgEl.style.display = 'none';
-            }
 
-            try {
-                const response = await fetch('/api/students/me/subjects/' + subjectId, {
-                    method: 'DELETE'
-                });
-
-                if (!response.ok) {
-                    const err = await response.json();
-                    throw new Error(err.message || 'Falha ao remover a disciplina do progresso.');
-                }
-
-                await fetchAndRenderStudentProgress();
-                renderStudentButtons(subjectId);
-            } catch (error) {
-                if (errorMsgEl) {
-                    errorMsgEl.textContent = error.message;
-                    errorMsgEl.style.display = 'block';
-                }
-            }
-        }
     </script>
 </body>
 </html>

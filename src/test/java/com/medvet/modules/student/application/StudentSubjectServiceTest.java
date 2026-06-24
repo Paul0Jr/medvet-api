@@ -73,10 +73,14 @@ class StudentSubjectServiceTest {
     }
 
     @Test
-    void associateSubject_ShouldAssociateAsCursando_WithoutValidatingPrerequisites() {
+    void associateSubject_ShouldSucceedAsCursando_WhenPrerequisiteIsCompleted() {
         when(studentRepository.findById(1L)).thenReturn(Optional.of(student));
         when(subjectRepository.findById(20L)).thenReturn(Optional.of(mainSubject));
         when(studentSubjectRepository.findByStudentIdAndSubjectId(1L, 20L)).thenReturn(Optional.empty());
+        
+        // Mock that prerequisite progress is CONCLUIDA
+        StudentSubject prereqProgress = new StudentSubject(student, prerequisite, EnrollmentStatus.CONCLUIDA);
+        when(studentSubjectRepository.findByStudentIdAndSubjectId(1L, 10L)).thenReturn(Optional.of(prereqProgress));
         when(studentSubjectRepository.save(any(StudentSubject.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         StudentSubject result = studentSubjectService.associateSubject(1L, 20L, EnrollmentStatus.CURSANDO);
@@ -89,7 +93,21 @@ class StudentSubjectServiceTest {
     }
 
     @Test
-    void associateSubject_ShouldThrowInvalidOperationException_WhenPrerequisiteNotCompleted() {
+    void associateSubject_ShouldThrowInvalidOperationException_WhenPrerequisiteNotCompleted_ForCursando() {
+        when(studentRepository.findById(1L)).thenReturn(Optional.of(student));
+        when(subjectRepository.findById(20L)).thenReturn(Optional.of(mainSubject));
+        when(studentSubjectRepository.findByStudentIdAndSubjectId(1L, 20L)).thenReturn(Optional.empty());
+        
+        // Mock that the prerequisite progress does not exist for the student
+        when(studentSubjectRepository.findByStudentIdAndSubjectId(1L, 10L)).thenReturn(Optional.empty());
+
+        assertThrows(InvalidOperationException.class, () -> 
+            studentSubjectService.associateSubject(1L, 20L, EnrollmentStatus.CURSANDO)
+        );
+    }
+
+    @Test
+    void associateSubject_ShouldThrowInvalidOperationException_WhenPrerequisiteNotCompleted_ForConcluidas() {
         when(studentRepository.findById(1L)).thenReturn(Optional.of(student));
         when(subjectRepository.findById(20L)).thenReturn(Optional.of(mainSubject));
         when(studentSubjectRepository.findByStudentIdAndSubjectId(1L, 20L)).thenReturn(Optional.empty());
@@ -103,7 +121,7 @@ class StudentSubjectServiceTest {
     }
 
     @Test
-    void associateSubject_ShouldThrowInvalidOperationException_WhenPrerequisiteIsOnlyCursando() {
+    void associateSubject_ShouldThrowInvalidOperationException_WhenPrerequisiteIsOnlyCursando_ForConcluidas() {
         when(studentRepository.findById(1L)).thenReturn(Optional.of(student));
         when(subjectRepository.findById(20L)).thenReturn(Optional.of(mainSubject));
         when(studentSubjectRepository.findByStudentIdAndSubjectId(1L, 20L)).thenReturn(Optional.empty());
@@ -118,7 +136,22 @@ class StudentSubjectServiceTest {
     }
 
     @Test
-    void associateSubject_ShouldSucceed_WhenPrerequisiteIsCompleted() {
+    void associateSubject_ShouldThrowInvalidOperationException_WhenPrerequisiteIsOnlyCursando_ForCursando() {
+        when(studentRepository.findById(1L)).thenReturn(Optional.of(student));
+        when(subjectRepository.findById(20L)).thenReturn(Optional.of(mainSubject));
+        when(studentSubjectRepository.findByStudentIdAndSubjectId(1L, 20L)).thenReturn(Optional.empty());
+        
+        // Mock that prerequisite progress exists but is CURSANDO
+        StudentSubject prereqProgress = new StudentSubject(student, prerequisite, EnrollmentStatus.CURSANDO);
+        when(studentSubjectRepository.findByStudentIdAndSubjectId(1L, 10L)).thenReturn(Optional.of(prereqProgress));
+
+        assertThrows(InvalidOperationException.class, () -> 
+            studentSubjectService.associateSubject(1L, 20L, EnrollmentStatus.CURSANDO)
+        );
+    }
+
+    @Test
+    void associateSubject_ShouldSucceed_WhenPrerequisiteIsCompleted_ForConcluidas() {
         when(studentRepository.findById(1L)).thenReturn(Optional.of(student));
         when(subjectRepository.findById(20L)).thenReturn(Optional.of(mainSubject));
         when(studentSubjectRepository.findByStudentIdAndSubjectId(1L, 20L)).thenReturn(Optional.empty());
