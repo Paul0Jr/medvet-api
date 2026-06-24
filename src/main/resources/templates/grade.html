@@ -25,7 +25,7 @@
                 <li><a href="/grupos" id="link-grupos">Grupos de Estudo</a></li>
                 <li><a href="/professores" id="link-professores">Docentes</a></li>
                 <li sec:authorize="hasRole('ADMIN')"><span class="user-greeting">Olá, Admin</span></li>
-                <li sec:authorize="hasRole('STUDENT')"><span class="user-greeting" th:text="'Olá, ' + ${#authentication.name}">Olá, Aluno</span></li>
+                <li sec:authorize="hasRole('STUDENT')"><span class="user-greeting" th:text="'Olá, ' + ${#authentication.principal.fullName}">Olá, Aluno</span></li>
                 <li sec:authorize="isAuthenticated()"><a href="/logout" id="link-logout">Sair</a></li>
                 <li sec:authorize="isAnonymous()"><a href="/login" id="link-login">Entrar</a></li>
             </ul>
