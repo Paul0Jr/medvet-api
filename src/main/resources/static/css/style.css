@@ -1517,8 +1517,21 @@ footer {
     }
 }
 
+/* User Greeting in Header */
+.user-greeting {
+    font-size: 0.85rem;
+    font-weight: 600;
+    background-color: var(--primary-light);
+    color: var(--primary);
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+}
 
-
-
-
-
+@media (prefers-color-scheme: dark) {
+    .user-greeting {
+        background-color: rgba(15, 118, 110, 0.2);
+        color: #2dd4bf; /* Teal 400 */
+    }
+}

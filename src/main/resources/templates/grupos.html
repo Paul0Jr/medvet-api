@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,9 +22,10 @@
         <ul class="nav-links">
             <li><a href="/" id="link-home">Home</a></li>
             <li><a href="/grade" id="link-grade">Grade Curricular</a></li>
-            <li><a href="/grupos" class="active" id="link-grupos">Grupos de Estudos</a></li>
+            <li><a href="/grupos" class="active" id="link-grupos">Grupos de Estudo</a></li>
             <li><a href="/professores" id="link-professores">Docentes</a></li>
-            <li><a href="/login" id="link-login">Entrar</a></li>
+            <li sec:authorize="isAuthenticated()"><a href="/logout" id="link-logout">Sair</a></li>
+            <li sec:authorize="isAnonymous()"><a href="/login" id="link-login">Entrar</a></li>
         </ul>
     </nav>
 </header>
@@ -33,7 +34,7 @@
     <section class="groups-hero">
         <div class="groups-hero-content">
             <h1>Grupos de Estudo FAVET</h1>
-            <p>Aprofunde seus conhecimentos, compartilhe experiências práticas e participe de projetos de pesquisa coordenados por docentes do curso.</p>
+            <p>Aprofunde seus conhecimentos e compartilhe experiências práticas em grupos voltados à Medicina Veterinária..</p>
         </div>
     </section>
 
@@ -48,18 +49,19 @@
                 <div class="group-card-compact-info">
                     <span class="expand-prompt">Clique para ver mais</span>
                 </div>
-                
+
                 <div class="group-card-details">
                     <div class="divider"></div>
                     <h3 class="details-section-title">Sobre o Grupo</h3>
                     <p class="group-description">Grupo de Estudos de Pequenos Animais</p>
-                    
+
                     <h3 class="details-section-title">Orientadora</h3>
                     <p class="group-professor">Steffi Lima</p>
-                    
+
                     <h3 class="details-section-title">Meios de Contato</h3>
                     <div class="group-contacts">
-                        <a href="https://instagram.com/gepauece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gepauece</a>
+                        <a href="https://instagram.com/gepauece" target="_blank" class="contact-link"
+                           onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gepauece</a>
                     </div>
                 </div>
             </div>
@@ -87,7 +89,8 @@
 
                     <h3 class="details-section-title">Meios de Contato</h3>
                     <div class="group-contacts">
-                        <a href="https://instagram.com/gefeluece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gefeluece</a>
+                        <a href="https://instagram.com/gefeluece" target="_blank" class="contact-link"
+                           onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gefeluece</a>
                     </div>
                 </div>
             </div>
@@ -115,7 +118,8 @@
 
                     <h3 class="details-section-title">Meios de Contato</h3>
                     <div class="group-contacts">
-                        <a href="https://www.instagram.com/gebeauece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gebeauece</a>
+                        <a href="https://www.instagram.com/gebeauece" target="_blank" class="contact-link"
+                           onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gebeauece</a>
                     </div>
                 </div>
             </div>
@@ -142,7 +146,8 @@
 
                     <h3 class="details-section-title">Meios de Contato</h3>
                     <div class="group-contacts">
-                        <a href="https://instagram.com/gerauece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gerauece</a>
+                        <a href="https://instagram.com/gerauece" target="_blank" class="contact-link"
+                           onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gerauece</a>
                     </div>
                 </div>
             </div>
@@ -169,7 +174,8 @@
 
                     <h3 class="details-section-title">Meios de Contato</h3>
                     <div class="group-contacts">
-                        <a href="https://instagram.com/geacuece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @geac_uece</a>
+                        <a href="https://instagram.com/geacuece" target="_blank" class="contact-link"
+                           onclick="event.stopPropagation();"><i class="icon-instagram"></i> @geac_uece</a>
                     </div>
                 </div>
             </div>
@@ -196,7 +202,64 @@
 
                     <h3 class="details-section-title">Meios de Contato</h3>
                     <div class="group-contacts">
-                        <a href="https://instagram.com/geetiv.uece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @geetiv.uece</a>
+                        <a href="https://instagram.com/geetiv.uece" target="_blank" class="contact-link"
+                           onclick="event.stopPropagation();"><i class="icon-instagram"></i> @geetiv.uece</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="group-card" id="card-neequus" onclick="toggleCard(this)">
+            <div class="group-card-image-wrapper">
+                <img th:src="@{/images/neequusuece.jpg}" alt="Foto do NEEQUUS" class="group-card-image">
+                <div class="group-card-badge">Equídeos</div>
+            </div>
+            <div class="group-card-content">
+                <h2 class="group-card-title">NEEQUUS</h2>
+                <div class="group-card-compact-info">
+                    <span class="expand-prompt">Clique para ver mais</span>
+                </div>
+
+                <div class="group-card-details">
+                    <div class="divider"></div>
+                    <h3 class="details-section-title">Sobre o Grupo</h3>
+                    <p class="group-description">Núcleo de Estudos sobre Equídeos</p>
+
+                    <h3 class="details-section-title">Orientador(a)</h3>
+                    <p class="group-professor">Carlos Donato</p>
+
+                    <h3 class="details-section-title">Meios de Contato</h3>
+                    <div class="group-contacts">
+                        <a href="https://instagram.com/neequs" target="_blank" class="contact-link"
+                           onclick="event.stopPropagation();"><i class="icon-instagram"></i> @neequus</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="group-card" id="card-geas" onclick="toggleCard(this)">
+            <div class="group-card-image-wrapper">
+                <img th:src="@{/images/geasuece.jpg}" alt="Foto do GEAS" class="group-card-image">
+                <div class="group-card-badge">Animais Selvagens</div>
+            </div>
+            <div class="group-card-content">
+                <h2 class="group-card-title">GEAS</h2>
+                <div class="group-card-compact-info">
+                    <span class="expand-prompt">Clique para ver mais</span>
+                </div>
+
+                <div class="group-card-details">
+                    <div class="divider"></div>
+                    <h3 class="details-section-title">Sobre o Grupo</h3>
+                    <p class="group-description">Grupo de Estudos sobre Animais Selvagens</p>
+
+                    <h3 class="details-section-title">Orientador(a)</h3>
+                    <p class="group-professor">Not implemented</p>
+
+                    <h3 class="details-section-title">Meios de Contato</h3>
+                    <div class="group-contacts">
+                        <a href="https://instagram.com/geasce" target="_blank" class="contact-link"
+                           onclick="event.stopPropagation();"><i class="icon-instagram"></i> @geasce</a>
                     </div>
                 </div>
             </div>
@@ -223,7 +286,8 @@
 
                     <h3 class="details-section-title">Meios de Contato</h3>
                     <div class="group-contacts">
-                        <a href="https://instagram.com/gedivuece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gedivuece</a>
+                        <a href="https://instagram.com/gedivuece" target="_blank" class="contact-link"
+                           onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gedivuece</a>
                     </div>
                 </div>
             </div>
@@ -243,14 +307,16 @@
                 <div class="group-card-details">
                     <div class="divider"></div>
                     <h3 class="details-section-title">Sobre o Grupo</h3>
-                    <p class="group-description">Grupo de Estudos em Tecnologia e Inspeção de Produtos de Origem Animal</p>
+                    <p class="group-description">Grupo de Estudos em Tecnologia e Inspeção de Produtos de Origem
+                        Animal</p>
 
                     <h3 class="details-section-title">Orientador(a)</h3>
                     <p class="group-professor">Ana Luiza Cazaux</p>
 
                     <h3 class="details-section-title">Meios de Contato</h3>
                     <div class="group-contacts">
-                        <a href="https://instagram.com/getipoa.uece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @getipoa.uece</a>
+                        <a href="https://instagram.com/getipoa.uece" target="_blank" class="contact-link"
+                           onclick="event.stopPropagation();"><i class="icon-instagram"></i> @getipoa.uece</a>
                     </div>
                 </div>
             </div>
@@ -277,7 +343,8 @@
 
                     <h3 class="details-section-title">Meios de Contato</h3>
                     <div class="group-contacts">
-                        <a href="https://instagram.com/gebovi.vuece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gebovi.uece</a>
+                        <a href="https://instagram.com/gebovi.vuece" target="_blank" class="contact-link"
+                           onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gebovi.uece</a>
                     </div>
                 </div>
             </div>
@@ -304,7 +371,8 @@
 
                     <h3 class="details-section-title">Meios de Contato</h3>
                     <div class="group-contacts">
-                        <a href="https://instagram.com/geavi.favet" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @geavi.favet</a>
+                        <a href="https://instagram.com/geavi.favet" target="_blank" class="contact-link"
+                           onclick="event.stopPropagation();"><i class="icon-instagram"></i> @geavi.favet</a>
                     </div>
                 </div>
             </div>
@@ -331,7 +399,8 @@
 
                     <h3 class="details-section-title">Meios de Contato</h3>
                     <div class="group-contacts">
-                        <a href="https://instagram.com/geppac.uece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @geppac.uece</a>
+                        <a href="https://instagram.com/geppac.uece" target="_blank" class="contact-link"
+                           onclick="event.stopPropagation();"><i class="icon-instagram"></i> @geppac.uece</a>
                     </div>
                 </div>
             </div>
@@ -358,7 +427,8 @@
 
                     <h3 class="details-section-title">Meios de Contato</h3>
                     <div class="group-contacts">
-                        <a href="https://instagram.com/gps.vuece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gps.uece</a>
+                        <a href="https://instagram.com/gps.vuece" target="_blank" class="contact-link"
+                           onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gps.uece</a>
                     </div>
                 </div>
             </div>
@@ -385,7 +455,8 @@
 
                     <h3 class="details-section-title">Meios de Contato</h3>
                     <div class="group-contacts">
-                        <a href="https://instagram.com/gemega_uece" target="_blank" class="contact-link" onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gemega_uece</a>
+                        <a href="https://instagram.com/gemega_uece" target="_blank" class="contact-link"
+                           onclick="event.stopPropagation();"><i class="icon-instagram"></i> @gemega_uece</a>
                     </div>
                 </div>
             </div>
