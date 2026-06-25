@@ -1,0 +1,20 @@
+name: Manter Servidor Render Acordado
+
+on:
+  schedule:
+    # Roda a cada 10 minutos
+    - cron: '*/10 * * * *'
+
+jobs:
+  ping-servidor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enviar requisição HTTP (Ping)
+        run: |
+          # Usa a URL configurada como segredo (Secret) no GitHub ou uma URL padrão
+          URL="${{ secrets.RENDER_APP_URL }}"
+          if [ -z "$URL" ]; then
+            URL="https://medvet-api.onrender.com/"
+          fi
+          echo "Pingando URL: $URL"
+          curl -I -s "$URL" | head -n 1
