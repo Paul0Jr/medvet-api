@@ -1,0 +1,335 @@
+/*
+ * WebFAVET - Curriculum Flowchart Stylesheet
+ * Premium SVG Graph Interactions & Design
+ */
+
+:root {
+    /* Variáveis de cores para temas (nativas e aplicadas no SVG do Mermaid) */
+    --subject-mandatory-bg: var(--primary);
+    --subject-mandatory-border: var(--primary-hover);
+    --subject-mandatory-text: #ffffff;
+    --subject-optative-bg: var(--accent);
+    --subject-optative-border: var(--accent-hover);
+    --subject-optative-text: #ffffff;
+    
+    --panel-bg: var(--surface);
+    --panel-border: var(--border);
+    --icon-color: var(--text-primary);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --subject-mandatory-bg: var(--primary-hover);
+        --subject-mandatory-border: var(--primary);
+        --subject-mandatory-text: #f0fdfa;
+        --subject-optative-bg: rgba(212, 175, 55, 0.2);
+        --subject-optative-border: var(--accent);
+        --subject-optative-text: var(--accent-light);
+        
+        --panel-bg: var(--surface-elevated);
+        --panel-border: var(--border);
+        --icon-color: var(--text-primary);
+    }
+}
+
+.flowchart-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg); /* 18px */
+    padding: 2.5rem;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 2rem;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    transition: var(--transition);
+}
+
+.flowchart-card:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+.flowchart-container {
+    position: relative;
+    background-color: var(--background);
+    border-radius: var(--radius-md); /* 10px */
+    border: 1px solid var(--border);
+    height: 650px;
+    min-height: 650px;
+    overflow: hidden; /* Oculta barras padrão de rolagem para usar o Pan/Zoom */
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+/* Barra flutuante de controles de zoom */
+.zoom-controls {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    background-color: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius-md);
+    padding: 0.5rem;
+    box-shadow: var(--shadow-lg);
+    z-index: 10;
+}
+
+.zoom-btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--background);
+    border: 1px solid var(--border);
+    color: var(--icon-color);
+    border-radius: var(--radius-sm); /* 6px */
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.zoom-btn:hover {
+    background-color: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    transform: scale(1.05);
+}
+
+.flowchart-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.flowchart-title-group h1 {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: var(--primary);
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+}
+
+.flowchart-title-group p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    margin-top: 0.25rem;
+}
+
+.flowchart-legend {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: flex-start;
+    align-items: center;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.legend-color {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+}
+
+.mandatory-color {
+    background-color: var(--subject-mandatory-bg);
+    border: 1px solid var(--subject-mandatory-border);
+}
+
+.optative-color {
+    background-color: var(--subject-optative-bg);
+    border: 1px solid var(--subject-optative-border);
+}
+
+#btn-back-to-grade {
+    background-color: transparent;
+    border: 1px solid var(--primary);
+    color: var(--primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-md);
+    font-family: var(--font-heading);
+    font-weight: 600;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+#btn-back-to-grade:hover {
+    background-color: var(--primary);
+    color: white;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+}
+
+.main-container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+/* ------------------------------------------------------------- */
+/* Estilos e Efeitos Especiais de Interatividade no Grafo SVG */
+/* ------------------------------------------------------------- */
+
+/* Transições suaves gerais */
+.mermaid-target svg .node,
+.mermaid-target svg .edgePath {
+    transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), filter 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Efeito Spotlight (Dimming) nos não-relacionados */
+.mermaid-target svg.has-highlight .node:not(.is-highlighted):not(.is-source):not(.is-target) {
+    opacity: 0.15;
+    filter: grayscale(80%) blur(0.3px);
+}
+
+.mermaid-target svg.has-highlight .edgePath:not(.is-outgoing):not(.is-incoming) {
+    opacity: 0.08;
+    filter: grayscale(90%);
+}
+
+/* Node sob o Mouse (Highlighted) */
+.mermaid-target svg .node.is-highlighted {
+    cursor: pointer;
+    transform: scale(1.03);
+    transform-origin: center;
+}
+
+.mermaid-target svg .node.is-highlighted rect {
+    stroke-width: 3.5px !important;
+    filter: drop-shadow(0 4px 8px var(--primary-alpha));
+}
+
+/* Pré-requisitos (Entradas / Incoming -> Vermelho) */
+.mermaid-target svg .edgePath.is-incoming path {
+    stroke: var(--error) !important;
+    stroke-width: 3.5px !important;
+    stroke-dasharray: 4,4;
+}
+
+.mermaid-target svg .edgePath.is-incoming .marker path {
+    fill: var(--error) !important;
+    stroke: var(--error) !important;
+}
+
+.mermaid-target svg .node.is-source rect {
+    stroke: var(--error) !important;
+    stroke-width: 3px !important;
+    filter: drop-shadow(0 0 8px var(--error-light));
+}
+
+/* Desbloqueia (Saídas / Outgoing -> Azul) */
+.mermaid-target svg .edgePath.is-outgoing path {
+    stroke: var(--info) !important;
+    stroke-width: 3.5px !important;
+}
+
+.mermaid-target svg .edgePath.is-outgoing .marker path {
+    fill: var(--info) !important;
+    stroke: var(--info) !important;
+}
+
+.mermaid-target svg .node.is-target rect {
+    stroke: var(--info) !important;
+    stroke-width: 3px !important;
+    filter: drop-shadow(0 0 8px var(--info-light));
+}
+
+/* Estilização Customizada dos Subgrafos (Semestres) */
+.mermaid-target svg .subgraph {
+    fill: var(--background) !important;
+    stroke: var(--border) !important;
+    stroke-width: 1.5px !important;
+    rx: 6px !important;
+}
+
+.mermaid-target svg .subgraph-title {
+    fill: var(--icon-color) !important;
+    font-family: var(--font-body) !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+}
+
+/* Formatação de texto interna das disciplinas */
+.mermaid-target svg .node foreignObject {
+    font-family: var(--font-body) !important;
+    text-align: center;
+}
+
+.mermaid-target svg .node foreignObject b {
+    font-size: 11px;
+    opacity: 0.85;
+    letter-spacing: 0.05em;
+}
+
+.mermaid-target svg .node foreignObject br + text,
+.mermaid-target svg .node foreignObject div {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Estilização dos nós (obrigatórias e optativas) via CSS externo */
+.mermaid-target svg .node.mandatory rect,
+.mermaid-target svg .node.mandatory polygon,
+.mermaid-target svg .node.mandatory circle,
+.mermaid-target svg .node.mandatory path {
+    fill: var(--subject-mandatory-bg) !important;
+    stroke: var(--subject-mandatory-border) !important;
+}
+
+.mermaid-target svg .node.mandatory .label,
+.mermaid-target svg .node.mandatory foreignObject,
+.mermaid-target svg .node.mandatory foreignObject * {
+    color: var(--subject-mandatory-text) !important;
+}
+
+.mermaid-target svg .node.optative rect,
+.mermaid-target svg .node.optative polygon,
+.mermaid-target svg .node.optative circle,
+.mermaid-target svg .node.optative path {
+    fill: var(--subject-optative-bg) !important;
+    stroke: var(--subject-optative-border) !important;
+}
+
+.mermaid-target svg .node.optative .label,
+.mermaid-target svg .node.optative foreignObject,
+.mermaid-target svg .node.optative foreignObject * {
+    color: var(--subject-optative-text) !important;
+}
+
+/* Helper rules to eliminate inline styles */
+#mermaid-src {
+    display: none;
+}
+
+.legend-note {
+    margin-left: auto;
+    font-style: italic;
+    font-size: 0.85rem;
+}
+
+.mermaid-target {
+    width: 100%;
+    height: 100%;
+}
+
+
