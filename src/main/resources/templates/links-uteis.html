@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+          content="Acesse links úteis e referências do site oficial da Universidade Estadual do Ceará (UECE) e da FAVET.">
+    <title>Links Úteis - WebFAVET</title>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        .filter-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+            background-color: var(--surface);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .search-box {
+            position: relative;
+            width: 100%;
+        }
+
+        .filter-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .category-filters {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background-color: var(--background);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: var(--font);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .btn-icon {
+            font-weight: 800;
+            margin-right: 0.25rem;
+        }
+
+        .links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .link-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .link-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary);
+        }
+
+        .link-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            gap: 1rem;
+        }
+
+        .link-card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .link-card-badge {
+            font-size: 0.725rem;
+            font-weight: 600;
+            padding: 0.25rem 0.6rem;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .badge-sistemas {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .badge-academico {
+            background-color: #dbeafe; /* Blue 100 */
+            color: #1e40af; /* Blue 800 */
+        }
+
+        .badge-institucional {
+            background-color: #fef3c7; /* Amber 100 */
+            color: #92400e; /* Amber 800 */
+        }
+
+        .link-card-body {
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .link-description {
+            color: var(--text-secondary);
+            font-size: 0.925rem;
+            line-height: 1.5;
+        }
+
+        .link-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+            margin-top: auto;
+        }
+
+        .link-visit {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .link-visit:hover {
+            color: var(--primary-hover);
+            text-decoration: underline;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            background-color: var(--surface);
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive overrides */
+        @media (max-width: 768px) {
+            .filter-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .category-filters {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-left">
+        <a href="/" class="logo" id="nav-logo">WebFAVET</a>
+        <div class="user-greeting-container" sec:authorize="isAuthenticated()">
+            <span class="user-greeting" sec:authorize="hasRole('ADMIN')">Olá, Admin</span>
+            <span class="user-greeting" sec:authorize="hasRole('STUDENT')"
+                  th:text="'Olá, ' + ${#authentication.principal.fullName}">Olá, Aluno</span>
+        </div>
+    </div>
+    <nav class="header-center">
+        <ul class="nav-links">
+            <li><a href="/grade" id="link-grade">Grade Curricular</a></li>
+            <li><a href="/professores" id="link-professores">Docentes</a></li>
+            <li><a href="/grupos" id="link-grupos">Grupos de Estudo</a></li>
+            <li><a href="/links-uteis" class="active" id="link-links-uteis">Links Úteis</a></li>
+        </ul>
+    </nav>
+    <div class="header-right">
+        <ul class="nav-links">
+            <li sec:authorize="hasRole('STUDENT')"><a href="/perfil" id="link-perfil">Meu Perfil</a></li>
+            <li sec:authorize="isAuthenticated()"><a href="/logout" id="link-logout">Sair</a></li>
+            <li sec:authorize="isAnonymous()"><a href="/login" id="link-login">Entrar</a></li>
+        </ul>
+    </div>
+</header>
+
+<main>
+    <section class="groups-hero" style="margin-bottom: 2rem;">
+        <div class="groups-hero-content">
+            <h1>Links Úteis</h1>
+            <p>Acesse rapidamente os principais portais oficiais da UECE e FAVET.</p>
+        </div>
+    </section>
+
+    <!-- Filters and Actions -->
+    <section class="filter-container">
+        <div class="search-box">
+            <input type="text" id="search-input" placeholder="Buscar link por título, descrição ou palavra-chave..."
+                   class="form-control">
+        </div>
+        <div class="filter-actions">
+            <div class="category-filters">
+                <button class="filter-btn active" data-category="all">Todos</button>
+                <button class="filter-btn" data-category="Sistemas">Sistemas</button>
+                <button class="filter-btn" data-category="Acadêmico">Acadêmico</button>
+                <button class="filter-btn" data-category="Institucional">Institucional</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Links Grid -->
+    <section class="links-grid" id="links-grid">
+        <!-- Rendered by JavaScript -->
+    </section>
+</main>
+
+
+<footer>
+    <p>&copy; 2026 WebFAVET - Faculdade de Veterinária UECE. Todos os direitos reservados.</p>
+</footer>
+
+<script>
+    // Default Official Links of UECE and FAVET
+    const defaultLinks = [
+        {
+            id: 'default-uece',
+            title: 'Site Oficial da UECE',
+            url: 'http://www.uece.br/',
+            category: 'Institucional',
+            description: 'Portal principal da Universidade Estadual do Ceará, com notícias gerais, editais de concursos e reitorados.',
+            isDefault: true
+        },
+        {
+            id: 'default-favet',
+            title: 'Portal Oficial da FAVET',
+            url: 'https://www.uece.br/favet/',
+            category: 'Institucional',
+            description: 'Site oficial da Faculdade de Veterinária da UECE. Notícias, resoluções, calendário interno e editais.',
+            isDefault: true
+        },
+        {
+            id: 'default-medvet',
+            title: 'Matriz Curricular - Med. Veterinária',
+            url: 'https://modulocursos.uece.br/curso/009',
+            category: 'Institucional',
+            description: 'Página oficial com a ementa do curso de Medicina Veterinária, perfil do egresso e Projeto Pedagógico de Curso (PPC).',
+            isDefault: true
+        },
+        {
+            id: 'default-laboratorios',
+            title: 'Laboratórios FAVET',
+            url: 'https://www.uece.br/favet/laboratoriosdafavet/',
+            category: 'Sistemas',
+            description: 'Portal para consulta dos laboratórios existentes no campus.',
+            isDefault: true
+        },
+        {
+            id: 'default-biblioteca',
+            title: 'Biblioteca Central (SISB)',
+            url: 'http://www.uece.br/biblioteca/',
+            category: 'Acadêmico',
+            description: 'Acesso ao sistema de bibliotecas da UECE.',
+            isDefault: true
+        },
+        {
+            id: 'default-calendario',
+            title: 'Calendário Acadêmico',
+            url: 'https://www.uece.br/espaco-do-aluno/calendario-academico/',
+            category: 'Acadêmico',
+            description: 'Cronograma oficial de datas, contendo períodos de matrícula, feriados,dias letivos da UECE, etc.',
+            isDefault: true
+        },
+        {
+            id: 'default-hospital',
+            title: 'Hospital Veterinário',
+            url: 'https://www.uece.br/favet/hospital-veterinario/',
+            category: 'Institucional',
+            description: 'Informações sobre a história do hospital, objetivo, horários de funcionamento, etc.',
+            isDefault: true
+        },
+
+        {
+            id: 'default-prograd',
+            title: 'PROGRAD UECE',
+            url: 'http://www.uece.br/prograd/',
+            category: 'Institucional',
+            description: 'Pró-Reitoria de Graduação. Informações sobre ingresso, transferência, colação de grau e editais acadêmicos.',
+            isDefault: true
+        }
+    ];
+
+    // State Variables
+    let activeCategory = 'all';
+    let searchQuery = '';
+
+    // DOM Elements
+    const linksGrid = document.getElementById('links-grid');
+    const searchInput = document.getElementById('search-input');
+    const categoryButtons = document.querySelectorAll('.filter-btn');
+
+    // SVG icon helper for external links
+    const externalLinkSvg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle;">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+        </svg>
+    `;
+
+    // Render links into the DOM
+    function render() {
+        // Filter by category
+        let filtered = defaultLinks;
+        if (activeCategory !== 'all') {
+            filtered = defaultLinks.filter(link => link.category.toLowerCase() === activeCategory.toLowerCase());
+        }
+
+        // Filter by search query
+        if (searchQuery.trim() !== '') {
+            const query = searchQuery.toLowerCase().trim();
+            filtered = filtered.filter(link =>
+                link.title.toLowerCase().includes(query) ||
+                link.description.toLowerCase().includes(query) ||
+                link.url.toLowerCase().includes(query)
+            );
+        }
+
+        // Generate HTML
+        if (filtered.length === 0) {
+            linksGrid.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">🔍</div>
+                    <h3>Nenhum link encontrado</h3>
+                    <p>Tente alterar os filtros ou pesquisar por outro termo.</p>
+                </div>
+            `;
+            return;
+        }
+
+        linksGrid.innerHTML = filtered.map(link => {
+            const badgeClass = `badge-${link.category.toLowerCase().replace(/á/g, 'a').replace(/ê/g, 'e')}`;
+
+            return `
+                <div class="link-card" id="link-card-${link.id}">
+                    <div>
+                        <div class="link-card-header">
+                            <h2 class="link-card-title">${escapeHTML(link.title)}</h2>
+                            <span class="link-card-badge ${badgeClass}">${link.category}</span>
+                        </div>
+                        <div class="link-card-body">
+                            <p class="link-description">${escapeHTML(link.description || 'Sem descrição cadastrada.')}</p>
+                        </div>
+                    </div>
+                    <div class="link-card-footer">
+                        <a href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer" class="link-visit">
+                            Acessar Portal ${externalLinkSvg}
+                        </a>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Helper to escape HTML characters (security)
+    function escapeHTML(str) {
+        if (!str) return '';
+        return str.replace(/[&<>'"]/g,
+            tag => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'}[tag] || tag)
+        );
+    }
+
+    // Filter by Search Query
+    searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        render();
+    });
+
+    // Filter by Category Button
+    categoryButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            categoryButtons.forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            activeCategory = button.getAttribute('data-category');
+            render();
+        });
+    });
+
+    // Initialize Page
+    render();
+</script>
+</body>
+</html>

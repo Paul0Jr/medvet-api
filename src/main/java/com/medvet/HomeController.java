@@ -33,6 +33,11 @@ public class HomeController {
         return "grupos";
     }
 
+    @GetMapping("/links-uteis")
+    public String linksUteis() {
+        return "links-uteis";
+    }
+
     @GetMapping("/login")
     public String login() {
         return "login";
