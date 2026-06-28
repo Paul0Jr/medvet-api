@@ -1,9 +1,12 @@
 package com.medvet.shared.config;
 
 import java.util.Collection;
+
+import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 
+@Getter
 public class CustomUserDetails extends User {
     private final String fullName;
 
@@ -19,7 +22,4 @@ public class CustomUserDetails extends User {
         this.fullName = fullName;
     }
 
-    public String getFullName() {
-        return fullName;
-    }
 }

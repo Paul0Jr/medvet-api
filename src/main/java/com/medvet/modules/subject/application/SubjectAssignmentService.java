@@ -32,7 +32,10 @@ public class SubjectAssignmentService implements ISubjectAssignmentService {
                 .orElseThrow(() -> new EntityNotFoundException("Disciplina com ID " + subjectId + " não encontrada"));
 
         professor.addSubject(subject);
+        professor.setUpdated_at(java.time.LocalDateTime.now());
+        subject.setUpdated_at(java.time.LocalDateTime.now());
         professorRepository.save(professor);
+        subjectRepository.save(subject);
     }
 
     @Override
@@ -44,6 +47,9 @@ public class SubjectAssignmentService implements ISubjectAssignmentService {
                 .orElseThrow(() -> new EntityNotFoundException("Disciplina com ID " + subjectId + " não encontrada"));
 
         professor.removeSubject(subject);
+        professor.setUpdated_at(java.time.LocalDateTime.now());
+        subject.setUpdated_at(java.time.LocalDateTime.now());
         professorRepository.save(professor);
+        subjectRepository.save(subject);
     }
 }

@@ -13,14 +13,17 @@ import com.medvet.modules.professor.domain.entity.Professor;
 @Repository
 public interface ProfessorRepository extends JpaRepository<Professor, Long> {
 
-    @Query("SELECT p FROM Professor p WHERE LOWER(p.name) LIKE LOWER(CONCAT('%', :name, '%'))")
+    @Query("SELECT DISTINCT p FROM Professor p LEFT JOIN FETCH p.subjects WHERE LOWER(p.name) LIKE LOWER(CONCAT('%', :name, '%'))")
     List<Professor> findByName(@Param("name") String name);
 
-    @Query("SELECT p FROM Professor p JOIN p.subjects s WHERE s.id = :subjectId")
+    @Query("SELECT DISTINCT p FROM Professor p LEFT JOIN FETCH p.subjects s WHERE s.id = :subjectId")
     List<Professor> findBySubjectId(@Param("subjectId") Long subjectId);
 
     @Query("SELECT DISTINCT p FROM Professor p LEFT JOIN p.subjects")
     List<Professor> findAllWithSubjects();
 
     Optional<Professor> findByCode(Integer code);
+
+    @Query("SELECT MAX(p.updated_at) FROM Professor p")
+    java.time.LocalDateTime findMaxDataModificacao();
 }

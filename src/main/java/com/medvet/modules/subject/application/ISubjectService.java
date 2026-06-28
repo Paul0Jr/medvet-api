@@ -31,4 +31,6 @@ public interface ISubjectService {
     SubjectResponseDTO update(Long id, SubjectRequestDTO dto);
 
     void delete(Long id);
+
+    java.time.LocalDateTime findMaxDataModificacao();
 }

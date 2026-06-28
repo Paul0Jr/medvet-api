@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.Arrays;
 import java.util.List;
 
+import com.medvet.modules.subject.application.GradePresentationService;
+import com.medvet.modules.subject.application.IGradePresentationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
@@ -28,12 +30,20 @@ class GradeControllerTest {
     private MockMvc mockMvc;
     private ISubjectService subjectService;
     private IPrerequisiteService prerequisiteService;
+    private com.medvet.shared.service.ICacheValidationService cacheValidationService;
+    private IGradePresentationService gradePresentationService;
 
     @BeforeEach
     void setUp() {
         subjectService = mock(ISubjectService.class);
         prerequisiteService = mock(IPrerequisiteService.class);
-        GradeController controller = new GradeController(subjectService, prerequisiteService);
+        cacheValidationService = mock(com.medvet.shared.service.ICacheValidationService.class);
+        when(cacheValidationService.checkNotModified(any(), any(), any())).thenReturn(false);
+        gradePresentationService = new GradePresentationService(subjectService);
+        
+        GradeController controller = new GradeController(
+            subjectService, prerequisiteService, cacheValidationService, gradePresentationService
+        );
         
         InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();
         viewResolver.setPrefix("/templates/");

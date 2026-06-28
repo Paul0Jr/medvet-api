@@ -1,7 +1,5 @@
 package com.medvet;
 
-import java.util.List;
-
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -13,11 +11,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.medvet.modules.professor.application.IProfessorService;
 import com.medvet.modules.professor.dto.request.ProfessorRequestDTO;
-import com.medvet.modules.professor.dto.response.ProfessorResponseDTO;
 import com.medvet.modules.subject.application.ISubjectAssignmentService;
-import com.medvet.modules.subject.application.ISubjectService;
-import com.medvet.modules.subject.dto.response.SubjectResponseDTO;
 import com.medvet.shared.exception.DuplicateEntityException;
+import com.medvet.shared.service.ICacheValidationService;
+import com.medvet.modules.professor.application.IProfessorPresentationService;
 
 import jakarta.validation.Valid;
 
@@ -25,27 +22,37 @@ import jakarta.validation.Valid;
 public class ProfessorWebController {
 
     private final IProfessorService professorService;
-    private final ISubjectService subjectService;
     private final ISubjectAssignmentService assignmentService;
+    private final ICacheValidationService cacheValidationService;
+    private final IProfessorPresentationService professorPresentationService;
 
     public ProfessorWebController(
             IProfessorService professorService,
-            ISubjectService subjectService,
-            ISubjectAssignmentService assignmentService) {
+            ISubjectAssignmentService assignmentService,
+            ICacheValidationService cacheValidationService,
+            IProfessorPresentationService professorPresentationService) {
         this.professorService = professorService;
-        this.subjectService = subjectService;
         this.assignmentService = assignmentService;
+        this.cacheValidationService = cacheValidationService;
+        this.professorPresentationService = professorPresentationService;
     }
 
     @GetMapping("/professores")
-    public String listProfessors(Model model) {
-        List<ProfessorResponseDTO> professors = professorService.findAllWithSubjects();
-        professors.sort(java.util.Comparator.comparing(p -> p.name().toLowerCase()));
-        List<SubjectResponseDTO> subjects = subjectService.findAll();
-        subjects.sort(java.util.Comparator.comparing(SubjectResponseDTO::name));
+    public String listProfessors(
+            org.springframework.web.context.request.WebRequest webRequest,
+            jakarta.servlet.http.HttpServletResponse response,
+            Model model) {
         
-        model.addAttribute("professors", professors);
-        model.addAttribute("subjects", subjects);
+        java.time.LocalDateTime lastModified = professorService.findMaxDataModificacao();
+        if (lastModified == null) {
+            lastModified = java.time.LocalDateTime.of(1970, 1, 1, 0, 0);
+        }
+
+        if (cacheValidationService.checkNotModified(webRequest, response, lastModified)) {
+            return null;
+        }
+
+        professorPresentationService.populateProfessorModel(model);
         model.addAttribute("professorForm", new ProfessorRequestDTO(null, "", "", "", ""));
         model.addAttribute("editProfessorForm", new ProfessorRequestDTO(null, "", "", "", ""));
         return "professores";
@@ -60,10 +67,7 @@ public class ProfessorWebController {
         
         if (bindingResult.hasErrors()) {
             model.addAttribute("errorMessage", "Erro de validação nos dados fornecidos");
-            List<ProfessorResponseDTO> professors = professorService.findAllWithSubjects();
-            professors.sort(java.util.Comparator.comparing(p -> p.name().toLowerCase()));
-            model.addAttribute("professors", professors);
-            model.addAttribute("subjects", subjectService.findAll());
+            professorPresentationService.populateProfessorModel(model);
             model.addAttribute("editProfessorForm", new ProfessorRequestDTO(null, "", "", "", ""));
             return "professores";
         }
@@ -74,10 +78,7 @@ public class ProfessorWebController {
             return "redirect:/professores";
         } catch (DuplicateEntityException e) {
             model.addAttribute("errorMessage", e.getMessage());
-            List<ProfessorResponseDTO> professors = professorService.findAllWithSubjects();
-            professors.sort(java.util.Comparator.comparing(p -> p.name().toLowerCase()));
-            model.addAttribute("professors", professors);
-            model.addAttribute("subjects", subjectService.findAll());
+            professorPresentationService.populateProfessorModel(model);
             model.addAttribute("editProfessorForm", new ProfessorRequestDTO(null, "", "", "", ""));
             return "professores";
         }
@@ -93,10 +94,7 @@ public class ProfessorWebController {
         
         if (bindingResult.hasErrors()) {
             model.addAttribute("errorMessage", "Erro de validação nos dados fornecidos");
-            List<ProfessorResponseDTO> professors = professorService.findAllWithSubjects();
-            professors.sort(java.util.Comparator.comparing(p -> p.name().toLowerCase()));
-            model.addAttribute("professors", professors);
-            model.addAttribute("subjects", subjectService.findAll());
+            professorPresentationService.populateProfessorModel(model);
             model.addAttribute("professorForm", new ProfessorRequestDTO(null, "", "", "", ""));
             return "professores";
         }
@@ -107,10 +105,7 @@ public class ProfessorWebController {
             return "redirect:/professores";
         } catch (Exception e) {
             model.addAttribute("errorMessage", e.getMessage());
-            List<ProfessorResponseDTO> professors = professorService.findAllWithSubjects();
-            professors.sort(java.util.Comparator.comparing(p -> p.name().toLowerCase()));
-            model.addAttribute("professors", professors);
-            model.addAttribute("subjects", subjectService.findAll());
+            professorPresentationService.populateProfessorModel(model);
             model.addAttribute("professorForm", new ProfessorRequestDTO(null, "", "", "", ""));
             return "professores";
         }

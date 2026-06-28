@@ -2,6 +2,7 @@ package com.medvet.modules.professor.api;
 
 import java.util.List;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -30,6 +32,29 @@ public class ProfessorController {
     public ProfessorController(IProfessorService professorService, ISubjectAssignmentService assignmentService) {
         this.professorService = professorService;
         this.assignmentService = assignmentService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<ProfessorResponseDTO>> findAll(
+            @RequestHeader(value = HttpHeaders.IF_NONE_MATCH, required = false) String ifNoneMatch) {
+        
+        java.time.LocalDateTime ultimaAtualizacao = professorService.findMaxDataModificacao();
+        if (ultimaAtualizacao == null) {
+            ultimaAtualizacao = java.time.LocalDateTime.of(1970, 1, 1, 0, 0);
+        }
+        
+        String etag = "\"" + ultimaAtualizacao.toEpochSecond(java.time.ZoneOffset.UTC) + "\"";
+
+        if (etag.equals(ifNoneMatch)) {
+            return ResponseEntity.status(HttpStatus.NOT_MODIFIED)
+                    .header(HttpHeaders.CACHE_CONTROL, "no-cache, must-revalidate")
+                    .build();
+        }
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CACHE_CONTROL, "no-cache, must-revalidate")
+                .eTag(etag)
+                .body(professorService.findAllWithSubjects());
     }
 
     @GetMapping("/{id}")

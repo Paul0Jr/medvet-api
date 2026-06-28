@@ -28,4 +28,11 @@ public interface SubjectRepository extends JpaRepository<Subject, Long> {
 
     @Query("SELECT COUNT(s) > 0 FROM Subject s WHERE :subject MEMBER OF s.prerequisites")
     boolean isUsedAsPrerequisite(@Param("subject") Subject subject);
+
+    @Query("SELECT MAX(s.updated_at) FROM Subject s")
+    java.time.LocalDateTime findMaxDataModificacao();
+
+    @Query("SELECT DISTINCT s FROM Subject s LEFT JOIN FETCH s.professors LEFT JOIN FETCH s.prerequisites")
+    List<Subject> findAllWithAssociations();
 }
+

@@ -97,10 +97,25 @@ public class SubjectService extends AbstractService<Subject, SubjectResponseDTO,
 
     @Override
     public List<SubjectResponseDTO> findAll() {
-        return repository.findAll()
+        return repository.findAllWithAssociations()
                 .stream()
                 .map(mapper::toResponseDTO)
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public void delete(Long id) {
+        super.delete(id);
+        List<Subject> remaining = repository.findAll();
+        if (!remaining.isEmpty()) {
+            Subject subjectToUpdate = remaining.get(0);
+            subjectToUpdate.setUpdated_at(java.time.LocalDateTime.now());
+            repository.save(subjectToUpdate);
+        }
+    }
+
+    @Override
+    public java.time.LocalDateTime findMaxDataModificacao() {
+        return repository.findMaxDataModificacao();
+    }
 }
