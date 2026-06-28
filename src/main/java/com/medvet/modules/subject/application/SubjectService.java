@@ -103,4 +103,19 @@ public class SubjectService extends AbstractService<Subject, SubjectResponseDTO,
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public void delete(Long id) {
+        super.delete(id);
+        List<Subject> remaining = repository.findAll();
+        if (!remaining.isEmpty()) {
+            Subject subjectToUpdate = remaining.get(0);
+            subjectToUpdate.setUpdated_at(java.time.LocalDateTime.now());
+            repository.save(subjectToUpdate);
+        }
+    }
+
+    @Override
+    public java.time.LocalDateTime findMaxDataModificacao() {
+        return repository.findMaxDataModificacao();
+    }
 }

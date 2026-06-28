@@ -32,6 +32,7 @@ public class PrerequisiteService implements IPrerequisiteService {
         }
 
         subject.addPrerequisite(prerequisite);
+        subject.setUpdated_at(java.time.LocalDateTime.now());
         subjectRepository.save(subject);
     }
 
@@ -45,6 +46,7 @@ public class PrerequisiteService implements IPrerequisiteService {
                         "Pré-requisito com ID " + prerequisiteId + " não encontrado"));
 
         subject.removePrerequisite(prerequisite);
+        subject.setUpdated_at(java.time.LocalDateTime.now());
         subjectRepository.save(subject);
     }
 
