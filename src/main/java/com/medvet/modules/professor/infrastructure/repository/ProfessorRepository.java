@@ -23,4 +23,7 @@ public interface ProfessorRepository extends JpaRepository<Professor, Long> {
     List<Professor> findAllWithSubjects();
 
     Optional<Professor> findByCode(Integer code);
+
+    @Query("SELECT MAX(p.updated_at) FROM Professor p")
+    java.time.LocalDateTime findMaxDataModificacao();
 }

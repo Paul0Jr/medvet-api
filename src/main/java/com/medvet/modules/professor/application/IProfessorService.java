@@ -28,4 +28,5 @@ public interface IProfessorService {
 
     void delete(Long id);
 
+    java.time.LocalDateTime findMaxDataModificacao();
 }

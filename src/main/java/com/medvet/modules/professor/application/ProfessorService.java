@@ -84,4 +84,19 @@ public class ProfessorService extends AbstractService<Professor, ProfessorRespon
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public void delete(Long id) {
+        super.delete(id);
+        List<Professor> remaining = repository.findAll();
+        if (!remaining.isEmpty()) {
+            Professor professorToUpdate = remaining.get(0);
+            professorToUpdate.setUpdated_at(java.time.LocalDateTime.now());
+            repository.save(professorToUpdate);
+        }
+    }
+
+    @Override
+    public java.time.LocalDateTime findMaxDataModificacao() {
+        return repository.findMaxDataModificacao();
+    }
 }
