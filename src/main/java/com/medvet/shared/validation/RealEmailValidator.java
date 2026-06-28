@@ -19,15 +19,13 @@ public class RealEmailValidator implements ConstraintValidator<RealEmail, String
     @Override
     public boolean isValid(String email, ConstraintValidatorContext context) {
         if (email == null || email.trim().isEmpty()) {
-            return true; // Deixa o @NotBlank lidar com valores nulos/vazios
+            return true;
         }
 
-        // 1. Validação Sintática
         if (!EMAIL_PATTERN.matcher(email).matches()) {
             return false;
         }
 
-        // 2. Validação de Domínio (Registros MX no DNS)
         String domain = email.substring(email.indexOf('@') + 1);
         try {
             Hashtable<String, String> env = new Hashtable<>();
@@ -36,11 +34,8 @@ public class RealEmailValidator implements ConstraintValidator<RealEmail, String
             Attributes attrs = ictx.getAttributes(domain, new String[]{"MX"});
             Attribute attr = attrs.get("MX");
             
-            // Retorna true se houver pelo menos um registro MX configurado no domínio
             return attr != null && attr.size() > 0;
         } catch (Exception e) {
-            // Em caso de falha de conexão DNS ou timeout (ex: ambiente offline de desenvolvimento ou CI),
-            // fazemos fallback para true se o formato estiver sintaticamente correto.
             return true;
         }
     }

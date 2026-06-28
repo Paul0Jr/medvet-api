@@ -40,16 +40,15 @@ public class CustomUserDetailsService implements UserDetailsService {
         Student student = studentRepository.findByEmail(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado com o e-mail: " + username));
 
-        // Extrai o primeiro e segundo nome do estudante
         String shortName = getFirstAndSecondName(student.getName());
 
         return new CustomUserDetails(
                 student.getEmail(),
                 student.getPassword(),
-                student.isActive(), // enabled
-                true,               // accountNonExpired
-                true,               // credentialsNonExpired
-                true,               // accountNonLocked
+                student.isActive(),
+                true,
+                true,
+                true,
                 AuthorityUtils.createAuthorityList("ROLE_STUDENT"),
                 shortName
         );

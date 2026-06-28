@@ -1,11 +1,10 @@
-package com.medvet;
+package com.medvet.modules.student.api;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
 import java.util.stream.Collectors;
 import com.medvet.shared.exception.InvalidOperationException;
 import com.medvet.shared.exception.ValidationException;
@@ -54,15 +53,12 @@ public class StudentWebController {
             return "redirect:/login";
         }
 
-        // Buscar o estudante autenticado pelo e-mail
         StudentResponseDTO student = studentService.findByEmail(userDetails.getUsername());
         Long studentId = student.id();
 
-        // Obter progresso e a lista de disciplinas
         List<StudentSubject> progress = studentSubjectService.getProgress(studentId);
         List<SubjectResponseDTO> allSubjects = subjectService.findAll();
 
-        // Estatísticas com base nas disciplinas curriculares (optative == false)
         int totalRequiredCredits = 0;
         int totalRequiredWorkload = 0;
         int totalRequiredSubjects = 0;
@@ -101,7 +97,6 @@ public class StudentWebController {
                 ? ((double) completedWorkload / totalRequiredWorkload) * 100 
                 : 0.0;
 
-        // Listas estruturadas e ordenadas por nome da disciplina
         List<StudentSubject> cursadas = progress.stream()
                 .filter(ss -> ss.getStatus() == EnrollmentStatus.CONCLUIDA)
                 .sorted(Comparator
@@ -116,10 +111,8 @@ public class StudentWebController {
                     .thenComparing(ss -> ss.getSubject().getName().toLowerCase()))
                 .collect(Collectors.toList());
 
-        // Adicionar tudo ao model (usando nomes em inglês e português para compatibilidade)
         model.addAttribute("student", student);
         
-        // Listas de disciplinas
         model.addAttribute("cursadas", cursadas);
         model.addAttribute("concluidas", cursadas);
         model.addAttribute("completedSubjects", cursadas);
@@ -160,7 +153,6 @@ public class StudentWebController {
                 .filter(ss -> ss.getSubject() != null && Boolean.FALSE.equals(ss.getSubject().getOptative()))
                 .count();
 
-        // Criar o objeto stats esperado por perfil.html
         ProfileStats stats = new ProfileStats(
                 (int) Math.round(progressPercentage),
                 totalRequiredCredits,
@@ -173,7 +165,6 @@ public class StudentWebController {
         );
         model.addAttribute("stats", stats);
 
-        // Build semesters map (semestre 1 a 11 para obrigatórias, e semestre 12 para as optativas)
         Map<Integer, List<SubjectResponseDTO>> semesters = new HashMap<>();
         for (int i = 1; i <= 12; i++) {
             semesters.put(i, new ArrayList<>());
@@ -190,13 +181,11 @@ public class StudentWebController {
             }
         }
 
-        // Sort subjects by code within each semester
         for (int i = 1; i <= 12; i++) {
             semesters.get(i).sort(Comparator.comparing(SubjectResponseDTO::code));
         }
         model.addAttribute("semesters", semesters);
 
-        // Build progressMap
         Map<Long, String> progressMap = new HashMap<>();
         for (StudentSubject ss : progress) {
             if (ss.getSubject() != null && ss.getStatus() != null) {
@@ -222,7 +211,6 @@ public class StudentWebController {
             StudentResponseDTO student = studentService.findByEmail(userDetails.getUsername());
             studentService.updateName(student.id(), newName);
 
-            // Atualizar o objeto Authentication no SecurityContextHolder
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             if (auth != null && auth.getPrincipal() instanceof CustomUserDetails) {
                 CustomUserDetails oldDetails = (CustomUserDetails) auth.getPrincipal();

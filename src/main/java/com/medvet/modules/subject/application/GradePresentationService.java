@@ -35,7 +35,6 @@ public class GradePresentationService implements IGradePresentationService {
             }
         }
 
-        // Sort subjects by code within each semester
         for (List<SubjectResponseDTO> list : semesters.values()) {
             list.sort(java.util.Comparator.comparing(SubjectResponseDTO::code));
         }

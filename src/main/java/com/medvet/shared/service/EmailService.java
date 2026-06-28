@@ -10,14 +10,14 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 
 @Service
-public class EmailService {
+public class EmailService implements IEmailService{
 
     @Autowired(required = false)
     private JavaMailSender mailSender;
 
+    @Override
     @Async
     public void sendVerificationEmail(String toEmail, String code) {
-        // Fallback e log preventivo no console para facilitar testes
         System.out.println("=================================================");
         System.out.println("CÓDIGO DE VERIFICAÇÃO GERADO PARA: " + toEmail);
         System.out.println("CÓDIGO: " + code);
