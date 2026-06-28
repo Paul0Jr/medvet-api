@@ -97,7 +97,7 @@ public class SubjectService extends AbstractService<Subject, SubjectResponseDTO,
 
     @Override
     public List<SubjectResponseDTO> findAll() {
-        return repository.findAll()
+        return repository.findAllWithAssociations()
                 .stream()
                 .map(mapper::toResponseDTO)
                 .collect(Collectors.toList());

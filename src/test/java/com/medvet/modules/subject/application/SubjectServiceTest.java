@@ -48,7 +48,7 @@ class SubjectServiceTest {
             2L, 102, "Citologia", 60, 1, false, 4, null, null, null
         );
 
-        when(repository.findAll()).thenReturn(subjects);
+        when(repository.findAllWithAssociations()).thenReturn(subjects);
         when(mapper.toResponseDTO(subject1)).thenReturn(dto1);
         when(mapper.toResponseDTO(subject2)).thenReturn(dto2);
 
