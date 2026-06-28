@@ -23,56 +23,149 @@
             <span class="user-greeting" sec:authorize="hasRole('STUDENT')" th:text="'Olá, ' + ${#authentication.principal.fullName}">Olá, Aluno</span>
         </div>
     </div>
-    <nav class="header-center">
-        <ul class="nav-links">
-            <li><a href="/grade" id="link-grade">Grade Curricular</a></li>
-            <li><a href="/professores" id="link-professores">Docentes</a></li>
-            <li><a href="/grupos" id="link-grupos">Grupos de Estudo</a></li>
-            <li><a href="/links-uteis" id="link-links-uteis">Links Úteis</a></li>
-        </ul>
-    </nav>
-    <div class="header-right">
-        <ul class="nav-links">
-            <li sec:authorize="hasRole('STUDENT')"><a href="/perfil" id="link-perfil">Meu Perfil</a></li>
-            <li sec:authorize="isAuthenticated()"><a href="/logout" id="link-logout">Sair</a></li>
-            <li sec:authorize="isAnonymous()"><a href="/login" id="link-login">Entrar</a></li>
-        </ul>
+    
+    <!-- Botão Hambúrguer para Mobile -->
+    <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Abrir Menu" aria-expanded="false">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+    </button>
+
+    <div class="header-nav-menu" id="header-nav-menu">
+        <nav class="header-center">
+            <ul class="nav-links">
+                <li><a href="/grade" id="link-grade">Grade Curricular</a></li>
+                <li><a href="/professores" id="link-professores">Docentes</a></li>
+                <li><a href="/grupos" id="link-grupos">Grupos de Estudo</a></li>
+                <li><a href="/links-uteis" id="link-links-uteis">Links Úteis</a></li>
+            </ul>
+        </nav>
+        <div class="header-right">
+            <ul class="nav-links-auth">
+                <li sec:authorize="hasRole('STUDENT')"><a href="/perfil" class="nav-link-item" id="link-perfil">Meu Perfil</a></li>
+                <li sec:authorize="isAuthenticated()"><a href="/logout" class="nav-link-item" id="link-logout">Sair</a></li>
+                <li sec:authorize="isAnonymous()"><a href="/login" class="nav-btn-outline" id="link-login">Entrar</a></li>
+            </ul>
+        </div>
     </div>
 </header>
 
 <main>
-    <section class="groups-hero">
-        <div class="groups-hero-content">
+    <!-- Banner de aviso unificado dismissible -->
+    <div class="banner-aviso" id="banner-aviso">
+        <div class="banner-aviso-content">
+            <svg class="banner-aviso-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Bem-vindo ao WebFAVET Beta! Estamos atualizando constantemente nossa base de dados junto à coordenação do curso. Caso encontre inconsistências, colabore conosco.</span>
+        </div>
+        <button class="banner-aviso-close" id="btn-close-banner" aria-label="Fechar Aviso">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20" height="20">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- Hero Section Redesenhada -->
+    <section class="hero-section">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
             <h1>WebFAVET - UECE</h1>
-            <p id="hero-subtitle">Visualize a matriz curricular por semestre, consulte os docentes, conheça os grupos de
-                estudo em atividade no curso e acesse links úteis de forma simples e intuitiva.</p>
-            <a href="/grade" class="btn" id="btn-explore">Explorar Grade Curricular</a>
+            <p id="hero-subtitle">Visualize a matriz curricular por semestre, consulte os docentes, conheça os grupos de estudo em atividade no curso e acesse links úteis de forma simples e intuitiva.</p>
+            <a href="/grade" class="btn-hero" id="btn-explore">Explorar Grade Curricular</a>
         </div>
     </section>
 
-    <section class="features-grid">
-        <div class="card" id="card-objetivo">
-            <h2>OBJETIVO DO SITE</h2>
-            <p>Este site tem como objetivo ajudar os alunos do curso da Medicina Veterinária (not gimplemented)</p>
-        </div>,
+    <!-- Dashboard de 4 Cards Funcionais Interativos -->
+    <section class="dashboard-grid">
+        <a href="/grade" class="dashboard-card" id="card-grade">
+            <div class="card-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+            </div>
+            <h3>Grade Curricular</h3>
+            <p>Acesse a matriz curricular completa do curso por semestre, visualize pré-requisitos e planeje sua jornada acadêmica.</p>
+            <span class="card-action-link">Visualizar Grade →</span>
+        </a>
 
-    <section class="features-grid">
-        <div class="card" id="card-aviso_disciplinas">
-            <h2>AVISO SOBRE DISCIPLINAS</h2>
-            <p>Algumas disciplinas optativas ainda não foram implementadas.</p>
-        </div>
+        <a href="/professores" class="dashboard-card" id="card-professores">
+            <div class="card-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+            </div>
+            <h3>Docentes</h3>
+            <p>Conheça o corpo docente do curso de Medicina Veterinária, suas áreas de atuação, contatos e disciplinas ministradas.</p>
+            <span class="card-action-link">Consultar Professores →</span>
+        </a>
 
-        <div class="card" id="card-aviso_docentes">
-            <h2>AVISO SOBRE DOCENTES</h2>
-            <p>Algumas disciplinas podem estar com docentes desatualizados ou não implementados.</p>
-        </div>
+        <a href="/grupos" class="dashboard-card" id="card-grupos">
+            <div class="card-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+            </div>
+            <h3>Grupos de Estudo</h3>
+            <p>Participe dos grupos de estudo e pesquisa em medicina veterinária liderados por orientadores experientes no curso.</p>
+            <span class="card-action-link">Ver Grupos →</span>
+        </a>
 
-        <div class="card" id="card-aviso_grupos">
-            <h2>AVISO SOBRE GRUPOS</h2>
-            <p>Algumas informações sobre orientadores dos grupos de estudo ainda não foram implementadas.</p>
-        </div>
+        <a href="/links-uteis" class="dashboard-card" id="card-links-uteis">
+            <div class="card-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                </svg>
+            </div>
+            <h3>Links Úteis</h3>
+            <p>Encontre atalhos diretos para portais acadêmicos da UECE, bibliotecas digitais, portarias e materiais complementares.</p>
+            <span class="card-action-link">Acessar Links →</span>
+        </a>
     </section>
 </main>
 
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Controle do Banner de Aviso
+        const banner = document.getElementById('banner-aviso');
+        const closeBannerBtn = document.getElementById('btn-close-banner');
+        
+        if (banner && closeBannerBtn) {
+            // Se já foi fechado anteriormente, não exibe
+            if (localStorage.getItem('webfavet_banner_closed') === 'true') {
+                banner.style.display = 'none';
+            } else {
+                closeBannerBtn.addEventListener('click', () => {
+                    banner.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                    banner.style.opacity = '0';
+                    banner.style.transform = 'translateY(-10px)';
+                    setTimeout(() => {
+                        banner.style.display = 'none';
+                        localStorage.setItem('webfavet_banner_closed', 'true');
+                    }, 300);
+                });
+            }
+        }
+
+        // Controle do Menu Hambúrguer
+        const menuToggle = document.getElementById('mobile-menu-toggle');
+        const navMenu = document.getElementById('header-nav-menu');
+        
+        if (menuToggle && navMenu) {
+            menuToggle.addEventListener('click', () => {
+                const isActive = navMenu.classList.toggle('active');
+                menuToggle.setAttribute('aria-expanded', isActive);
+            });
+
+            // Fecha o menu se o usuário clicar fora dele
+            document.addEventListener('click', (event) => {
+                if (!menuToggle.contains(event.target) && !navMenu.contains(event.target)) {
+                    navMenu.classList.remove('active');
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+    });
+</script>
 </body>
 </html>

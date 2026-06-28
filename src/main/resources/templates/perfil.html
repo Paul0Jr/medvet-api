@@ -22,20 +22,30 @@
             <span class="user-greeting" sec:authorize="hasRole('STUDENT')" th:text="'Olá, ' + ${#authentication.principal.fullName}">Olá, Aluno</span>
         </div>
     </div>
-    <nav class="header-center">
-        <ul class="nav-links">
-            <li><a href="/grade" id="link-grade">Grade Curricular</a></li>
-            <li><a href="/professores" id="link-professores">Docentes</a></li>
-            <li><a href="/grupos" id="link-grupos">Grupos de Estudo</a></li>
-            <li><a href="/links-uteis" id="link-links-uteis">Links Úteis</a></li>
-        </ul>
-    </nav>
-    <div class="header-right">
-        <ul class="nav-links">
-            <li sec:authorize="hasRole('STUDENT')"><a href="/perfil" class="active" id="link-perfil">Meu Perfil</a></li>
-            <li sec:authorize="isAuthenticated()"><a href="/logout" id="link-logout">Sair</a></li>
-            <li sec:authorize="isAnonymous()"><a href="/login" id="link-login">Entrar</a></li>
-        </ul>
+    
+    <!-- Botão Hambúrguer para Mobile -->
+    <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Abrir Menu" aria-expanded="false">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+    </button>
+
+    <div class="header-nav-menu" id="header-nav-menu">
+        <nav class="header-center">
+            <ul class="nav-links">
+                <li><a href="/grade" id="link-grade">Grade Curricular</a></li>
+                <li><a href="/professores" id="link-professores">Docentes</a></li>
+                <li><a href="/grupos" id="link-grupos">Grupos de Estudo</a></li>
+                <li><a href="/links-uteis" id="link-links-uteis">Links Úteis</a></li>
+            </ul>
+        </nav>
+        <div class="header-right">
+            <ul class="nav-links-auth">
+                <li sec:authorize="hasRole('STUDENT')"><a href="/perfil" class="active" id="link-perfil">Meu Perfil</a></li>
+                <li sec:authorize="isAuthenticated()"><a href="/logout" class="nav-link-item" id="link-logout">Sair</a></li>
+                <li sec:authorize="isAnonymous()"><a href="/login" class="nav-btn-outline" id="link-login">Entrar</a></li>
+            </ul>
+        </div>
     </div>
 </header>
 
@@ -389,6 +399,24 @@
 
     // === Toast Auto-Dismiss ===
     document.addEventListener('DOMContentLoaded', function () {
+        // Controle do Menu Hambúrguer
+        const menuToggle = document.getElementById('mobile-menu-toggle');
+        const navMenu = document.getElementById('header-nav-menu');
+        
+        if (menuToggle && navMenu) {
+            menuToggle.addEventListener('click', () => {
+                const isActive = navMenu.classList.toggle('active');
+                menuToggle.setAttribute('aria-expanded', isActive);
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!menuToggle.contains(event.target) && !navMenu.contains(event.target)) {
+                    navMenu.classList.remove('active');
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+
         const toasts = document.querySelectorAll('.toast');
         toasts.forEach(function (toast, index) {
             // Stagger the appearance
