@@ -51,7 +51,7 @@
 </header>
 
 <main>
-    <section class="grade-container">
+    <section class="grade-container" th:data-is-student="${#authorization.expression('hasRole(''STUDENT'')')}">
         <section class="groups-hero">
             <div class="groups-hero-content">
                 <!-- Para visitantes anônimos ou estudantes -->
@@ -203,9 +203,9 @@
             <div class="semesters-list">
                 <!-- Filtros Rápidos -->
                 <div class="filter-tabs-container">
-                    <button type="button" class="filter-tab active" id="btn-filter-all" onclick="filterNature('all')">Ver Todas</button>
-                    <button type="button" class="filter-tab" id="btn-filter-mandatory" onclick="filterNature('mandatory')">Apenas Obrigatórias</button>
-                    <button type="button" class="filter-tab" id="btn-filter-optative" onclick="filterNature('optative')">Apenas Optativas</button>
+                    <button type="button" class="filter-tab active" id="btn-filter-all">Ver Todas</button>
+                    <button type="button" class="filter-tab" id="btn-filter-mandatory">Apenas Obrigatórias</button>
+                    <button type="button" class="filter-tab" id="btn-filter-optative">Apenas Optativas</button>
                 </div>
 
                 <!-- Barra de Busca -->
@@ -223,8 +223,7 @@
                      class="semester-accordion"
                      th:id="'semester-' + ${entry.key}">
 
-                    <button class="accordion-header" onclick="toggleSemester(this)" aria-expanded="false" type="button"
-                            onkeydown="if(event.key==='Enter'||event.key===' '){toggleSemester(this); event.preventDefault();}">
+                    <button class="accordion-header" aria-expanded="false" type="button">
                         <div class="semester-title-group">
                             <span class="semester-number" th:text="${entry.key == 12 ? 'Opt' : entry.key}">1</span>
                             <span class="semester-title"
@@ -255,9 +254,7 @@
                                      th:id="'subject-' + ${subject.id}"
                                      th:data-id="${subject.id}"
                                      th:data-optative="${subject.optative}"
-                                     onclick="openSubjectModal(this)"
-                                     tabindex="0"
-                                     onkeydown="if(event.key==='Enter'||event.key===' '){openSubjectModal(this); event.preventDefault();}">
+                                     tabindex="0">
 
                                     <div class="subject-card-header">
                                         <span class="subject-code-badge" th:text="${subject.code}">VET101</span>
@@ -418,10 +415,17 @@
                         Cancelar
                     </button>
                     <button type="submit" class="btn btn-primary" id="btn-update-subject">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
             <!-- Pure Javascript Logic -->
-<script sec:authorize="hasRole('STUDENT')">const IS_STUDENT = true;</script>
-<script sec:authorize="!hasRole('STUDENT')">const IS_STUDENT = false;</script>
 <script>
+    // Global Configuration
+    const IS_STUDENT = document.querySelector('.grade-container') ? document.querySelector('.grade-container').getAttribute('data-is-student') === 'true' : false;
+
     // Helper function for edit mode status
     function isEditModeActive() {
         if (!document.getElementById('btn-toggle-edit-mode')) {
@@ -433,33 +437,15 @@
     // Semester Accordion Logic
     function toggleSemester(header) {
         const accordion = header.parentElement;
-        const content = accordion.querySelector('.accordion-content') || accordion.querySelector('.semester-content');
-        if (!content) return;
+        if (!accordion) return;
         const isOpen = accordion.classList.contains('open');
 
         if (isOpen) {
-            // Set height back to scrollHeight before transition
-            content.style.maxHeight = content.scrollHeight + 'px';
-            // Force layout repaint
-            content.offsetHeight;
-            // Transition to 0
-            content.style.maxHeight = '0px';
-            content.style.opacity = '0';
             accordion.classList.remove('open');
             header.setAttribute('aria-expanded', 'false');
         } else {
-            // Transition to scrollHeight
-            content.style.maxHeight = content.scrollHeight + 'px';
-            content.style.opacity = '1';
             accordion.classList.add('open');
             header.setAttribute('aria-expanded', 'true');
-
-            // Let transition finish, then remove restriction so that resizing works
-            setTimeout(() => {
-                if (accordion.classList.contains('open')) {
-                    content.style.maxHeight = 'none';
-                }
-            }, 400);
         }
     }
 
@@ -740,15 +726,51 @@
 
         window.activeNatureFilter = 'all';
 
-        window.filterNature = function(nature) {
+        const btnFilterAll = document.getElementById('btn-filter-all');
+        const btnFilterMandatory = document.getElementById('btn-filter-mandatory');
+        const btnFilterOptative = document.getElementById('btn-filter-optative');
+
+        if (btnFilterAll) btnFilterAll.addEventListener('click', () => filterNature('all'));
+        if (btnFilterMandatory) btnFilterMandatory.addEventListener('click', () => filterNature('mandatory'));
+        if (btnFilterOptative) btnFilterOptative.addEventListener('click', () => filterNature('optative'));
+
+        window.filterNature = filterNature;
+
+        function filterNature(nature) {
             window.activeNatureFilter = nature;
             
-            document.getElementById('btn-filter-all').classList.toggle('active', nature === 'all');
-            document.getElementById('btn-filter-mandatory').classList.toggle('active', nature === 'mandatory');
-            document.getElementById('btn-filter-optative').classList.toggle('active', nature === 'optative');
+            if (btnFilterAll) btnFilterAll.classList.toggle('active', nature === 'all');
+            if (btnFilterMandatory) btnFilterMandatory.classList.toggle('active', nature === 'mandatory');
+            if (btnFilterOptative) btnFilterOptative.classList.toggle('active', nature === 'optative');
             
             applyCombinedFilter();
-        };
+        }
+
+        // Bind event listeners to accordion headers
+        accordions.forEach(accordion => {
+            const header = accordion.querySelector('.accordion-header');
+            if (header) {
+                header.addEventListener('click', () => toggleSemester(header));
+                header.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        toggleSemester(header);
+                    }
+                });
+            }
+        });
+
+        // Bind event listeners to subject cards
+        const subjectCards = document.querySelectorAll('.subject-card');
+        subjectCards.forEach(card => {
+            card.addEventListener('click', () => openSubjectModal(card));
+            card.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    openSubjectModal(card);
+                }
+            });
+        });
 
         function applyCombinedFilter() {
             const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
@@ -765,8 +787,10 @@
                 let visibleInSemester = 0;
 
                 cards.forEach(card => {
-                    const title = card.querySelector('.subject-card-title').textContent.toLowerCase();
-                    const code = card.querySelector('.subject-code-badge').textContent.toLowerCase();
+                    const titleEl = card.querySelector('.subject-card-title');
+                    const codeEl = card.querySelector('.subject-code-badge');
+                    const title = titleEl ? titleEl.textContent.toLowerCase() : '';
+                    const code = codeEl ? codeEl.textContent.toLowerCase() : '';
                     
                     const matchesSearch = query === '' || title.includes(query) || code.includes(query);
                     
@@ -795,23 +819,6 @@
                     // Auto-open sections when actively searching or filtering nature
                     if (query !== '' || window.activeNatureFilter !== 'all') {
                         accordion.classList.add('open');
-                        if (content) {
-                            content.style.maxHeight = 'none';
-                            content.style.opacity = '1';
-                        }
-                    } else {
-                        // Reset to their respective states
-                        if (accordion.classList.contains('open')) {
-                            if (content) {
-                                content.style.maxHeight = 'none';
-                                content.style.opacity = '1';
-                            }
-                        } else {
-                            if (content) {
-                                content.style.maxHeight = '0px';
-                                content.style.opacity = '0';
-                            }
-                        }
                     }
 
                     const originalEmpty = accordion.querySelector('.empty-semester');
@@ -821,10 +828,12 @@
                 }
             });
 
-            if (totalVisible === 0) {
-                globalEmptyMsg.style.display = 'block';
-            } else {
-                globalEmptyMsg.style.display = 'none';
+            if (globalEmptyMsg) {
+                if (totalVisible === 0) {
+                    globalEmptyMsg.style.display = 'block';
+                } else {
+                    globalEmptyMsg.style.display = 'none';
+                }
             }
         }
 
