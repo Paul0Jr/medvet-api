@@ -1,12 +1,4 @@
-package com.medvet;
-
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeMap;
-import java.util.stream.Collectors;
+package com.medvet.modules.subject.api;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,8 +12,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.medvet.modules.subject.application.IPrerequisiteService;
 import com.medvet.modules.subject.application.ISubjectService;
 import com.medvet.modules.subject.dto.request.SubjectRequestDTO;
-import com.medvet.modules.subject.dto.response.SubjectResponseDTO;
 import com.medvet.shared.exception.DuplicateEntityException;
+import com.medvet.shared.service.ICacheValidationService;
+import com.medvet.modules.subject.application.IGradePresentationService;
 
 import jakarta.validation.Valid;
 
@@ -30,15 +23,36 @@ public class GradeController {
 
     private final ISubjectService subjectService;
     private final IPrerequisiteService prerequisiteService;
+    private final ICacheValidationService cacheValidationService;
+    private final IGradePresentationService gradePresentationService;
 
-    public GradeController(ISubjectService subjectService, IPrerequisiteService prerequisiteService) {
+    public GradeController(
+            ISubjectService subjectService,
+            IPrerequisiteService prerequisiteService,
+            ICacheValidationService cacheValidationService,
+            IGradePresentationService gradePresentationService) {
         this.subjectService = subjectService;
         this.prerequisiteService = prerequisiteService;
+        this.cacheValidationService = cacheValidationService;
+        this.gradePresentationService = gradePresentationService;
     }
 
     @GetMapping("/grade")
-    public String getGrade(Model model) {
-        populateGradeModel(model);
+    public String getGrade(
+            org.springframework.web.context.request.WebRequest webRequest,
+            jakarta.servlet.http.HttpServletResponse response,
+            Model model) {
+        
+        java.time.LocalDateTime lastModified = subjectService.findMaxDataModificacao();
+        if (lastModified == null) {
+            lastModified = java.time.LocalDateTime.of(1970, 1, 1, 0, 0);
+        }
+
+        if (cacheValidationService.checkNotModified(webRequest, response, lastModified)) {
+            return null;
+        }
+
+        gradePresentationService.populateGradeModel(model);
         model.addAttribute("subjectForm", new SubjectRequestDTO(null, "", null, null, null, null));
         model.addAttribute("editSubjectForm", new SubjectRequestDTO(null, "", null, null, null, null));
         return "grade";
@@ -53,7 +67,7 @@ public class GradeController {
         
         if (bindingResult.hasErrors()) {
             model.addAttribute("errorMessage", "Erro de validação nos dados fornecidos");
-            populateGradeModel(model);
+            gradePresentationService.populateGradeModel(model);
             model.addAttribute("editSubjectForm", new SubjectRequestDTO(null, "", null, null, null, null));
             return "grade";
         }
@@ -64,7 +78,7 @@ public class GradeController {
             return "redirect:/grade";
         } catch (DuplicateEntityException e) {
             model.addAttribute("errorMessage", e.getMessage());
-            populateGradeModel(model);
+            gradePresentationService.populateGradeModel(model);
             model.addAttribute("editSubjectForm", new SubjectRequestDTO(null, "", null, null, null, null));
             return "grade";
         }
@@ -80,7 +94,7 @@ public class GradeController {
         
         if (bindingResult.hasErrors()) {
             model.addAttribute("errorMessage", "Erro de validação nos dados fornecidos");
-            populateGradeModel(model);
+            gradePresentationService.populateGradeModel(model);
             model.addAttribute("subjectForm", new SubjectRequestDTO(null, "", null, null, null, null));
             return "grade";
         }
@@ -91,7 +105,7 @@ public class GradeController {
             return "redirect:/grade";
         } catch (Exception e) {
             model.addAttribute("errorMessage", e.getMessage());
-            populateGradeModel(model);
+            gradePresentationService.populateGradeModel(model);
             model.addAttribute("subjectForm", new SubjectRequestDTO(null, "", null, null, null, null));
             return "grade";
         }
@@ -128,32 +142,5 @@ public class GradeController {
     @GetMapping("/grade/fluxograma")
     public String getFluxograma(Model model) {
         return "redirect:/grade";
-    }
-
-    private void populateGradeModel(Model model) {
-        Map<Integer, List<SubjectResponseDTO>> semesters = new TreeMap<>();
-        for (int i = 1; i <= 12; i++) {
-            semesters.put(i, new ArrayList<>());
-        }
-
-        List<SubjectResponseDTO> subjects = subjectService.findAll();
-        for (SubjectResponseDTO subject : subjects) {
-            if (Boolean.TRUE.equals(subject.optative())) {
-                semesters.get(12).add(subject);
-            } else if (subject.semester() != null) {
-                semesters.computeIfAbsent(subject.semester(), k -> new ArrayList<>()).add(subject);
-            }
-        }
-
-        // Sort subjects by code within each semester
-        for (List<SubjectResponseDTO> list : semesters.values()) {
-            list.sort(java.util.Comparator.comparing(SubjectResponseDTO::code));
-        }
-
-        List<SubjectResponseDTO> allSubjects = new ArrayList<>(subjects);
-        allSubjects.sort(java.util.Comparator.comparing(SubjectResponseDTO::name));
-        model.addAttribute("subjects", allSubjects);
-
-        model.addAttribute("semesters", semesters);
     }
 }

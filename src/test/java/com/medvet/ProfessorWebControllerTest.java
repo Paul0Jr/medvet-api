@@ -10,6 +10,9 @@ import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 
+import com.medvet.modules.professor.api.ProfessorWebController;
+import com.medvet.modules.professor.application.IProfessorPresentationService;
+import com.medvet.modules.professor.application.ProfessorPresentationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
@@ -30,15 +33,20 @@ class ProfessorWebControllerTest {
     private IProfessorService professorService;
     private ISubjectService subjectService;
     private ISubjectAssignmentService assignmentService;
+    private com.medvet.shared.service.ICacheValidationService cacheValidationService;
+    private IProfessorPresentationService professorPresentationService;
 
     @BeforeEach
     void setUp() {
         professorService = mock(IProfessorService.class);
         subjectService = mock(ISubjectService.class);
         assignmentService = mock(ISubjectAssignmentService.class);
+        cacheValidationService = mock(com.medvet.shared.service.ICacheValidationService.class);
+        when(cacheValidationService.checkNotModified(any(), any(), any())).thenReturn(false);
+        professorPresentationService = new ProfessorPresentationService(professorService, subjectService);
         
         ProfessorWebController controller = new ProfessorWebController(
-                professorService, subjectService, assignmentService
+                professorService, assignmentService, cacheValidationService, professorPresentationService
         );
 
         InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();
