@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import java.time.LocalDate;
-import java.util.HashSet;
 import java.util.List;
 
 import com.medvet.modules.student.api.StudentWebController;
@@ -29,29 +28,30 @@ import com.medvet.modules.student.domain.entity.EnrollmentStatus;
 import com.medvet.modules.student.domain.entity.StudentSubject;
 import com.medvet.modules.student.domain.entity.Student;
 import com.medvet.modules.student.dto.response.StudentResponseDTO;
-import com.medvet.modules.subject.application.ISubjectService;
 import com.medvet.modules.subject.domain.entity.Subject;
-import com.medvet.modules.subject.dto.response.SubjectResponseDTO;
 import com.medvet.shared.config.CustomUserDetails;
+import com.medvet.modules.student.application.IStudentPresentationService;
+import org.springframework.ui.Model;
+import org.springframework.security.core.userdetails.UserDetails;
 
 class StudentWebControllerTest {
 
     private MockMvc mockMvc;
     private IStudentService studentService;
     private IStudentSubjectService studentSubjectService;
-    private ISubjectService subjectService;
+    private IStudentPresentationService studentPresentationService;
     private CustomUserDetails userDetails;
 
     @BeforeEach
     void setUp() {
         studentService = mock(IStudentService.class);
         studentSubjectService = mock(IStudentSubjectService.class);
-        subjectService = mock(ISubjectService.class);
+        studentPresentationService = mock(IStudentPresentationService.class);
 
         StudentWebController controller = new StudentWebController(
                 studentService,
                 studentSubjectService,
-                subjectService
+                studentPresentationService
         );
 
         InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();
@@ -83,7 +83,6 @@ class StudentWebControllerTest {
     void getPerfil_ShouldReturnPerfilViewWithAllAttributes() throws Exception {
         // Arrange
         StudentResponseDTO studentDTO = new StudentResponseDTO(1L, "João Silva", "joao@email.com", LocalDate.now());
-        when(studentService.findByEmail("joao@email.com")).thenReturn(studentDTO);
 
         Student student = new Student("João Silva", "joao@email.com", "senha123", LocalDate.now(), java.time.LocalDateTime.now());
         student.setId(1L);
@@ -97,13 +96,22 @@ class StudentWebControllerTest {
                 new StudentSubject(student, sub1, EnrollmentStatus.CONCLUIDA),
                 new StudentSubject(student, sub2, EnrollmentStatus.CURSANDO)
         );
-        when(studentSubjectService.getProgress(1L)).thenReturn(progress);
 
-        SubjectResponseDTO rSub1 = new SubjectResponseDTO(10L, 101, "Anatomia Vet I", 80, 1, false, 4, LocalDate.now(), new HashSet<>(), new HashSet<>());
-        SubjectResponseDTO rSub2 = new SubjectResponseDTO(20L, 102, "Fisiologia Vet I", 60, 2, false, 3, LocalDate.now(), new HashSet<>(), new HashSet<>());
-        SubjectResponseDTO rSub3 = new SubjectResponseDTO(30L, 103, "Optativa I", 40, 3, true, 2, LocalDate.now(), new HashSet<>(), new HashSet<>());
-        
-        when(subjectService.findAll()).thenReturn(List.of(rSub1, rSub2, rSub3));
+        doAnswer(invocation -> {
+            Model model = invocation.getArgument(1);
+            model.addAttribute("student", studentDTO);
+            model.addAttribute("cursadas", List.of(progress.get(0)));
+            model.addAttribute("cursando", List.of(progress.get(1)));
+            model.addAttribute("totalRequiredCredits", 7);
+            model.addAttribute("totalRequiredWorkload", 140);
+            model.addAttribute("completedCredits", 4);
+            model.addAttribute("completedWorkload", 80);
+            model.addAttribute("inProgressCredits", 3);
+            model.addAttribute("inProgressWorkload", 60);
+            model.addAttribute("progressPercentage", (4.0 / 7.0) * 100);
+            model.addAttribute("workloadPercentage", (80.0 / 140.0) * 100);
+            return null;
+        }).when(studentPresentationService).populateStudentProfileModel(any(UserDetails.class), any(Model.class));
 
         // Act & Assert
         mockMvc.perform(get("/perfil"))
@@ -121,9 +129,7 @@ class StudentWebControllerTest {
                 .andExpect(model().attribute("progressPercentage", (4.0 / 7.0) * 100))
                 .andExpect(model().attribute("workloadPercentage", (80.0 / 140.0) * 100));
 
-        verify(studentService, times(1)).findByEmail("joao@email.com");
-        verify(studentSubjectService, times(1)).getProgress(1L);
-        verify(subjectService, times(1)).findAll();
+        verify(studentPresentationService, times(1)).populateStudentProfileModel(any(UserDetails.class), any(Model.class));
     }
 
     @Test
