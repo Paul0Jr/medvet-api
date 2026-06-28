@@ -23,7 +23,7 @@
             <span class="user-greeting" sec:authorize="hasRole('STUDENT')" th:text="'Olá, ' + ${#authentication.principal.fullName}">Olá, Aluno</span>
         </div>
     </div>
-    
+
     <!-- Botão Hambúrguer para Mobile -->
     <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Abrir Menu" aria-expanded="false">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -76,8 +76,8 @@
         </div>
     </section>
 
-    <!-- Dashboard de 4 Cards Funcionais Interativos -->
-    <section class="dashboard-grid">
+    <!-- Dashboard de Cards Funcionais Interativos -->
+    <section class="dashboard-grid" th:classappend="${#authorization.expression('isAnonymous()')} ? 'grid-five-cols' : ''">
         <a href="/grade" class="dashboard-card" id="card-grade">
             <div class="card-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -97,7 +97,7 @@
             </div>
             <h3>Docentes</h3>
             <p>Conheça o corpo docente do curso de Medicina Veterinária, suas áreas de atuação, contatos e disciplinas ministradas.</p>
-            <span class="card-action-link">Consultar Professores →</span>
+            <span class="card-action-link">Consultar Docentes →</span>
         </a>
 
         <a href="/grupos" class="dashboard-card" id="card-grupos">
@@ -121,6 +121,17 @@
             <p>Encontre atalhos diretos para portais acadêmicos da UECE, bibliotecas digitais, portarias e materiais complementares.</p>
             <span class="card-action-link">Acessar Links →</span>
         </a>
+
+        <a href="/cadastro" class="dashboard-card" id="card-cadastro-cta" sec:authorize="isAnonymous()">
+            <div class="card-icon cta-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                </svg>
+            </div>
+            <h3>Crie sua Conta</h3>
+            <p>Monitore seu progresso acadêmico, marque as disciplinas concluídas e planeje seus próximos semestres de forma personalizada.</p>
+            <span class="card-action-link cta-action">Cadastrar-se →</span>
+        </a>
     </section>
 </main>
 
@@ -129,7 +140,7 @@
         // Controle do Banner de Aviso
         const banner = document.getElementById('banner-aviso');
         const closeBannerBtn = document.getElementById('btn-close-banner');
-        
+
         if (banner && closeBannerBtn) {
             // Se já foi fechado anteriormente, não exibe
             if (localStorage.getItem('webfavet_banner_closed') === 'true') {
@@ -150,7 +161,7 @@
         // Controle do Menu Hambúrguer
         const menuToggle = document.getElementById('mobile-menu-toggle');
         const navMenu = document.getElementById('header-nav-menu');
-        
+
         if (menuToggle && navMenu) {
             menuToggle.addEventListener('click', () => {
                 const isActive = navMenu.classList.toggle('active');

@@ -57,7 +57,7 @@
                 <!-- Para visitantes anônimos ou estudantes -->
                 <div sec:authorize="!hasRole('ADMIN')">
                     <h1 id="grade-title">Grade Curricular</h1>
-                    <p id="grade-subtitle">Explore a matriz curricular de Medicina Veterinária UECE dividida por
+                    <p id="grade-subtitle">Explore a matriz curricular de Medicina Veterinária UECE agrupada por
                         semestre acadêmico</p>
                     <div sec:authorize="hasRole('STUDENT')" style="margin-top: 1.5rem;">
                         <a href="/perfil?editar=true" class="btn btn-primary" id="btn-edit-grade-bulk"
@@ -68,7 +68,7 @@
                 <div sec:authorize="hasRole('ADMIN')">
                     <h1 id="grade-title">Gerenciamento da Grade Curricular</h1>
                     <p id="grade-subtitle">Cadastre novas disciplinas, edite informações e gerencie os pré-requisitos da
-                        matriz curricular.</p>
+                        matriz curricular</p>
                     <div style="margin-top: 1.5rem;">
                         <button type="button" id="btn-toggle-edit-mode" class="btn"
                                 style="background: var(--surface); border: 1px solid var(--border); color: var(--text-primary); transition: all 0.2s;">
@@ -526,11 +526,8 @@
         prereqList.innerHTML = '';
         if (prerequisites.length === 0) {
             prereqList.innerHTML = `
-                <div class="empty-state-card-inline" style="padding: 0.75rem; border: 1px dashed var(--border); border-radius: var(--border-radius); background: var(--background); display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; width: 100%;">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20" height="20" style="color: var(--text-secondary); flex-shrink: 0;">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4; text-align: left;">Informações em fase de mapeamento. Os dados estão sendo revisados e integrados ao sistema.</span>
+                <div class="empty-state-card-inline" style="padding: 0.5rem 0.75rem; border: 1px dashed var(--border); border-radius: var(--radius-md); background: var(--surface-elevated); display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
+                    <span style="font-size: 0.875rem; color: var(--text-secondary); font-weight: 500;">Sem pré-requisitos</span>
                 </div>
             `;
         } else {
@@ -884,6 +881,33 @@
 
         if (IS_STUDENT) {
             fetchAndRenderStudentProgress();
+        }
+
+        // Hash routing to focus and open a specific subject card
+        const hash = window.location.hash;
+        if (hash && hash.startsWith('#subject-')) {
+            const subjectId = hash.replace('#subject-', '');
+            const targetCard = document.getElementById('subject-' + subjectId) || document.querySelector(`.subject-card[data-id="${subjectId}"]`);
+            if (targetCard) {
+                setTimeout(() => {
+                    const accordion = targetCard.closest('.semester-accordion');
+                    if (accordion && !accordion.classList.contains('open')) {
+                        const header = accordion.querySelector('.accordion-header');
+                        toggleSemester(header);
+                    }
+                    setTimeout(() => {
+                        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        targetCard.style.boxShadow = '0 0 0 4px var(--primary-color)';
+                        targetCard.style.transform = 'scale(1.03)';
+                        
+                        setTimeout(() => {
+                            targetCard.style.boxShadow = '';
+                            targetCard.style.transform = '';
+                            openSubjectModal(targetCard);
+                        }, 800);
+                    }, 350);
+                }, 500);
+            }
         }
     });
 

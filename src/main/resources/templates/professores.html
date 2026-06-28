@@ -60,7 +60,7 @@
                 <!-- Para administradores logados -->
                 <div sec:authorize="hasRole('ADMIN')">
                     <h1 id="professors-title">Gerenciamento de Docentes</h1>
-                    <p id="professors-subtitle">Cadastre docentes e gerencie suas alocações nas disciplinas do curso de Medicina Veterinária.</p>
+                    <p id="professors-subtitle">Cadastre docentes e gerencie suas alocações nas disciplinas do curso de Medicina Veterinária</p>
                     <div style="margin-top: 1.5rem;">
                         <button type="button" id="btn-toggle-edit-mode" class="btn" style="background: var(--surface); border: 1px solid var(--border); color: var(--text-primary); transition: all 0.2s;">Ativar Modo de Edição</button>
                     </div>
@@ -203,7 +203,9 @@
                                         </div>
                                         <div th:unless="${prof.subjects == null || prof.subjects.isEmpty()}" class="teacher-subjects-list">
                                             <span th:each="sub : ${prof.subjects}" class="teacher-subject-tag" th:id="'tag-association-' + ${prof.id} + '-' + ${sub.id}">
-                                                <span th:text="${sub.code + ' - ' + sub.name}">VET101 - Anatomia</span>
+                                                <a th:href="@{'/grade#subject-' + ${sub.id}}">
+                                                    <span th:text="${sub.code + ' - ' + sub.name}">VET101 - Anatomia</span>
+                                                </a>
                                                 <form sec:authorize="hasRole('ADMIN')" th:action="@{/professores/desassociar}" method="post" style="display:inline;">
                                                     <input type="hidden" name="professorId" th:value="${prof.id}" />
                                                     <input type="hidden" name="subjectId" th:value="${sub.id}" />
