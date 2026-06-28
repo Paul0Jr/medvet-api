@@ -11,7 +11,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
 
-import com.medvet.modules.student.api.StudentWebController;
+import com.medvet.StudentWebController;
 import com.medvet.modules.student.domain.entity.EnrollmentStatus;
 import com.medvet.modules.student.domain.entity.StudentSubject;
 import com.medvet.modules.student.dto.response.StudentResponseDTO;

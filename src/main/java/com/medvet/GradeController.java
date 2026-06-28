@@ -1,4 +1,4 @@
-package com.medvet.modules.subject.api;
+package com.medvet;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

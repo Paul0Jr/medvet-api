@@ -1,4 +1,4 @@
-package com.medvet.modules.student.api;
+package com.medvet;
 
 import java.util.ArrayList;
 import java.util.List;

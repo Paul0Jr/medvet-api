@@ -10,7 +10,6 @@ import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 
-import com.medvet.modules.professor.api.ProfessorWebController;
 import com.medvet.modules.professor.application.IProfessorPresentationService;
 import com.medvet.modules.professor.application.ProfessorPresentationService;
 import org.junit.jupiter.api.BeforeEach;
