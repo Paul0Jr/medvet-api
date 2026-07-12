@@ -19,7 +19,7 @@ public interface ProfessorRepository extends JpaRepository<Professor, Long> {
     @Query("SELECT DISTINCT p FROM Professor p LEFT JOIN FETCH p.subjects s WHERE s.id = :subjectId")
     List<Professor> findBySubjectId(@Param("subjectId") Long subjectId);
 
-    @Query("SELECT DISTINCT p FROM Professor p LEFT JOIN p.subjects")
+    @Query("SELECT DISTINCT p FROM Professor p LEFT JOIN FETCH p.subjects")
     List<Professor> findAllWithSubjects();
 
     Optional<Professor> findByCode(Integer code);
