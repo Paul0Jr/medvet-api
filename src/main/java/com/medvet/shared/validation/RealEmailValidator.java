@@ -2,11 +2,6 @@ package com.medvet.shared.validation;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import javax.naming.directory.Attribute;
-import javax.naming.directory.Attributes;
-import javax.naming.directory.DirContext;
-import javax.naming.directory.InitialDirContext;
-import java.util.Hashtable;
 import java.util.regex.Pattern;
 
 public class RealEmailValidator implements ConstraintValidator<RealEmail, String> {
@@ -22,21 +17,6 @@ public class RealEmailValidator implements ConstraintValidator<RealEmail, String
             return true;
         }
 
-        if (!EMAIL_PATTERN.matcher(email).matches()) {
-            return false;
-        }
-
-        String domain = email.substring(email.indexOf('@') + 1);
-        try {
-            Hashtable<String, String> env = new Hashtable<>();
-            env.put("java.naming.factory.initial", "com.sun.jndi.dns.DnsContextFactory");
-            DirContext ictx = new InitialDirContext(env);
-            Attributes attrs = ictx.getAttributes(domain, new String[]{"MX"});
-            Attribute attr = attrs.get("MX");
-            
-            return attr != null && attr.size() > 0;
-        } catch (Exception e) {
-            return true;
-        }
+        return EMAIL_PATTERN.matcher(email).matches();
     }
 }
