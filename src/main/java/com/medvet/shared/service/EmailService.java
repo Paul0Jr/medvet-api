@@ -1,19 +1,26 @@
 package com.medvet.shared.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
+import java.util.List;
 
 @Service
-public class EmailService implements IEmailService{
+public class EmailService implements IEmailService {
 
-    @Autowired(required = false)
-    private JavaMailSender mailSender;
+    @Value("${resend.api-key}")
+    private String apiKey;
+
+    @Value("${resend.from-email}")
+    private String fromEmail;
+
+    @Value("${resend.reply-to-email}")
+    private String replyToEmail;
+
+    private final RestClient restClient = RestClient.create();
 
     @Override
     @Async
@@ -23,18 +30,12 @@ public class EmailService implements IEmailService{
         System.out.println("CÓDIGO: " + code);
         System.out.println("=================================================");
 
-        if (mailSender == null) {
-            System.out.println("Aviso: JavaMailSender não está configurado. O e-mail real não foi enviado.");
+        if (apiKey == null || apiKey.trim().isEmpty()) {
+            System.out.println("Aviso: RESEND_API_KEY não está configurada. O e-mail real não foi enviado.");
             return;
         }
 
         try {
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-
-            helper.setTo(toEmail);
-            helper.setSubject("Confirme seu cadastro no WebFAVET!");
-
             String htmlBody = "<div style=\"font-family: 'Inter', sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);\">"
                     + "  <div style=\"background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%); padding: 2.5rem 2rem; text-align: center;\">"
                     + "    <h1 style=\"color: #ffffff; margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.025em;\">WebFAVET</h1>"
@@ -49,15 +50,40 @@ public class EmailService implements IEmailService{
                     + "    </div>"
                     + "    <p style=\"font-size: 13px; color: #64748b; line-height: 1.5;\">Insira este código na tela de confirmação do sistema para ativar sua conta. O código é válido por 15 minutos.</p>"
                     + "    <hr style=\"border: 0; border-top: 1px solid #f1f5f9; margin: 2rem 0;\">"
-                    + "    <p style=\"font-size: 12px; color: #94a3b8; margin: 0; text-align: center;\">Se você não realizou esta solicitação, desconsidere este e-mail.</p>"
+                    + "    <p style=\"font-size: 12px; color: #94a3b8; margin: 0; text-align: center;\">Este é um e-mail automático. Por favor, não responda a esta mensagem.</p>"
                     + "  </div>"
                     + "</div>";
 
-            helper.setText(htmlBody, true);
-            mailSender.send(message);
-            System.out.println("E-mail real enviado com sucesso para: " + toEmail);
+            String replyToValue = (replyToEmail != null && !replyToEmail.trim().isEmpty()) ? replyToEmail.trim() : null;
+
+            ResendEmailRequest payload = new ResendEmailRequest(
+                    fromEmail,
+                    List.of(toEmail),
+                    "Confirme seu cadastro no WebFAVET!",
+                    htmlBody,
+                    replyToValue
+            );
+
+            restClient.post()
+                    .uri("https://api.resend.com/emails")
+                    .header("Authorization", "Bearer " + apiKey)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(payload)
+                    .retrieve()
+                    .toBodilessEntity();
+
+            System.out.println("E-mail real enviado via Resend com sucesso para: " + toEmail);
         } catch (Exception e) {
-            System.err.println("Erro ao enviar e-mail real para " + toEmail + ": " + e.getMessage());
+            System.err.println("Erro ao enviar e-mail real via Resend para " + toEmail + ": " + e.getMessage());
         }
     }
+
+    private record ResendEmailRequest(
+            String from,
+            List<String> to,
+            String subject,
+            String html,
+            @com.fasterxml.jackson.annotation.JsonProperty("reply_to")
+            String replyTo
+    ) {}
 }
