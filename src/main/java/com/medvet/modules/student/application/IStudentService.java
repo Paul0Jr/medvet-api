@@ -23,4 +23,8 @@ public interface IStudentService {
     void delete(Long id);
 
     boolean activateAccount(String token);
+
+    void sendRecoveryEmail(String email);
+
+    void resetPassword(String token, String newPassword);
 }

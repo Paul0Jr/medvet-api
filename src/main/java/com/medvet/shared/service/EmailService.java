@@ -83,6 +83,64 @@ public class EmailService implements IEmailService {
         }
     }
 
+    @Override
+    @Async
+    public void sendRecoveryEmail(String toEmail, String token) {
+        String link = baseUrl + "/redefinir-senha?token=" + token;
+        System.out.println("=================================================");
+        System.out.println("LINK DE RECUPERAÇÃO DE SENHA GERADO PARA: " + toEmail);
+        System.out.println("LINK: " + link);
+        System.out.println("=================================================");
+
+        if (apiKey == null || apiKey.trim().isEmpty()) {
+            System.out.println("Aviso: RESEND_API_KEY não está configurada. O e-mail real não foi enviado.");
+            return;
+        }
+
+        try {
+            String htmlBody = "<div style=\"font-family: 'Inter', sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);\">"
+                    + "  <div style=\"background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%); padding: 2.5rem 2rem; text-align: center;\">"
+                    + "    <h1 style=\"color: #ffffff; margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.025em;\">WebFAVET</h1>"
+                    + "    <p style=\"color: #ccfbf1; margin: 4px 0 0 0; font-size: 14px;\">Recuperação de Senha</p>"
+                    + "  </div>"
+                    + "  <div style=\"padding: 2.5rem 2rem; background-color: #ffffff; color: #1e293b;\">"
+                    + "    <h2 style=\"margin-top: 0; font-size: 20px; font-weight: 700; color: #0f766e;\">Olá!</h2>"
+                    + "    <p style=\"font-size: 15px; line-height: 1.6; color: #475569;\">Você solicitou a recuperação de senha para a sua conta acadêmica no WebFAVET. Clique no botão abaixo para escolher uma nova senha.</p>"
+                    + "    <div style=\"margin: 2rem 0; text-align: center;\">"
+                    + "      <a href=\"" + link + "\" style=\"display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%); color: #ffffff; text-decoration: none; font-weight: 700; border-radius: 8px; box-shadow: 0 4px 6px rgba(15,118,110,0.2);\">Redefinir Minha Senha</a>"
+                    + "    </div>"
+                    + "    <p style=\"font-size: 13px; color: #64748b; line-height: 1.5;\">Ou copie e cole o seguinte link no seu navegador:</p>"
+                    + "    <p style=\"font-size: 12px; color: #0d9488; word-break: break-all;\">" + link + "</p>"
+                    + "    <p style=\"font-size: 13px; color: #64748b; line-height: 1.5;\">O link é válido por 10 minutos. Caso não tenha solicitado a redefinição de senha, desconsidere este e-mail.</p>"
+                    + "    <hr style=\"border: 0; border-top: 1px solid #f1f5f9; margin: 2rem 0;\">"
+                    + "    <p style=\"font-size: 12px; color: #94a3b8; margin: 0; text-align: center;\">Este é um e-mail automático. Por favor, não responda a esta mensagem.</p>"
+                    + "  </div>"
+                    + "</div>";
+
+            String replyToValue = (replyToEmail != null && !replyToEmail.trim().isEmpty()) ? replyToEmail.trim() : null;
+
+            ResendEmailRequest payload = new ResendEmailRequest(
+                    fromEmail,
+                    List.of(toEmail),
+                    "Recupere sua senha no WebFAVET",
+                    htmlBody,
+                    replyToValue
+            );
+
+            restClient.post()
+                    .uri("https://api.resend.com/emails")
+                    .header("Authorization", "Bearer " + apiKey)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(payload)
+                    .retrieve()
+                    .toBodilessEntity();
+
+            System.out.println("E-mail real de recuperação enviado via Resend com sucesso para: " + toEmail);
+        } catch (Exception e) {
+            System.err.println("Erro ao enviar e-mail real de recuperação para " + toEmail + ": " + e.getMessage());
+        }
+    }
+
     private record ResendEmailRequest(
             String from,
             List<String> to,

@@ -69,4 +69,33 @@ class EmailServiceTest {
         // Assert
         verify(restClientMock, never()).post();
     }
+
+    @Test
+    void sendRecoveryEmail_ShouldCallResendApi_WhenApiKeyIsConfigured() {
+        // Arrange
+        String toEmail = "student@example.com";
+        String token = "recovery_token_123";
+
+        // Act
+        emailService.sendRecoveryEmail(toEmail, token);
+
+        // Assert
+        verify(restClientMock, times(1)).post();
+        verify(postMock, times(1)).uri("https://api.resend.com/emails");
+        verify(bodySpecMock, times(1)).header("Authorization", "Bearer test-api-key");
+    }
+
+    @Test
+    void sendRecoveryEmail_ShouldNotCallResendApi_WhenApiKeyIsMissing() {
+        // Arrange
+        ReflectionTestUtils.setField(emailService, "apiKey", "");
+        String toEmail = "student@example.com";
+        String token = "recovery_token_123";
+
+        // Act
+        emailService.sendRecoveryEmail(toEmail, token);
+
+        // Assert
+        verify(restClientMock, never()).post();
+    }
 }

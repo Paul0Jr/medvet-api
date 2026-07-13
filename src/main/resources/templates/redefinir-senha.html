@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Redefina a senha da sua conta no WebFAVET.">
+    <title>Redefinir Senha - WebFAVET</title>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body class="login-body">
+
+    <div class="login-wrapper">
+        <div class="login-card">
+            <a href="/" class="login-logo">WebFAVET</a>
+            <h1 class="login-subtitle">Redefinir Senha</h1>
+
+            <!-- Error Banner -->
+            <div th:if="${errorMessage}" class="login-alert login-alert-error" role="alert">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                </svg>
+                <span th:text="${errorMessage}">Erro ao redefinir a senha.</span>
+            </div>
+
+            <form th:action="@{/redefinir-senha}" method="post" class="login-form" onsubmit="return validatePasswords()">
+                <input type="hidden" name="token" th:value="${token}" />
+
+                <div class="form-group">
+                    <label for="password">Nova Senha (mínimo 8 caracteres)</label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="Digite a nova senha" minlength="8" required autofocus autocomplete="new-password" />
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirmar Nova Senha</label>
+                    <input type="password" id="confirmPassword" class="form-control" placeholder="Confirme a nova senha" minlength="8" required autocomplete="new-password" />
+                    <span id="password-match-error" style="color: #ef4444; font-size: 12px; margin-top: 4px; display: none;">As senhas não coincidem.</span>
+                </div>
+
+                <button type="submit" class="login-btn">Alterar Senha</button>
+            </form>
+
+            <div class="login-footer">
+                <a href="/login">
+                    <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+                    </svg>
+                    Voltar para o login
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function validatePasswords() {
+            var password = document.getElementById("password").value;
+            var confirmPassword = document.getElementById("confirmPassword").value;
+            var errorSpan = document.getElementById("password-match-error");
+            
+            if (password !== confirmPassword) {
+                errorSpan.style.display = "block";
+                return false;
+            }
+            errorSpan.style.display = "none";
+            return true;
+        }
+    </script>
+</body>
+</html>

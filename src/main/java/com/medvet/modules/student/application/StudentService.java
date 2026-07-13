@@ -61,8 +61,8 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
         }
 
         // Verifica limite de requisições / Cooldown
-        if (cooldownService.isBlocked(dto.email())) {
-            long remaining = cooldownService.getRemainingSeconds(dto.email());
+        if (cooldownService.isBlocked("register:" + dto.email())) {
+            long remaining = cooldownService.getRemainingSeconds("register:" + dto.email());
             throw new com.medvet.shared.exception.ValidationException(
                 "Por favor, aguarde " + remaining + " segundos para solicitar um novo link de confirmação."
             );
@@ -90,7 +90,7 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
         emailService.sendVerificationEmail(dto.email(), token);
 
         // Adiciona cooldown de 60 segundos
-        cooldownService.addCooldown(dto.email(), 60);
+        cooldownService.addCooldown("register:" + dto.email(), 60);
 
         return new StudentResponseDTO(null, dto.name(), dto.email(), java.time.LocalDate.now());
     }
@@ -136,5 +136,67 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
         
         repository.save(student);
         return true;
+    }
+
+    @Override
+    public void sendRecoveryEmail(String email) {
+        if (email == null || email.trim().isEmpty()) {
+            throw new com.medvet.shared.exception.ValidationException("O e-mail não pode ser nulo ou vazio.");
+        }
+        String cleanEmail = email.trim();
+
+        Student student = repository.findByEmail(cleanEmail)
+                .orElseThrow(() -> new EntityNotFoundException("Conta com o e-mail " + cleanEmail + " não foi encontrada."));
+
+        // Verifica limite de requisições / Cooldown
+        if (cooldownService.isBlocked("recovery:" + cleanEmail)) {
+            long remaining = cooldownService.getRemainingSeconds("recovery:" + cleanEmail);
+            throw new com.medvet.shared.exception.ValidationException(
+                "Por favor, aguarde " + remaining + " segundos para solicitar um novo e-mail de recuperação."
+            );
+        }
+
+        // Cria payload do token de recuperação de senha (expiração em 10 minutos)
+        long expiryEpoch = java.time.LocalDateTime.now().plusMinutes(10).toEpochSecond(java.time.ZoneOffset.UTC);
+        com.medvet.shared.service.SecureTokenService.TokenPayload payload = 
+            new com.medvet.shared.service.SecureTokenService.TokenPayload(
+                cleanEmail,
+                student.getName(),
+                null,
+                expiryEpoch
+            );
+
+        String token = secureTokenService.generateToken(payload);
+
+        // Dispara o e-mail de recuperação
+        emailService.sendRecoveryEmail(cleanEmail, token);
+
+        // Adiciona cooldown de 60 segundos
+        cooldownService.addCooldown("recovery:" + cleanEmail, 60);
+    }
+
+    @Override
+    public void resetPassword(String token, String newPassword) {
+        if (newPassword == null || newPassword.trim().length() < 8) {
+            throw new com.medvet.shared.exception.ValidationException("A senha deve conter no mínimo 8 caracteres.");
+        }
+
+        com.medvet.shared.service.SecureTokenService.TokenPayload payload = secureTokenService.parseToken(token);
+        if (payload == null || payload.isExpired()) {
+            throw new com.medvet.shared.exception.ValidationException("O link de recuperação é inválido ou já expirou.");
+        }
+
+        Student student = repository.findByEmail(payload.email())
+                .orElseThrow(() -> new EntityNotFoundException("Estudante associado ao token não encontrado."));
+
+        PasswordEncoder encoder = passwordEncoderProvider.getIfAvailable();
+        if (encoder == null) {
+            encoder = new BCryptPasswordEncoder();
+        }
+        String encryptedPassword = encoder.encode(newPassword.trim());
+
+        student.setPassword(encryptedPassword);
+        student.setUpdated_at(java.time.LocalDateTime.now());
+        repository.save(student);
     }
 }
