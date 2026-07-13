@@ -75,26 +75,24 @@ public class HomeController {
     }
 
     @GetMapping("/confirmacao")
-    public String confirmacao(@org.springframework.web.bind.annotation.RequestParam("email") String email, Model model) {
-        model.addAttribute("email", email);
-        return "confirmacao";
-    }
-
-    @PostMapping("/confirmacao")
-    public String confirmarCodigo(
-            @org.springframework.web.bind.annotation.RequestParam("email") String email,
-            @org.springframework.web.bind.annotation.RequestParam("code") String code,
+    public String confirmacao(
+            @org.springframework.web.bind.annotation.RequestParam(value = "email", required = false) String email,
+            @org.springframework.web.bind.annotation.RequestParam(value = "token", required = false) String token,
             Model model,
             RedirectAttributes redirectAttributes) {
         
-        boolean activated = studentService.activateAccount(email, code);
-        if (activated) {
-            redirectAttributes.addFlashAttribute("successMessage", "Sua conta foi ativada com sucesso! Faça login para continuar.");
-            return "redirect:/login";
-        } else {
-            model.addAttribute("email", email);
-            model.addAttribute("errorMessage", "Código de verificação inválido ou expirado. Tente novamente.");
-            return "confirmacao";
+        if (token != null && !token.trim().isEmpty()) {
+            boolean activated = studentService.activateAccount(token);
+            if (activated) {
+                redirectAttributes.addFlashAttribute("successMessage", "Sua conta foi ativada com sucesso! Faça login para continuar.");
+                return "redirect:/login";
+            } else {
+                model.addAttribute("errorMessage", "O link de confirmação é inválido ou já expirou. Por favor, cadastre-se novamente para receber um novo link.");
+                return "confirmacao";
+            }
         }
+        
+        model.addAttribute("email", email);
+        return "confirmacao";
     }
 }

@@ -20,14 +20,18 @@ public class EmailService implements IEmailService {
     @Value("${resend.reply-to-email:}")
     private String replyToEmail;
 
+    @Value("${app.base-url:http://localhost:8080}")
+    private String baseUrl;
+
     private final RestClient restClient = RestClient.create();
 
     @Override
     @Async
-    public void sendVerificationEmail(String toEmail, String code) {
+    public void sendVerificationEmail(String toEmail, String token) {
+        String link = baseUrl + "/confirmacao?token=" + token;
         System.out.println("=================================================");
-        System.out.println("CÓDIGO DE VERIFICAÇÃO GERADO PARA: " + toEmail);
-        System.out.println("CÓDIGO: " + code);
+        System.out.println("LINK DE VERIFICAÇÃO GERADO PARA: " + toEmail);
+        System.out.println("LINK: " + link);
         System.out.println("=================================================");
 
         if (apiKey == null || apiKey.trim().isEmpty()) {
@@ -44,11 +48,12 @@ public class EmailService implements IEmailService {
                     + "  <div style=\"padding: 2.5rem 2rem; background-color: #ffffff; color: #1e293b;\">"
                     + "    <h2 style=\"margin-top: 0; font-size: 20px; font-weight: 700; color: #0f766e;\">Olá!</h2>"
                     + "    <p style=\"font-size: 15px; line-height: 1.6; color: #475569;\">Ficamos muito felizes com o seu cadastro no WebFAVET. Para que você possa gerenciar seu histórico escolar e acessar a grade curricular de medicina veterinária, confirme que este endereço de e-mail é seu.</p>"
-                    + "    <div style=\"margin: 2rem 0; padding: 1.5rem; background-color: #f0fdfa; border: 1px dashed #2dd4bf; border-radius: 12px; text-align: center;\">"
-                    + "      <p style=\"margin: 0 0 8px 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #0d9488;\">Seu Código de Verificação</p>"
-                    + "      <span style=\"font-size: 32px; font-weight: 800; letter-spacing: 0.1em; color: #0f766e;\">" + code + "</span>"
+                    + "    <div style=\"margin: 2rem 0; text-align: center;\">"
+                    + "      <a href=\"" + link + "\" style=\"display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%); color: #ffffff; text-decoration: none; font-weight: 700; border-radius: 8px; box-shadow: 0 4px 6px rgba(15,118,110,0.2);\">Confirmar Minha Conta</a>"
                     + "    </div>"
-                    + "    <p style=\"font-size: 13px; color: #64748b; line-height: 1.5;\">Insira este código na tela de confirmação do sistema para ativar sua conta. O código é válido por 15 minutos.</p>"
+                    + "    <p style=\"font-size: 13px; color: #64748b; line-height: 1.5;\">Ou copie e cole o seguinte link no seu navegador:</p>"
+                    + "    <p style=\"font-size: 12px; color: #0d9488; word-break: break-all;\">" + link + "</p>"
+                    + "    <p style=\"font-size: 13px; color: #64748b; line-height: 1.5;\">O link é válido por 15 minutos.</p>"
                     + "    <hr style=\"border: 0; border-top: 1px solid #f1f5f9; margin: 2rem 0;\">"
                     + "    <p style=\"font-size: 12px; color: #94a3b8; margin: 0; text-align: center;\">Este é um e-mail automático. Por favor, não responda a esta mensagem.</p>"
                     + "  </div>"

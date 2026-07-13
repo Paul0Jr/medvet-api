@@ -124,35 +124,32 @@ class HomeControllerTest {
     }
 
     @Test
-    void confirmarCodigo_WithValidCode_ShouldRedirectToLoginWithSuccessMessage() throws Exception {
+    void confirmarCodigo_WithValidToken_ShouldRedirectToLoginWithSuccessMessage() throws Exception {
         // Arrange
-        when(studentService.activateAccount("joao@email.com", "123456")).thenReturn(true);
+        when(studentService.activateAccount("valido_token")).thenReturn(true);
 
         // Act & Assert
-        mockMvc.perform(post("/confirmacao")
-                .param("email", "joao@email.com")
-                .param("code", "123456"))
+        mockMvc.perform(get("/confirmacao")
+                .param("token", "valido_token"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"))
                 .andExpect(flash().attribute("successMessage", "Sua conta foi ativada com sucesso! Faça login para continuar."));
 
-        verify(studentService, times(1)).activateAccount("joao@email.com", "123456");
+        verify(studentService, times(1)).activateAccount("valido_token");
     }
 
     @Test
-    void confirmarCodigo_WithInvalidCode_ShouldReturnConfirmacaoViewWithErrorMessage() throws Exception {
+    void confirmarCodigo_WithInvalidToken_ShouldReturnConfirmacaoViewWithErrorMessage() throws Exception {
         // Arrange
-        when(studentService.activateAccount("joao@email.com", "654321")).thenReturn(false);
+        when(studentService.activateAccount("invalido_token")).thenReturn(false);
 
         // Act & Assert
-        mockMvc.perform(post("/confirmacao")
-                .param("email", "joao@email.com")
-                .param("code", "654321"))
+        mockMvc.perform(get("/confirmacao")
+                .param("token", "invalido_token"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("confirmacao"))
-                .andExpect(model().attribute("email", "joao@email.com"))
-                .andExpect(model().attribute("errorMessage", "Código de verificação inválido ou expirado. Tente novamente."));
+                .andExpect(model().attribute("errorMessage", "O link de confirmação é inválido ou já expirou. Por favor, cadastre-se novamente para receber um novo link."));
 
-        verify(studentService, times(1)).activateAccount("joao@email.com", "654321");
+        verify(studentService, times(1)).activateAccount("invalido_token");
     }
 }
