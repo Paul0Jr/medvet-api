@@ -31,7 +31,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
             .authorizeHttpRequests(authorize -> authorize
                 .requestMatchers(HttpMethod.GET, "/", "/grade", "/professores", "/grupos", "/links-uteis").permitAll()
-                .requestMatchers("/css/**", "/images/**", "/js/**", "/login", "/cadastro", "/confirmacao", "/webjars/**").permitAll()
+                .requestMatchers("/css/**", "/images/**", "/js/**", "/login", "/cadastro", "/confirmacao", "/recuperar-senha", "/redefinir-senha", "/webjars/**").permitAll()
                 .requestMatchers("/api/students/me/subjects/**").hasRole("STUDENT")
                 .requestMatchers("/perfil", "/perfil/**").hasRole("STUDENT")
                 .requestMatchers(HttpMethod.POST, "/grade/**", "/professores/**").hasRole("ADMIN")
@@ -45,7 +45,6 @@ public class SecurityConfig {
                 .permitAll()
             )
             .logout(logout -> logout
-                .logoutRequestMatcher(PathPatternRequestMatcher.pathPattern(HttpMethod.GET, "/logout"))
                 .logoutSuccessUrl("/")
                 .permitAll()
             );

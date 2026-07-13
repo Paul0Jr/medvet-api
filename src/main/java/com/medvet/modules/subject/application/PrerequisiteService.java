@@ -20,6 +20,10 @@ public class PrerequisiteService implements IPrerequisiteService {
 
     @Override
     public void addPrerequisite(Long subjectId, Long prerequisiteId) {
+        if (subjectId.equals(prerequisiteId)) {
+            throw new InvalidOperationException("Uma disciplina não pode ser pré-requisito de si mesma");
+        }
+
         Subject subject = subjectRepository.findById(subjectId)
                 .orElseThrow(() -> new EntityNotFoundException("Disciplina com ID " + subjectId + " não encontrada"));
 
@@ -27,9 +31,7 @@ public class PrerequisiteService implements IPrerequisiteService {
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Pré-requisito com ID " + prerequisiteId + " não encontrado"));
 
-        if (subjectId.equals(prerequisiteId)) {
-            throw new InvalidOperationException("Uma disciplina não pode ser pré-requisito de si mesma");
-        }
+        isValidPrerequisitePath(subjectId, prerequisiteId);
 
         subject.addPrerequisite(prerequisite);
         subject.setUpdated_at(java.time.LocalDateTime.now());
@@ -51,8 +53,39 @@ public class PrerequisiteService implements IPrerequisiteService {
     }
 
     @Override
-    public void isValidPrerequisitePath(Long s1, Long s2) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'isValidPrerequisitePath'");
+    public void isValidPrerequisitePath(Long subjectId, Long prerequisiteId) {
+        if (subjectId.equals(prerequisiteId)) {
+            throw new InvalidOperationException("Uma disciplina não pode ser pré-requisito de si mesma");
+        }
+
+        // Para evitar ciclos, precisamos verificar se o novo pré-requisito (prerequisiteId)
+        // já depende direta ou indiretamente do assunto (subjectId).
+        // Ou seja, se percorrermos os pré-requisitos a partir de prerequisiteId, não podemos alcançar subjectId.
+        boolean hasCycle = hasPath(prerequisiteId, subjectId, new java.util.HashSet<>());
+        if (hasCycle) {
+            throw new InvalidOperationException("Esta relação cria um ciclo de pré-requisitos (dependência circular)");
+        }
+    }
+
+    private boolean hasPath(Long currentId, Long targetId, java.util.Set<Long> visited) {
+        if (currentId.equals(targetId)) {
+            return true;
+        }
+        if (visited.contains(currentId)) {
+            return false;
+        }
+        visited.add(currentId);
+
+        Subject subject = subjectRepository.findById(currentId).orElse(null);
+        if (subject == null) {
+            return false;
+        }
+
+        for (Subject prereq : subject.getPrerequisites()) {
+            if (hasPath(prereq.getId(), targetId, visited)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

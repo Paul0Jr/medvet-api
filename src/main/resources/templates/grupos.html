@@ -14,40 +14,7 @@
 </head>
 <body>
 
-<header>
-    <div class="header-left">
-        <a href="/" class="logo" id="nav-logo">WebFAVET</a>
-        <div class="user-greeting-container" sec:authorize="isAuthenticated()">
-            <span class="user-greeting" sec:authorize="hasRole('ADMIN')">Olá, Admin</span>
-            <span class="user-greeting" sec:authorize="hasRole('STUDENT')" th:text="'Olá, ' + ${#authentication.principal.fullName}">Olá, Aluno</span>
-        </div>
-    </div>
-    
-    <!-- Botão Hambúrguer para Mobile -->
-    <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Abrir Menu" aria-expanded="false">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-    </button>
-
-    <div class="header-nav-menu" id="header-nav-menu">
-        <nav class="header-center">
-            <ul class="nav-links">
-                <li><a href="/grade" id="link-grade">Grade Curricular</a></li>
-                <li><a href="/professores" id="link-professores">Docentes</a></li>
-                <li><a href="/grupos" class="active" id="link-grupos">Grupos de Estudo</a></li>
-                <li><a href="/links-uteis" id="link-links-uteis">Links Úteis</a></li>
-            </ul>
-        </nav>
-        <div class="header-right">
-            <ul class="nav-links-auth">
-                <li sec:authorize="hasRole('STUDENT')"><a href="/perfil" class="nav-link-item" id="link-perfil">Meu Perfil</a></li>
-                <li sec:authorize="isAuthenticated()"><a href="/logout" class="nav-link-item" id="link-logout">Sair</a></li>
-                <li sec:authorize="isAnonymous()"><a href="/login" class="nav-btn-outline" id="link-login">Entrar</a></li>
-            </ul>
-        </div>
-    </div>
-</header>
+<header th:replace="~{fragments/header :: header('grupos')}"></header>
 
 <main>
     <section class="groups-hero">

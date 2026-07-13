@@ -21,17 +21,20 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
     
     private final IStudentMapper mapper;
     private final ObjectProvider<PasswordEncoder> passwordEncoderProvider;
-    private final com.medvet.modules.student.infrastructure.repository.VerificationTokenRepository verificationTokenRepository;
     private final com.medvet.shared.service.EmailService emailService;
+    private final com.medvet.shared.service.SecureTokenService secureTokenService;
+    private final com.medvet.shared.service.CooldownService cooldownService;
 
     public StudentService(StudentRepository repository, IStudentMapper mapper, ObjectProvider<PasswordEncoder> passwordEncoderProvider,
-                          com.medvet.modules.student.infrastructure.repository.VerificationTokenRepository verificationTokenRepository,
-                          com.medvet.shared.service.EmailService emailService) {
+                          com.medvet.shared.service.EmailService emailService,
+                          com.medvet.shared.service.SecureTokenService secureTokenService,
+                          com.medvet.shared.service.CooldownService cooldownService) {
         super(repository, "Student");
         this.mapper = mapper;
         this.passwordEncoderProvider = passwordEncoderProvider;
-        this.verificationTokenRepository = verificationTokenRepository;
         this.emailService = emailService;
+        this.secureTokenService = secureTokenService;
+        this.cooldownService = cooldownService;
     }
 
     @Override
@@ -53,9 +56,16 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
 
     @Override
     public StudentResponseDTO create(StudentRequestDTO dto) {
-        // 1. Verifica se já existe um estudante REAL cadastrado e ativado com este e-mail
         if (repository.findByEmail(dto.email()).isPresent()) {
             throw new com.medvet.shared.exception.DuplicateEntityException("Já existe uma conta com este e-mail.");
+        }
+
+        // Verifica limite de requisições / Cooldown
+        if (cooldownService.isBlocked("register:" + dto.email())) {
+            long remaining = cooldownService.getRemainingSeconds("register:" + dto.email());
+            throw new com.medvet.shared.exception.ValidationException(
+                "Por favor, aguarde " + remaining + " segundos para solicitar um novo link de confirmação."
+            );
         }
 
         PasswordEncoder encoder = passwordEncoderProvider.getIfAvailable();
@@ -64,26 +74,24 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
         }
         String encryptedPassword = encoder.encode(dto.password());
 
-        // 2. Gera token único de 6 dígitos
-        String code = String.format("%06d", new java.util.Random().nextInt(999999));
-        
-        // 3. Remove token antigo se já existir para este e-mail (permite re-cadastrar alterando dados antes da ativação)
-        verificationTokenRepository.deleteByEmail(dto.email());
+        // Cria o payload do token JWT
+        long expiryEpoch = java.time.LocalDateTime.now().plusMinutes(15).toEpochSecond(java.time.ZoneOffset.UTC);
+        com.medvet.shared.service.SecureTokenService.TokenPayload payload = 
+            new com.medvet.shared.service.SecureTokenService.TokenPayload(
+                dto.email(),
+                dto.name(),
+                encryptedPassword,
+                expiryEpoch
+            );
 
-        // 4. Salva o novo token com as informações temporárias
-        com.medvet.modules.student.domain.entity.VerificationToken verificationToken = new com.medvet.modules.student.domain.entity.VerificationToken(
-            code,
-            dto.email(),
-            java.time.LocalDateTime.now().plusMinutes(15),
-            dto.name(),
-            encryptedPassword
-        );
-        verificationTokenRepository.save(verificationToken);
+        String token = secureTokenService.generateToken(payload);
 
-        // 5. Envia o e-mail
-        emailService.sendVerificationEmail(dto.email(), code);
+        // Dispara o e-mail com o link contendo o token
+        emailService.sendVerificationEmail(dto.email(), token);
 
-        // Retorna DTO temporário (estudante ainda não persistido com ID)
+        // Adiciona cooldown de 60 segundos
+        cooldownService.addCooldown("register:" + dto.email(), 60);
+
         return new StudentResponseDTO(null, dto.name(), dto.email(), java.time.LocalDate.now());
     }
 
@@ -106,29 +114,89 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
     }
 
     @Override
-    public boolean activateAccount(String email, String code) {
-        java.util.Optional<com.medvet.modules.student.domain.entity.VerificationToken> tokenOpt = 
-                verificationTokenRepository.findByEmailAndToken(email, code);
+    public boolean activateAccount(String token) {
+        com.medvet.shared.service.SecureTokenService.TokenPayload payload = secureTokenService.parseToken(token);
 
-        if (tokenOpt.isEmpty() || tokenOpt.get().isExpired()) {
+        if (payload == null || payload.isExpired()) {
             return false;
         }
 
-        com.medvet.modules.student.domain.entity.VerificationToken token = tokenOpt.get();
+        // Verifica se já existe um estudante com este e-mail
+        if (repository.findByEmail(payload.email()).isPresent()) {
+            return true; // Já foi ativado anteriormente
+        }
 
-        // 1. Cria o estudante de fato no banco de dados agora que foi validado
         Student student = new Student();
-        student.setName(token.getName());
-        student.setEmail(token.getEmail());
-        student.setPassword(token.getPassword());
+        student.setName(payload.name());
+        student.setEmail(payload.email());
+        student.setPassword(payload.password());
         student.setCreated_at(java.time.LocalDate.now());
         student.setUpdated_at(java.time.LocalDateTime.now());
         student.setActive(true);
         
         repository.save(student);
-
-        // 2. Apaga o token utilizado
-        verificationTokenRepository.delete(token);
         return true;
+    }
+
+    @Override
+    public void sendRecoveryEmail(String email) {
+        if (email == null || email.trim().isEmpty()) {
+            throw new com.medvet.shared.exception.ValidationException("O e-mail não pode ser nulo ou vazio.");
+        }
+        String cleanEmail = email.trim();
+
+        Student student = repository.findByEmail(cleanEmail)
+                .orElseThrow(() -> new EntityNotFoundException("Conta com o e-mail " + cleanEmail + " não foi encontrada."));
+
+        // Verifica limite de requisições / Cooldown
+        if (cooldownService.isBlocked("recovery:" + cleanEmail)) {
+            long remaining = cooldownService.getRemainingSeconds("recovery:" + cleanEmail);
+            throw new com.medvet.shared.exception.ValidationException(
+                "Por favor, aguarde " + remaining + " segundos para solicitar um novo e-mail de recuperação."
+            );
+        }
+
+        // Cria payload do token de recuperação de senha (expiração em 10 minutos)
+        long expiryEpoch = java.time.LocalDateTime.now().plusMinutes(10).toEpochSecond(java.time.ZoneOffset.UTC);
+        com.medvet.shared.service.SecureTokenService.TokenPayload payload = 
+            new com.medvet.shared.service.SecureTokenService.TokenPayload(
+                cleanEmail,
+                student.getName(),
+                null,
+                expiryEpoch
+            );
+
+        String token = secureTokenService.generateToken(payload);
+
+        // Dispara o e-mail de recuperação
+        emailService.sendRecoveryEmail(cleanEmail, token);
+
+        // Adiciona cooldown de 60 segundos
+        cooldownService.addCooldown("recovery:" + cleanEmail, 60);
+    }
+
+    @Override
+    public void resetPassword(String token, String newPassword) {
+        if (newPassword == null || newPassword.trim().length() < 8) {
+            throw new com.medvet.shared.exception.ValidationException("A senha deve conter no mínimo 8 caracteres.");
+        }
+
+        com.medvet.shared.service.SecureTokenService.TokenPayload payload = secureTokenService.parseToken(token);
+        if (payload == null || payload.isExpired()) {
+            throw new com.medvet.shared.exception.ValidationException("O link de recuperação é inválido ou já expirou.");
+        }
+
+        Student student = repository.findByEmail(payload.email())
+                .orElseThrow(() -> new EntityNotFoundException("Estudante associado ao token não encontrado."));
+
+        PasswordEncoder encoder = passwordEncoderProvider.getIfAvailable();
+        if (encoder == null) {
+            encoder = new BCryptPasswordEncoder();
+        }
+        String encryptedPassword = encoder.encode(newPassword.trim());
+
+        student.setPassword(encryptedPassword);
+        student.setUpdated_at(java.time.LocalDateTime.now());
+        repository.save(student);
     }
 }

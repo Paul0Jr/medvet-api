@@ -16,15 +16,21 @@
 <body class="login-body">
 
     <div class="login-wrapper">
-        <div class="login-card">
+        <div class="login-card" style="max-width: 450px;">
             <a href="/" class="login-logo">WebFAVET</a>
-            <h1 class="login-subtitle">
-                Foi enviado um código de verificação para o e-mail: <br>
-                <strong th:text="${email}">seuemail@dominio.com</strong>
+            
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 64px; height: 64px; color: #0d9488; margin: 0 auto;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+            </div>
+
+            <h1 class="login-subtitle" style="margin-bottom: 1rem; font-size: 20px; font-weight: 700; color: #0f766e;">
+                Verifique seu E-mail
             </h1>
 
             <!-- Success Banner (from flash attributes redirect) -->
-            <div th:if="${successMessage}" class="login-alert login-alert-success" role="alert">
+            <div th:if="${successMessage}" class="login-alert login-alert-success" role="alert" style="margin-bottom: 1.5rem;">
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
                 </svg>
@@ -32,26 +38,31 @@
             </div>
 
             <!-- Error Banner -->
-            <div th:if="${errorMessage}" class="login-alert login-alert-error" role="alert">
+            <div th:if="${errorMessage}" class="login-alert login-alert-error" role="alert" style="margin-bottom: 1.5rem;">
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
                 </svg>
-                <span th:text="${errorMessage}">Código de verificação incorreto.</span>
+                <span th:text="${errorMessage}">O link de confirmação expirou.</span>
             </div>
 
-            <form th:action="@{/confirmacao}" method="post" class="login-form">
-                <input type="hidden" name="email" th:value="${email}" />
+            <div style="font-size: 15px; line-height: 1.6; color: #475569; margin-bottom: 1.5rem; text-align: center;">
+                <p>Enviamos um link de confirmação para o endereço:</p>
+                <p><strong th:text="${email}" style="color: #0f766e; font-weight: 700; word-break: break-all;">seuemail@dominio.com</strong></p>
+            </div>
 
-                <div class="form-group">
-                    <label for="code">Código de 6 dígitos</label>
-                    <input type="text" id="code" name="code" class="form-control" placeholder="000000" maxlength="6" pattern="\d{6}" required autofocus autocomplete="off" />
-                </div>
+            <p style="font-size: 14px; line-height: 1.5; color: #64748b; margin-bottom: 2rem; text-align: center;">
+                Por favor, acesse sua caixa de entrada e clique no link de ativação para liberar o seu acesso. O link expira em 15 minutos.
+            </p>
 
-                <button type="submit" class="login-btn">Confirmar Código</button>
-            </form>
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+                <p style="font-size: 13px; color: #94a3b8; margin-bottom: 0.5rem;">Não recebeu o e-mail ou o link expirou?</p>
+                <a href="/cadastro" class="login-btn login-btn-outline" style="display: inline-block; padding: 10px 20px; font-size: 13px; text-decoration: none;">
+                    Solicitar Novo Link de Confirmação
+                </a>
+            </div>
 
-            <div class="login-footer">
-                <a href="/login">
+            <div class="login-footer" style="margin-top: 1.5rem; border-top: 1px solid #f1f5f9; padding-top: 1.5rem; text-align: center;">
+                <a href="/login" style="display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; color: #0d9488; text-decoration: none; font-weight: 600; font-size: 14px;">
                     <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
                     </svg>

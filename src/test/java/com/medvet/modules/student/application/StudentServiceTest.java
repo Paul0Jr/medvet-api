@@ -17,7 +17,7 @@ import com.medvet.modules.student.domain.entity.Student;
 import com.medvet.modules.student.dto.response.StudentResponseDTO;
 import com.medvet.modules.student.infrastructure.mapper.IStudentMapper;
 import com.medvet.modules.student.infrastructure.repository.StudentRepository;
-import com.medvet.modules.student.infrastructure.repository.VerificationTokenRepository;
+
 import com.medvet.shared.exception.EntityNotFoundException;
 import com.medvet.shared.exception.ValidationException;
 import com.medvet.shared.service.EmailService;
@@ -27,8 +27,9 @@ class StudentServiceTest {
     private StudentRepository repository;
     private IStudentMapper mapper;
     private ObjectProvider<PasswordEncoder> passwordEncoderProvider;
-    private VerificationTokenRepository verificationTokenRepository;
     private EmailService emailService;
+    private com.medvet.shared.service.SecureTokenService secureTokenService;
+    private com.medvet.shared.service.CooldownService cooldownService;
     private StudentService studentService;
 
     @BeforeEach
@@ -37,15 +38,17 @@ class StudentServiceTest {
         repository = mock(StudentRepository.class);
         mapper = mock(IStudentMapper.class);
         passwordEncoderProvider = mock(ObjectProvider.class);
-        verificationTokenRepository = mock(VerificationTokenRepository.class);
         emailService = mock(EmailService.class);
+        secureTokenService = mock(com.medvet.shared.service.SecureTokenService.class);
+        cooldownService = mock(com.medvet.shared.service.CooldownService.class);
 
         studentService = new StudentService(
                 repository,
                 mapper,
                 passwordEncoderProvider,
-                verificationTokenRepository,
-                emailService
+                emailService,
+                secureTokenService,
+                cooldownService
         );
     }
 
