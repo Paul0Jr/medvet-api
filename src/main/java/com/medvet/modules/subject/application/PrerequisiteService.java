@@ -19,6 +19,7 @@ public class PrerequisiteService implements IPrerequisiteService {
     }
 
     @Override
+    @org.springframework.cache.annotation.CacheEvict(value = "subjects", allEntries = true)
     public void addPrerequisite(Long subjectId, Long prerequisiteId) {
         if (subjectId.equals(prerequisiteId)) {
             throw new InvalidOperationException("Uma disciplina não pode ser pré-requisito de si mesma");
@@ -39,6 +40,7 @@ public class PrerequisiteService implements IPrerequisiteService {
     }
 
     @Override
+    @org.springframework.cache.annotation.CacheEvict(value = "subjects", allEntries = true)
     public void removePrerequisite(Long subjectId, Long prerequisiteId) {
         Subject subject = subjectRepository.findById(subjectId)
                 .orElseThrow(() -> new EntityNotFoundException("Disciplina com ID " + subjectId + " não encontrada"));

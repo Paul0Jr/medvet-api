@@ -24,6 +24,10 @@ public class SubjectAssignmentService implements ISubjectAssignmentService {
     }
 
     @Override
+    @org.springframework.cache.annotation.Caching(evict = {
+        @org.springframework.cache.annotation.CacheEvict(value = "professors", allEntries = true),
+        @org.springframework.cache.annotation.CacheEvict(value = "subjects", allEntries = true)
+    })
     public void assignSubject(Long professorId, Long subjectId) {
         Professor professor = professorRepository.findById(professorId)
                 .orElseThrow(() -> new EntityNotFoundException("Professor com ID " + professorId + " não encontrado"));
@@ -39,6 +43,10 @@ public class SubjectAssignmentService implements ISubjectAssignmentService {
     }
 
     @Override
+    @org.springframework.cache.annotation.Caching(evict = {
+        @org.springframework.cache.annotation.CacheEvict(value = "professors", allEntries = true),
+        @org.springframework.cache.annotation.CacheEvict(value = "subjects", allEntries = true)
+    })
     public void unassignSubject(Long professorId, Long subjectId) {
         Professor professor = professorRepository.findById(professorId)
                 .orElseThrow(() -> new EntityNotFoundException("Professor com ID " + professorId + " não encontrado"));

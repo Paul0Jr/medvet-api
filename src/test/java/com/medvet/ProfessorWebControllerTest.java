@@ -32,7 +32,6 @@ class ProfessorWebControllerTest {
     private IProfessorService professorService;
     private ISubjectService subjectService;
     private ISubjectAssignmentService assignmentService;
-    private com.medvet.shared.service.ICacheValidationService cacheValidationService;
     private IProfessorPresentationService professorPresentationService;
 
     @BeforeEach
@@ -40,12 +39,10 @@ class ProfessorWebControllerTest {
         professorService = mock(IProfessorService.class);
         subjectService = mock(ISubjectService.class);
         assignmentService = mock(ISubjectAssignmentService.class);
-        cacheValidationService = mock(com.medvet.shared.service.ICacheValidationService.class);
-        when(cacheValidationService.checkNotModified(any(), any(), any())).thenReturn(false);
         professorPresentationService = new ProfessorPresentationService(professorService, subjectService);
         
         ProfessorWebController controller = new ProfessorWebController(
-                professorService, assignmentService, cacheValidationService, professorPresentationService
+                professorService, assignmentService, professorPresentationService
         );
 
         InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();

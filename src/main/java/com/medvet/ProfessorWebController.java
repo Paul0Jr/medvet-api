@@ -23,35 +23,19 @@ public class ProfessorWebController {
 
     private final IProfessorService professorService;
     private final ISubjectAssignmentService assignmentService;
-    private final ICacheValidationService cacheValidationService;
     private final IProfessorPresentationService professorPresentationService;
 
     public ProfessorWebController(
             IProfessorService professorService,
             ISubjectAssignmentService assignmentService,
-            ICacheValidationService cacheValidationService,
             IProfessorPresentationService professorPresentationService) {
         this.professorService = professorService;
         this.assignmentService = assignmentService;
-        this.cacheValidationService = cacheValidationService;
         this.professorPresentationService = professorPresentationService;
     }
 
     @GetMapping("/professores")
-    public String listProfessors(
-            org.springframework.web.context.request.WebRequest webRequest,
-            jakarta.servlet.http.HttpServletResponse response,
-            Model model) {
-        
-        java.time.LocalDateTime lastModified = professorService.findMaxDataModificacao();
-        if (lastModified == null) {
-            lastModified = java.time.LocalDateTime.of(1970, 1, 1, 0, 0);
-        }
-
-        if (cacheValidationService.checkNotModified(webRequest, response, lastModified)) {
-            return null;
-        }
-
+    public String listProfessors(Model model) {
         professorPresentationService.populateProfessorModel(model);
         model.addAttribute("professorForm", new ProfessorRequestDTO(null, "", "", "", ""));
         model.addAttribute("editProfessorForm", new ProfessorRequestDTO(null, "", "", "", ""));
