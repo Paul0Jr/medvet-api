@@ -11,13 +11,13 @@ import java.util.List;
 @Service
 public class EmailService implements IEmailService {
 
-    @Value("${resend.api-key}")
+    @Value("${resend.api-key:}")
     private String apiKey;
 
-    @Value("${resend.from-email}")
+    @Value("${resend.from-email:cadastro@support.webfavet.tech}")
     private String fromEmail;
 
-    @Value("${resend.reply-to-email}")
+    @Value("${resend.reply-to-email:}")
     private String replyToEmail;
 
     private final RestClient restClient = RestClient.create();

@@ -53,7 +53,6 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
 
     @Override
     public StudentResponseDTO create(StudentRequestDTO dto) {
-        // 1. Verifica se já existe um estudante REAL cadastrado e ativado com este e-mail
         if (repository.findByEmail(dto.email()).isPresent()) {
             throw new com.medvet.shared.exception.DuplicateEntityException("Já existe uma conta com este e-mail.");
         }
@@ -64,13 +63,10 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
         }
         String encryptedPassword = encoder.encode(dto.password());
 
-        // 2. Gera token único de 6 dígitos
         String code = String.format("%06d", new java.util.Random().nextInt(999999));
         
-        // 3. Remove token antigo se já existir para este e-mail (permite re-cadastrar alterando dados antes da ativação)
         verificationTokenRepository.deleteByEmail(dto.email());
 
-        // 4. Salva o novo token com as informações temporárias
         com.medvet.modules.student.domain.entity.VerificationToken verificationToken = new com.medvet.modules.student.domain.entity.VerificationToken(
             code,
             dto.email(),
@@ -80,10 +76,8 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
         );
         verificationTokenRepository.save(verificationToken);
 
-        // 5. Envia o e-mail
         emailService.sendVerificationEmail(dto.email(), code);
 
-        // Retorna DTO temporário (estudante ainda não persistido com ID)
         return new StudentResponseDTO(null, dto.name(), dto.email(), java.time.LocalDate.now());
     }
 
@@ -116,7 +110,6 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
 
         com.medvet.modules.student.domain.entity.VerificationToken token = tokenOpt.get();
 
-        // 1. Cria o estudante de fato no banco de dados agora que foi validado
         Student student = new Student();
         student.setName(token.getName());
         student.setEmail(token.getEmail());
@@ -127,7 +120,6 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
         
         repository.save(student);
 
-        // 2. Apaga o token utilizado
         verificationTokenRepository.delete(token);
         return true;
     }
