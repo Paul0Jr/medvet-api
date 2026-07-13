@@ -17,6 +17,7 @@ import com.medvet.shared.utils.AbstractService;
 
 @Service
 @Transactional
+@org.springframework.cache.annotation.CacheConfig(cacheNames = "subjects")
 public class SubjectService extends AbstractService<Subject, SubjectResponseDTO, SubjectRepository>
         implements ISubjectService {
 
@@ -38,6 +39,7 @@ public class SubjectService extends AbstractService<Subject, SubjectResponseDTO,
     }
 
     @Override
+    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
     public SubjectResponseDTO create(SubjectRequestDTO dto) {
         if (repository.findByCode(dto.code()).isPresent()) {
             throw new DuplicateEntityException("Disciplina com código " + dto.code() + " já existe");
@@ -47,6 +49,7 @@ public class SubjectService extends AbstractService<Subject, SubjectResponseDTO,
     }
 
     @Override
+    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
     public SubjectResponseDTO update(Long id, SubjectRequestDTO dto) {
         repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Disciplina com ID " + id + " não encontrada"));
@@ -96,6 +99,7 @@ public class SubjectService extends AbstractService<Subject, SubjectResponseDTO,
     }
 
     @Override
+    @org.springframework.cache.annotation.Cacheable
     public List<SubjectResponseDTO> findAll() {
         return repository.findAllWithAssociations()
                 .stream()
@@ -104,14 +108,9 @@ public class SubjectService extends AbstractService<Subject, SubjectResponseDTO,
     }
 
     @Override
+    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
     public void delete(Long id) {
         super.delete(id);
-        List<Subject> remaining = repository.findAll();
-        if (!remaining.isEmpty()) {
-            Subject subjectToUpdate = remaining.get(0);
-            subjectToUpdate.setUpdated_at(java.time.LocalDateTime.now());
-            repository.save(subjectToUpdate);
-        }
     }
 
     @Override

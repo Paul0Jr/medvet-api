@@ -23,35 +23,19 @@ public class GradeController {
 
     private final ISubjectService subjectService;
     private final IPrerequisiteService prerequisiteService;
-    private final ICacheValidationService cacheValidationService;
     private final IGradePresentationService gradePresentationService;
 
     public GradeController(
             ISubjectService subjectService,
             IPrerequisiteService prerequisiteService,
-            ICacheValidationService cacheValidationService,
             IGradePresentationService gradePresentationService) {
         this.subjectService = subjectService;
         this.prerequisiteService = prerequisiteService;
-        this.cacheValidationService = cacheValidationService;
         this.gradePresentationService = gradePresentationService;
     }
 
     @GetMapping("/grade")
-    public String getGrade(
-            org.springframework.web.context.request.WebRequest webRequest,
-            jakarta.servlet.http.HttpServletResponse response,
-            Model model) {
-        
-        java.time.LocalDateTime lastModified = subjectService.findMaxDataModificacao();
-        if (lastModified == null) {
-            lastModified = java.time.LocalDateTime.of(1970, 1, 1, 0, 0);
-        }
-
-        if (cacheValidationService.checkNotModified(webRequest, response, lastModified)) {
-            return null;
-        }
-
+    public String getGrade(Model model) {
         gradePresentationService.populateGradeModel(model);
         model.addAttribute("subjectForm", new SubjectRequestDTO(null, "", null, null, null, null));
         model.addAttribute("editSubjectForm", new SubjectRequestDTO(null, "", null, null, null, null));

@@ -30,19 +30,16 @@ class GradeControllerTest {
     private MockMvc mockMvc;
     private ISubjectService subjectService;
     private IPrerequisiteService prerequisiteService;
-    private com.medvet.shared.service.ICacheValidationService cacheValidationService;
     private IGradePresentationService gradePresentationService;
 
     @BeforeEach
     void setUp() {
         subjectService = mock(ISubjectService.class);
         prerequisiteService = mock(IPrerequisiteService.class);
-        cacheValidationService = mock(com.medvet.shared.service.ICacheValidationService.class);
-        when(cacheValidationService.checkNotModified(any(), any(), any())).thenReturn(false);
         gradePresentationService = new GradePresentationService(subjectService);
         
         GradeController controller = new GradeController(
-            subjectService, prerequisiteService, cacheValidationService, gradePresentationService
+            subjectService, prerequisiteService, gradePresentationService
         );
         
         InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();

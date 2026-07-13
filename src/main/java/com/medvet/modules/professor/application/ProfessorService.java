@@ -17,6 +17,7 @@ import com.medvet.shared.utils.AbstractService;
 
 @Service
 @Transactional
+@org.springframework.cache.annotation.CacheConfig(cacheNames = "professors")
 public class ProfessorService extends AbstractService<Professor, ProfessorResponseDTO, ProfessorRepository>
         implements IProfessorService {
     private final IProfessorMapper mapper;
@@ -47,6 +48,7 @@ public class ProfessorService extends AbstractService<Professor, ProfessorRespon
     }
 
     @Override
+    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
     public ProfessorResponseDTO create(ProfessorRequestDTO dto) {
         if (repository.findByCode(dto.code()).isPresent()) {
             throw new DuplicateEntityException("Professor com código " + dto.code() + " já existe");
@@ -62,6 +64,7 @@ public class ProfessorService extends AbstractService<Professor, ProfessorRespon
     }
 
     @Override
+    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
     public ProfessorResponseDTO update(Long id, ProfessorRequestDTO dto) {
         Professor professor = findEntityById(id);
         mapper.updateEntity(dto, professor);
@@ -77,6 +80,7 @@ public class ProfessorService extends AbstractService<Professor, ProfessorRespon
     }
 
     @Override
+    @org.springframework.cache.annotation.Cacheable
     public List<ProfessorResponseDTO> findAllWithSubjects() {
         return repository.findAllWithSubjects()
                 .stream()
@@ -85,14 +89,9 @@ public class ProfessorService extends AbstractService<Professor, ProfessorRespon
     }
 
     @Override
+    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
     public void delete(Long id) {
         super.delete(id);
-        List<Professor> remaining = repository.findAll();
-        if (!remaining.isEmpty()) {
-            Professor professorToUpdate = remaining.get(0);
-            professorToUpdate.setUpdated_at(java.time.LocalDateTime.now());
-            repository.save(professorToUpdate);
-        }
     }
 
     @Override
