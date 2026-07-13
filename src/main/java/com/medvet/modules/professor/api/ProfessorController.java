@@ -22,7 +22,7 @@ import com.medvet.modules.subject.application.ISubjectAssignmentService;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/professors")
+@RequestMapping("/api/docentes")
 public class ProfessorController {
 
     private final IProfessorService professorService;
