@@ -22,5 +22,5 @@ public interface IStudentService {
 
     void delete(Long id);
 
-    boolean activateAccount(String email, String code);
+    boolean activateAccount(String token);
 }
