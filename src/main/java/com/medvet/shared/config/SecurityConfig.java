@@ -34,6 +34,7 @@ public class SecurityConfig {
                 .requestMatchers("/css/**", "/images/**", "/js/**", "/login", "/cadastro", "/confirmacao", "/recuperar-senha", "/redefinir-senha", "/webjars/**").permitAll()
                 .requestMatchers("/api/students/me/subjects/**").hasRole("STUDENT")
                 .requestMatchers("/perfil", "/perfil/**").hasRole("STUDENT")
+                .requestMatchers("/simulador", "/simulador/**").hasRole("STUDENT")
                 .requestMatchers(HttpMethod.POST, "/grade/**", "/professores/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/grade/**", "/professores/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/grade/**", "/professores/**").hasRole("ADMIN")

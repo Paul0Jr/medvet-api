@@ -1,0 +1,123 @@
+package com.medvet;
+
+import java.util.List;
+
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+
+import com.medvet.modules.student.application.ISimulationService;
+import com.medvet.modules.student.application.IStudentService;
+import com.medvet.modules.student.dto.request.SimulationRequestDTO;
+import com.medvet.modules.student.dto.response.SimulationResponseDTO;
+import com.medvet.modules.student.dto.response.StudentResponseDTO;
+import com.medvet.modules.subject.dto.response.SubjectResponseDTO;
+import com.medvet.shared.exception.ValidationException;
+
+@Controller
+public class SimulationWebController {
+
+    private final ISimulationService simulationService;
+    private final IStudentService studentService;
+    private final com.medvet.modules.student.application.IStudentSubjectService studentSubjectService;
+
+    public SimulationWebController(
+            ISimulationService simulationService,
+            IStudentService studentService,
+            com.medvet.modules.student.application.IStudentSubjectService studentSubjectService) {
+        this.simulationService = simulationService;
+        this.studentService = studentService;
+        this.studentSubjectService = studentSubjectService;
+    }
+
+    @GetMapping("/simulador")
+    public String viewSimulador(@AuthenticationPrincipal UserDetails userDetails, Model model) {
+        if (userDetails == null) {
+            return "redirect:/login";
+        }
+
+        StudentResponseDTO student = studentService.findByEmail(userDetails.getUsername());
+        List<SubjectResponseDTO> eligibleSubjects = simulationService.getEligibleSubjects(userDetails.getUsername());
+        
+        List<com.medvet.modules.student.domain.entity.StudentSubject> progress = 
+                studentSubjectService.getProgress(student.id());
+        boolean hasCursando = progress.stream()
+                .anyMatch(ss -> ss.getStatus() == com.medvet.modules.student.domain.entity.EnrollmentStatus.CURSANDO);
+
+        model.addAttribute("student", student);
+        model.addAttribute("eligibleSubjects", eligibleSubjects);
+        model.addAttribute("hasCursando", hasCursando);
+
+        return "simulador";
+    }
+
+    @PostMapping("/simulador/calcular")
+    @ResponseBody
+    public ResponseEntity<?> calcularProjecao(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @RequestBody SimulationRequestDTO request) {
+        
+        if (userDetails == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Usuário não autenticado.");
+        }
+
+        try {
+            SimulationResponseDTO response = simulationService.simulateSemesters(
+                    userDetails.getUsername(),
+                    request.selectedSubjectIds(),
+                    request.distributeOptatives()
+            );
+            return ResponseEntity.ok(response);
+        } catch (ValidationException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Erro ao calcular a simulação: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/simulador/salvar")
+    @ResponseBody
+    public ResponseEntity<?> salvarMatricula(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @RequestBody SimulationRequestDTO request) {
+        
+        if (userDetails == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Usuário não autenticado.");
+        }
+
+        try {
+            StudentResponseDTO student = studentService.findByEmail(userDetails.getUsername());
+
+            // Validação: não pode possuir matérias com status CURSANDO
+            List<com.medvet.modules.student.domain.entity.StudentSubject> progress = 
+                    studentSubjectService.getProgress(student.id());
+            boolean hasCursando = progress.stream()
+                    .anyMatch(ss -> ss.getStatus() == com.medvet.modules.student.domain.entity.EnrollmentStatus.CURSANDO);
+            if (hasCursando) {
+                return ResponseEntity.badRequest().body("Você já possui disciplinas em andamento ('Cursando'). Por favor, conclua o semestre atual antes de efetivar uma nova matrícula.");
+            }
+
+            for (Long subjectId : request.selectedSubjectIds()) {
+                studentSubjectService.associateSubject(
+                        student.id(),
+                        subjectId,
+                        com.medvet.modules.student.domain.entity.EnrollmentStatus.CURSANDO
+                );
+            }
+            return ResponseEntity.ok("Matrícula simulada salva com sucesso!");
+        } catch (com.medvet.shared.exception.InvalidOperationException | ValidationException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Erro ao salvar a matrícula: " + e.getMessage());
+        }
+    }
+}

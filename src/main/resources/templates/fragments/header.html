@@ -31,6 +31,7 @@
             </nav>
             <div class="header-right">
                 <ul class="nav-links-auth">
+                    <li sec:authorize="hasRole('STUDENT')"><a href="/simulador" th:classappend="${activePage == 'simulador'} ? 'active' : ''" class="nav-link-item" id="link-simulador">Simulador</a></li>
                     <li sec:authorize="hasRole('STUDENT')"><a href="/perfil" th:classappend="${activePage == 'perfil'} ? 'active' : ''" class="nav-link-item" id="link-perfil">Meu Perfil</a></li>
                     <li sec:authorize="isAuthenticated()">
                         <form th:action="@{/logout}" method="post" id="logout-form" style="display:none;"></form>
