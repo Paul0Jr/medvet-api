@@ -5,7 +5,9 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
+import com.medvet.modules.subject.dto.response.SubjectMinimalDTO;
 
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -149,18 +151,41 @@ public class StudentPresentationService implements IStudentPresentationService {
         );
         model.addAttribute("stats", stats);
 
+        Set<Long> completedIds = progress.stream()
+                .filter(ss -> ss.getStatus() == EnrollmentStatus.CONCLUIDA)
+                .map(ss -> ss.getSubject().getId())
+                .collect(Collectors.toSet());
+
+        Set<Long> progressIds = progress.stream()
+                .filter(ss -> ss.getStatus() == EnrollmentStatus.CONCLUIDA || ss.getStatus() == EnrollmentStatus.CURSANDO)
+                .map(ss -> ss.getSubject().getId())
+                .collect(Collectors.toSet());
+
         Map<Integer, List<SubjectResponseDTO>> semesters = new HashMap<>();
         for (int i = 1; i <= 12; i++) {
             semesters.put(i, new ArrayList<>());
         }
 
         for (SubjectResponseDTO subject : allSubjects) {
-            if (Boolean.TRUE.equals(subject.optative())) {
-                semesters.get(12).add(subject);
-            } else {
-                Integer sem = subject.semester();
-                if (sem != null && sem >= 1 && sem <= 11) {
-                    semesters.get(sem).add(subject);
+            boolean hasProgress = progressIds.contains(subject.id());
+            boolean prereqsMet = true;
+            if (!hasProgress && subject.prerequisites() != null) {
+                for (SubjectMinimalDTO prereq : subject.prerequisites()) {
+                    if (!completedIds.contains(prereq.id())) {
+                        prereqsMet = false;
+                        break;
+                    }
+                }
+            }
+
+            if (hasProgress || prereqsMet) {
+                if (Boolean.TRUE.equals(subject.optative())) {
+                    semesters.get(12).add(subject);
+                } else {
+                    Integer sem = subject.semester();
+                    if (sem != null && sem >= 1 && sem <= 11) {
+                        semesters.get(sem).add(subject);
+                    }
                 }
             }
         }
