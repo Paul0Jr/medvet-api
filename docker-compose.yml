@@ -3,9 +3,9 @@ services:
     image: postgres:16-alpine
     container_name: medvet-db
     environment:
-      POSTGRES_DB: medvet
-      POSTGRES_USER: medvet
-      POSTGRES_PASSWORD: medvet_password_secure
+      POSTGRES_DB: ${DB_NAME:-medvet}
+      POSTGRES_USER: ${DB_USER:-medvet}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-medvet_password_secure}
     ports:
       - "5432:5432"
     volumes:
