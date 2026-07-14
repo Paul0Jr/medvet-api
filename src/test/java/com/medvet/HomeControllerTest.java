@@ -154,6 +154,22 @@ class HomeControllerTest {
     }
 
     @Test
+    void confirmarCodigo_WithBlockedToken_ShouldReturnConfirmacaoViewWithSpecificErrorMessage() throws Exception {
+        // Arrange
+        when(studentService.activateAccount("blocked_token"))
+                .thenThrow(new com.medvet.shared.exception.ValidationException("E-mail bloqueado por excesso de tentativas falhas. Tente novamente mais tarde."));
+
+        // Act & Assert
+        mockMvc.perform(get("/confirmacao")
+                .param("token", "blocked_token"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("confirmacao"))
+                .andExpect(model().attribute("errorMessage", "E-mail bloqueado por excesso de tentativas falhas. Tente novamente mais tarde."));
+
+        verify(studentService, times(1)).activateAccount("blocked_token");
+    }
+
+    @Test
     void getRecuperarSenha_ShouldReturnRecuperarSenhaView() throws Exception {
         mockMvc.perform(get("/recuperar-senha"))
                 .andExpect(status().isOk())

@@ -25,7 +25,12 @@
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
                 </svg>
-                <span>Credenciais inválidas. Tente novamente.</span>
+                <span th:if="${session != null and session.containsKey('SPRING_SECURITY_LAST_EXCEPTION') and (#strings.contains(session.SPRING_SECURITY_LAST_EXCEPTION.class.name, 'DisabledException') or (session.SPRING_SECURITY_LAST_EXCEPTION.message != null and #strings.contains(#strings.toLowerCase(session.SPRING_SECURITY_LAST_EXCEPTION.message), 'disabled')))}">
+                    Esta conta ainda não foi ativada. <a th:href="@{/confirmacao(email=${session.SPRING_SECURITY_LAST_USERNAME})}" style="color: inherit; text-decoration: underline; font-weight: 600;">Clique aqui para reenviar o código de verificação.</a>
+                </span>
+                <span th:unless="${session != null and session.containsKey('SPRING_SECURITY_LAST_EXCEPTION') and (#strings.contains(session.SPRING_SECURITY_LAST_EXCEPTION.class.name, 'DisabledException') or (session.SPRING_SECURITY_LAST_EXCEPTION.message != null and #strings.contains(#strings.toLowerCase(session.SPRING_SECURITY_LAST_EXCEPTION.message), 'disabled')))}">
+                    Credenciais inválidas. Tente novamente.
+                </span>
             </div>
 
             <div th:if="${param.logout}" class="login-alert login-alert-success" role="alert">

@@ -27,4 +27,6 @@ public interface IStudentService {
     void sendRecoveryEmail(String email);
 
     void resetPassword(String token, String newPassword);
+
+    void resendVerificationEmail(String email);
 }

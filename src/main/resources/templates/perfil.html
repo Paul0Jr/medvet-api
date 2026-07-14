@@ -26,7 +26,7 @@
                 <span class="toast-title">Sucesso</span>
                 <span class="toast-text" th:text="${successMessage}">Operação realizada.</span>
             </div>
-            <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
+            <button class="toast-close" type="button">✕</button>
         </div>
         <div th:if="${errorMessage}" class="toast toast-error" role="alert">
             <div class="toast-icon">⚠️</div>
@@ -34,7 +34,7 @@
                 <span class="toast-title">Erro</span>
                 <span class="toast-text" th:text="${errorMessage}">Erro.</span>
             </div>
-            <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
+            <button class="toast-close" type="button">✕</button>
         </div>
         <div th:if="${errorMessages}" th:each="errMsg : ${errorMessages}" class="toast toast-error" role="alert">
             <div class="toast-icon">⚠️</div>
@@ -42,7 +42,7 @@
                 <span class="toast-title">Pré-requisito</span>
                 <span class="toast-text" th:text="${errMsg}">Erro de pré-requisito.</span>
             </div>
-            <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
+            <button class="toast-close" type="button">✕</button>
         </div>
     </div>
 
@@ -64,7 +64,7 @@
             <hr class="divider">
 
             <div class="edit-name-section">
-                <button type="button" id="btn-toggle-edit" class="btn btn-secondary-outline" onclick="toggleEditForm()">
+                <button type="button" id="btn-toggle-edit" class="btn btn-secondary-outline">
                     Editar Nome
                 </button>
 
@@ -76,8 +76,7 @@
                     </div>
                     <div class="form-actions">
                         <button type="submit" class="btn btn-primary" id="btn-save-name">Salvar</button>
-                        <button type="button" class="btn btn-secondary-outline" onclick="toggleEditForm()">Cancelar
-                        </button>
+                        <button type="button" id="btn-cancel-edit" class="btn btn-secondary-outline">Cancelar</button>
                     </div>
                 </form>
             </div>
@@ -155,12 +154,11 @@
         <!-- Normal Tab View (param.editar == null) -->
         <div th:if="${param.editar == null}">
             <div class="tabs-header">
-                <button type="button" class="tab-btn active" onclick="switchTab('completed-tab', this)">
+                <button type="button" class="tab-btn active" data-tab="completed-tab">
                     Disciplinas Concluídas (<span th:text="${completedSubjects != null ? completedSubjects.size() : 0}">0</span>)
                 </button>
-                <button type="button" class="tab-btn" onclick="switchTab('enrolled-tab', this)">
-                    Disciplinas Cursando (<span
-                        th:text="${enrolledSubjects != null ? enrolledSubjects.size() : 0}">0</span>)
+                <button type="button" class="tab-btn" data-tab="enrolled-tab">
+                    Disciplinas Cursando (<span th:text="${enrolledSubjects != null ? enrolledSubjects.size() : 0}">0</span>)
                 </button>
             </div>
 
@@ -260,8 +258,7 @@
                 <div class="semesters-edit-container">
                     <div th:each="entry : ${semesters}" class="semester-accordion"
                          th:id="'semester-edit-' + ${entry.key}">
-                        <div class="semester-header" onclick="toggleSemester(this)" tabindex="0"
-                             onkeydown="if(event.key==='Enter'||event.key===' ') {toggleSemester(this); event.preventDefault();}">
+                        <div class="semester-header" tabindex="0">
                             <div class="semester-title-group">
                                 <span class="semester-number" th:text="${entry.key == 12 ? 'Opt' : entry.key}">1</span>
                                 <span class="semester-title"
@@ -269,9 +266,9 @@
                             </div>
                             <div class="semester-meta">
                                 <!-- Semester-level Quick Actions (Stop Propagation to prevent accordion toggling) -->
-                                <div class="semester-actions-wrapper" onclick="event.stopPropagation();">
-                                    <button type="button" class="btn-sem-action btn-sem-approve" th:attr="data-semester=${entry.key}" onclick="approveSemester(this)">Concluir Tudo</button>
-                                    <button type="button" class="btn-sem-action btn-sem-clear" th:attr="data-semester=${entry.key}" onclick="clearSemester(this)">Limpar Tudo</button>
+                                <div class="semester-actions-wrapper">
+                                    <button type="button" class="btn-sem-action btn-sem-approve" th:attr="data-semester=${entry.key}">Concluir Tudo</button>
+                                    <button type="button" class="btn-sem-action btn-sem-clear" th:attr="data-semester=${entry.key}">Limpar Tudo</button>
                                 </div>
                                 <span class="subject-count"
                                       th:text="${entry.value.size()} + ' Disciplina' + (${entry.value.size() != 1} ? 's' : '')">0 Disciplinas</span>
@@ -303,9 +300,9 @@
                                             </select>
                                             <!-- Custom segmented control chips -->
                                             <div class="status-segmented-control" th:attr="data-subject-id=${sub.id}">
-                                                <button type="button" class="status-chip chip-none" data-status="NONE" th:classappend="${progressMap.get(sub.id) == null} ? 'active' : ''" onclick="selectChip(this)">Não Cursada</button>
-                                                <button type="button" class="status-chip chip-cursando" data-status="CURSANDO" th:classappend="${progressMap.get(sub.id) == 'CURSANDO'} ? 'active' : ''" onclick="selectChip(this)">Cursando</button>
-                                                <button type="button" class="status-chip chip-concluida" data-status="CONCLUIDA" th:classappend="${progressMap.get(sub.id) == 'CONCLUIDA'} ? 'active' : ''" onclick="selectChip(this)">Concluída</button>
+                                                <button type="button" class="status-chip chip-none" data-status="NONE" th:classappend="${progressMap.get(sub.id) == null} ? 'active' : ''">Não Cursada</button>
+                                                <button type="button" class="status-chip chip-cursando" data-status="CURSANDO" th:classappend="${progressMap.get(sub.id) == 'CURSANDO'} ? 'active' : ''">Cursando</button>
+                                                <button type="button" class="status-chip chip-concluida" data-status="CONCLUIDA" th:classappend="${progressMap.get(sub.id) == 'CONCLUIDA'} ? 'active' : ''">Concluída</button>
                                             </div>
                                         </div>
                                     </div>
@@ -324,165 +321,6 @@
     </section>
 </main>
 
-<script>
-    // === Segmented Control Chip Clicks ===
-    function selectChip(button) {
-        const control = button.parentElement;
-        const subjectId = control.getAttribute('data-subject-id');
-        const status = button.getAttribute('data-status');
-
-        // Update hidden select
-        const select = document.querySelector(`select[name="status-${subjectId}"]`);
-        if (select) {
-            select.value = status;
-        }
-
-        // Toggle active states on chips
-        control.querySelectorAll('.status-chip').forEach(chip => {
-            chip.classList.remove('active');
-        });
-        button.classList.add('active');
-    }
-
-    // === Semester-Level Quick Actions ===
-    function approveSemester(button) {
-        const semId = button.getAttribute('data-semester');
-        const container = document.querySelector(`.subject-edit-list[data-semester-id="${semId}"]`);
-        if (container) {
-            container.querySelectorAll('.status-segmented-control').forEach(control => {
-                const btnConcluida = control.querySelector('.chip-concluida');
-                if (btnConcluida) {
-                    selectChip(btnConcluida);
-                }
-            });
-        }
-    }
-
-    function clearSemester(button) {
-        const semId = button.getAttribute('data-semester');
-        const container = document.querySelector(`.subject-edit-list[data-semester-id="${semId}"]`);
-        if (container) {
-            container.querySelectorAll('.status-segmented-control').forEach(control => {
-                const btnNone = control.querySelector('.chip-none');
-                if (btnNone) {
-                    selectChip(btnNone);
-                }
-            });
-        }
-    }
-
-    // === Edit Name Toggle ===
-    function toggleEditForm() {
-        const form = document.getElementById('edit-name-form');
-        const btn = document.getElementById('btn-toggle-edit');
-        if (form.classList.contains('hidden')) {
-            form.classList.remove('hidden');
-            btn.classList.add('hidden');
-        } else {
-            form.classList.add('hidden');
-            btn.classList.remove('hidden');
-        }
-    }
-
-    // === Tab Switching ===
-    function switchTab(tabId, btnElement) {
-        const panes = document.querySelectorAll('.tab-pane');
-        panes.forEach(pane => pane.classList.remove('active'));
-
-        const buttons = document.querySelectorAll('.tab-btn');
-        buttons.forEach(btn => btn.classList.remove('active'));
-
-        document.getElementById(tabId).classList.add('active');
-        btnElement.classList.add('active');
-    }
-
-    // === Semester Accordion Toggle ===
-    function toggleSemester(header) {
-        const accordion = header.parentElement;
-        const content = accordion.querySelector('.semester-content');
-        const isOpen = accordion.classList.contains('open');
-
-        if (isOpen) {
-            content.style.maxHeight = content.scrollHeight + 'px';
-            content.offsetHeight; // force repaint
-            content.style.maxHeight = '0px';
-            content.style.opacity = '0';
-            content.style.overflow = 'hidden';
-            accordion.classList.remove('open');
-        } else {
-            content.style.maxHeight = content.scrollHeight + 'px';
-            content.style.opacity = '1';
-            accordion.classList.add('open');
-            setTimeout(() => {
-                if (accordion.classList.contains('open')) {
-                    content.style.maxHeight = 'none';
-                    content.style.overflow = 'visible';
-                }
-            }, 350);
-        }
-    }
-
-    // === Toast Auto-Dismiss ===
-    document.addEventListener('DOMContentLoaded', function () {
-        // Bulk action to approve all currently CURSANDO subjects
-        const btnApproveAllEnrolled = document.getElementById('btn-approve-all-enrolled');
-        if (btnApproveAllEnrolled) {
-            btnApproveAllEnrolled.addEventListener('click', function() {
-                const hiddenSelects = document.querySelectorAll('.status-select-hidden');
-                let count = 0;
-                hiddenSelects.forEach(select => {
-                    if (select.value === 'CURSANDO') {
-                        const subjectId = select.name.replace('status-', '');
-                        const control = document.querySelector(`.status-segmented-control[data-subject-id="${subjectId}"]`);
-                        if (control) {
-                            const btnConcluida = control.querySelector('.chip-concluida');
-                            if (btnConcluida) {
-                                selectChip(btnConcluida);
-                                count++;
-                            }
-                        }
-                    }
-                });
-
-                if (count > 0) {
-                    alert(`${count} disciplina(s) em andamento foram alteradas para 'Concluída'! Não se esqueça de clicar em 'Salvar Alterações' no final da página.`);
-                } else {
-                    alert("Nenhuma disciplina está marcada como 'Cursando' no momento.");
-                }
-            });
-        }
-
-        // Controle do Menu Hambúrguer
-        const menuToggle = document.getElementById('mobile-menu-toggle');
-        const navMenu = document.getElementById('header-nav-menu');
-        
-        if (menuToggle && navMenu) {
-            menuToggle.addEventListener('click', () => {
-                const isActive = navMenu.classList.toggle('active');
-                menuToggle.setAttribute('aria-expanded', isActive);
-            });
-
-            document.addEventListener('click', (event) => {
-                if (!menuToggle.contains(event.target) && !navMenu.contains(event.target)) {
-                    navMenu.classList.remove('active');
-                    menuToggle.setAttribute('aria-expanded', 'false');
-                }
-            });
-        }
-
-        const toasts = document.querySelectorAll('.toast');
-        toasts.forEach(function (toast, index) {
-            // Stagger the appearance
-            toast.style.animationDelay = (index * 0.15) + 's';
-            // Auto-remove after 6 seconds (+ stagger delay)
-            setTimeout(function () {
-                toast.classList.add('toast-fade-out');
-                setTimeout(function () {
-                    toast.remove();
-                }, 400);
-            }, 6000 + (index * 150));
-        });
-    });
-</script>
+<script th:src="@{/js/perfil.js}"></script>
 </body>
 </html>
