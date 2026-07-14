@@ -14,6 +14,7 @@ import com.medvet.modules.subject.infrastructure.repository.SubjectRepository;
 import com.medvet.shared.exception.DuplicateEntityException;
 import com.medvet.shared.exception.EntityNotFoundException;
 import com.medvet.shared.utils.AbstractService;
+import com.medvet.shared.service.ICacheVersionService;
 
 @Service
 @Transactional
@@ -22,10 +23,12 @@ public class SubjectService extends AbstractService<Subject, SubjectResponseDTO,
         implements ISubjectService {
 
     private final ISubjectMapper mapper;
+    private final ICacheVersionService cacheVersionService;
 
-    public SubjectService(SubjectRepository subjectRepository, ISubjectMapper mapper) {
+    public SubjectService(SubjectRepository subjectRepository, ISubjectMapper mapper, ICacheVersionService cacheVersionService) {
         super(subjectRepository, "Subject");
         this.mapper = mapper;
+        this.cacheVersionService = cacheVersionService;
     }
 
     @Override
@@ -44,8 +47,9 @@ public class SubjectService extends AbstractService<Subject, SubjectResponseDTO,
         if (repository.findByCode(dto.code()).isPresent()) {
             throw new DuplicateEntityException("Disciplina com código " + dto.code() + " já existe");
         }
-        return toResponseDTO(repository.save((mapper.toEntity(dto))));
-
+        SubjectResponseDTO response = toResponseDTO(repository.save((mapper.toEntity(dto))));
+        cacheVersionService.updateVersion("subject");
+        return response;
     }
 
     @Override
@@ -55,7 +59,9 @@ public class SubjectService extends AbstractService<Subject, SubjectResponseDTO,
                 .orElseThrow(() -> new EntityNotFoundException("Disciplina com ID " + id + " não encontrada"));
         Subject subject = findEntityById(id);
         mapper.updateEntity(dto, subject);
-        return toResponseDTO(repository.save(subject));
+        SubjectResponseDTO response = toResponseDTO(repository.save(subject));
+        cacheVersionService.updateVersion("subject");
+        return response;
     }
 
     @Override
@@ -111,6 +117,7 @@ public class SubjectService extends AbstractService<Subject, SubjectResponseDTO,
     @org.springframework.cache.annotation.CacheEvict(allEntries = true)
     public void delete(Long id) {
         super.delete(id);
+        cacheVersionService.updateVersion("subject");
     }
 
     @Override

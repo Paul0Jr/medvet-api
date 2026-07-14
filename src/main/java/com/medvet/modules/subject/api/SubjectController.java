@@ -18,6 +18,7 @@ import com.medvet.modules.subject.application.IPrerequisiteService;
 import com.medvet.modules.subject.application.ISubjectService;
 import com.medvet.modules.subject.dto.request.SubjectRequestDTO;
 import com.medvet.modules.subject.dto.response.SubjectResponseDTO;
+import com.medvet.shared.service.ICacheVersionService;
 
 import jakarta.validation.Valid;
 
@@ -27,20 +28,22 @@ public class SubjectController {
 
     private final ISubjectService subjectService;
     private final IPrerequisiteService prerequisiteService;
+    private final ICacheVersionService cacheVersionService;
 
-    public SubjectController(ISubjectService subjectService, IPrerequisiteService prerequisiteService) {
+    public SubjectController(
+            ISubjectService subjectService,
+            IPrerequisiteService prerequisiteService,
+            ICacheVersionService cacheVersionService) {
         this.subjectService = subjectService;
         this.prerequisiteService = prerequisiteService;
+        this.cacheVersionService = cacheVersionService;
     }
 
     @GetMapping
     public ResponseEntity<List<SubjectResponseDTO>> findAll(
             @RequestHeader(value = HttpHeaders.IF_NONE_MATCH, required = false) String ifNoneMatch) {
         
-        java.time.LocalDateTime ultimaAtualizacao = subjectService.findMaxDataModificacao();
-        if (ultimaAtualizacao == null) {
-            ultimaAtualizacao = java.time.LocalDateTime.of(1970, 1, 1, 0, 0);
-        }
+        java.time.LocalDateTime ultimaAtualizacao = cacheVersionService.getVersion("subject");
         
         String etag = "\"" + ultimaAtualizacao.toEpochSecond(java.time.ZoneOffset.UTC) + "\"";
 

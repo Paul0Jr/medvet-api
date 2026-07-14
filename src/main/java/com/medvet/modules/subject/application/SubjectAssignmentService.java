@@ -8,19 +8,25 @@ import com.medvet.modules.professor.infrastructure.repository.ProfessorRepositor
 import com.medvet.modules.subject.domain.entity.Subject;
 import com.medvet.modules.subject.infrastructure.repository.SubjectRepository;
 import com.medvet.shared.exception.EntityNotFoundException;
+import org.springframework.transaction.annotation.Transactional;
+import com.medvet.shared.service.ICacheVersionService;
 
 @Service
+@Transactional
 public class SubjectAssignmentService implements ISubjectAssignmentService {
 
     private final ProfessorRepository professorRepository;
     private final SubjectRepository subjectRepository;
+    private final ICacheVersionService cacheVersionService;
 
     public SubjectAssignmentService(
             ProfessorRepository professorRepository,
             SubjectRepository subjectRepository,
-            ProfessorMapper professorMapper) {
+            ProfessorMapper professorMapper,
+            ICacheVersionService cacheVersionService) {
         this.subjectRepository = subjectRepository;
         this.professorRepository = professorRepository;
+        this.cacheVersionService = cacheVersionService;
     }
 
     @Override
@@ -40,6 +46,8 @@ public class SubjectAssignmentService implements ISubjectAssignmentService {
         subject.setUpdated_at(java.time.LocalDateTime.now());
         professorRepository.save(professor);
         subjectRepository.save(subject);
+        cacheVersionService.updateVersion("subject");
+        cacheVersionService.updateVersion("professor");
     }
 
     @Override
@@ -59,5 +67,7 @@ public class SubjectAssignmentService implements ISubjectAssignmentService {
         subject.setUpdated_at(java.time.LocalDateTime.now());
         professorRepository.save(professor);
         subjectRepository.save(subject);
+        cacheVersionService.updateVersion("subject");
+        cacheVersionService.updateVersion("professor");
     }
 }

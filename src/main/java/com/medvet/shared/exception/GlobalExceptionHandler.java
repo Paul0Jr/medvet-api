@@ -10,9 +10,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 
 import com.medvet.shared.dto.ErrorResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(DomainException.class)
     public ResponseEntity<ErrorResponse> handleDomainException(
@@ -71,14 +75,14 @@ public class GlobalExceptionHandler {
         Exception ex,
         WebRequest request
     ) {
-        // Log do erro no console (para debug)
-        ex.printStackTrace();
+        String correlationId = java.util.UUID.randomUUID().toString();
+        logger.error("Erro interno do servidor [ID: {}]: ", correlationId, ex);
 
         ErrorResponse error = new ErrorResponse(
             LocalDateTime.now(),
             HttpStatus.INTERNAL_SERVER_ERROR.value(),
             "Erro Interno do Servidor",
-            ex.getMessage() != null ? ex.getMessage() : "Ocorreu um erro inesperado.",
+            "Ocorreu um erro interno no servidor. Por favor, entre em contato com o suporte e informe o ID de erro: " + correlationId,
             request.getDescription(false).replace("uri=", "")
         );
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
