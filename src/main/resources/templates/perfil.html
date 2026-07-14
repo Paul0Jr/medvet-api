@@ -246,7 +246,14 @@
         <div th:if="${param.editar != null}" class="bulk-edit-section">
             <div class="bulk-edit-header">
                 <h2>Editar Progresso na Grade Curricular</h2>
-                <p class="bulk-edit-description">Clique em cada semestre para expandir suas respectivas disciplinas e selecione o estado de cada uma.</p>
+                <p class="bulk-edit-description">Selecione o estado de cada disciplina. Use os botões de ação rápida para concluir semestres ou aprovar disciplinas cursando em lote.</p>
+            </div>
+
+            <!-- Quick Action Bar -->
+            <div class="bulk-edit-quick-actions">
+                <button type="button" id="btn-approve-all-enrolled" class="btn-quick-action btn-quick-action-approve">
+                    Concluir Todas em Andamento
+                </button>
             </div>
 
             <form th:action="@{/perfil/grade}" method="POST" id="bulk-edit-form">
@@ -261,6 +268,11 @@
                                       th:text="${entry.key == 12 ? 'Disciplinas Optativas' : entry.key + 'º Semestre'}">1º Semestre</span>
                             </div>
                             <div class="semester-meta">
+                                <!-- Semester-level Quick Actions (Stop Propagation to prevent accordion toggling) -->
+                                <div class="semester-actions-wrapper" onclick="event.stopPropagation();">
+                                    <button type="button" class="btn-sem-action btn-sem-approve" th:attr="data-semester=${entry.key}" onclick="approveSemester(this)">Concluir Tudo</button>
+                                    <button type="button" class="btn-sem-action btn-sem-clear" th:attr="data-semester=${entry.key}" onclick="clearSemester(this)">Limpar Tudo</button>
+                                </div>
                                 <span class="subject-count"
                                       th:text="${entry.value.size()} + ' Disciplina' + (${entry.value.size() != 1} ? 's' : '')">0 Disciplinas</span>
                                 <span class="total-workload"
@@ -274,7 +286,7 @@
                                 <div th:if="${entry.value.isEmpty()}" class="empty-semester">
                                     <p>Nenhuma disciplina alocada neste semestre.</p>
                                 </div>
-                                <div th:unless="${entry.value.isEmpty()}" class="subject-edit-list">
+                                <div th:unless="${entry.value.isEmpty()}" class="subject-edit-list" th:attr="data-semester-id=${entry.key}">
                                     <div th:each="sub : ${entry.value}" class="subject-edit-item">
                                         <div class="subject-info">
                                             <span class="subject-code" th:text="${sub.code}">COD</span>
@@ -283,18 +295,18 @@
                                                   th:text="${sub.workload} + 'h / ' + ${sub.credits} + ' CR'">60h / 4 CR</span>
                                         </div>
                                         <div class="subject-status-select">
-                                            <select th:name="'status-' + ${sub.id}" class="status-select">
-                                                <option value="NONE" th:selected="${progressMap.get(sub.id) == null}">
-                                                    Não Cursada
-                                                </option>
-                                                <option value="CURSANDO"
-                                                        th:selected="${progressMap.get(sub.id) == 'CURSANDO'}">Cursando
-                                                </option>
-                                                <option value="CONCLUIDA"
-                                                        th:selected="${progressMap.get(sub.id) == 'CONCLUIDA'}">
-                                                    Concluída
-                                                </option>
+                                            <!-- Hidden select to keep compatibility with backend POST -->
+                                            <select th:name="'status-' + ${sub.id}" class="status-select-hidden" style="display: none;">
+                                                <option value="NONE" th:selected="${progressMap.get(sub.id) == null}">NONE</option>
+                                                <option value="CURSANDO" th:selected="${progressMap.get(sub.id) == 'CURSANDO'}">CURSANDO</option>
+                                                <option value="CONCLUIDA" th:selected="${progressMap.get(sub.id) == 'CONCLUIDA'}">CONCLUIDA</option>
                                             </select>
+                                            <!-- Custom segmented control chips -->
+                                            <div class="status-segmented-control" th:attr="data-subject-id=${sub.id}">
+                                                <button type="button" class="status-chip chip-none" data-status="NONE" th:classappend="${progressMap.get(sub.id) == null} ? 'active' : ''" onclick="selectChip(this)">Não Cursada</button>
+                                                <button type="button" class="status-chip chip-cursando" data-status="CURSANDO" th:classappend="${progressMap.get(sub.id) == 'CURSANDO'} ? 'active' : ''" onclick="selectChip(this)">Cursando</button>
+                                                <button type="button" class="status-chip chip-concluida" data-status="CONCLUIDA" th:classappend="${progressMap.get(sub.id) == 'CONCLUIDA'} ? 'active' : ''" onclick="selectChip(this)">Concluída</button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -313,6 +325,52 @@
 </main>
 
 <script>
+    // === Segmented Control Chip Clicks ===
+    function selectChip(button) {
+        const control = button.parentElement;
+        const subjectId = control.getAttribute('data-subject-id');
+        const status = button.getAttribute('data-status');
+
+        // Update hidden select
+        const select = document.querySelector(`select[name="status-${subjectId}"]`);
+        if (select) {
+            select.value = status;
+        }
+
+        // Toggle active states on chips
+        control.querySelectorAll('.status-chip').forEach(chip => {
+            chip.classList.remove('active');
+        });
+        button.classList.add('active');
+    }
+
+    // === Semester-Level Quick Actions ===
+    function approveSemester(button) {
+        const semId = button.getAttribute('data-semester');
+        const container = document.querySelector(`.subject-edit-list[data-semester-id="${semId}"]`);
+        if (container) {
+            container.querySelectorAll('.status-segmented-control').forEach(control => {
+                const btnConcluida = control.querySelector('.chip-concluida');
+                if (btnConcluida) {
+                    selectChip(btnConcluida);
+                }
+            });
+        }
+    }
+
+    function clearSemester(button) {
+        const semId = button.getAttribute('data-semester');
+        const container = document.querySelector(`.subject-edit-list[data-semester-id="${semId}"]`);
+        if (container) {
+            container.querySelectorAll('.status-segmented-control').forEach(control => {
+                const btnNone = control.querySelector('.chip-none');
+                if (btnNone) {
+                    selectChip(btnNone);
+                }
+            });
+        }
+    }
+
     // === Edit Name Toggle ===
     function toggleEditForm() {
         const form = document.getElementById('edit-name-form');
@@ -366,6 +424,34 @@
 
     // === Toast Auto-Dismiss ===
     document.addEventListener('DOMContentLoaded', function () {
+        // Bulk action to approve all currently CURSANDO subjects
+        const btnApproveAllEnrolled = document.getElementById('btn-approve-all-enrolled');
+        if (btnApproveAllEnrolled) {
+            btnApproveAllEnrolled.addEventListener('click', function() {
+                const hiddenSelects = document.querySelectorAll('.status-select-hidden');
+                let count = 0;
+                hiddenSelects.forEach(select => {
+                    if (select.value === 'CURSANDO') {
+                        const subjectId = select.name.replace('status-', '');
+                        const control = document.querySelector(`.status-segmented-control[data-subject-id="${subjectId}"]`);
+                        if (control) {
+                            const btnConcluida = control.querySelector('.chip-concluida');
+                            if (btnConcluida) {
+                                selectChip(btnConcluida);
+                                count++;
+                            }
+                        }
+                    }
+                });
+
+                if (count > 0) {
+                    alert(`${count} disciplina(s) em andamento foram alteradas para 'Concluída'! Não se esqueça de clicar em 'Salvar Alterações' no final da página.`);
+                } else {
+                    alert("Nenhuma disciplina está marcada como 'Cursando' no momento.");
+                }
+            });
+        }
+
         // Controle do Menu Hambúrguer
         const menuToggle = document.getElementById('mobile-menu-toggle');
         const navMenu = document.getElementById('header-nav-menu');

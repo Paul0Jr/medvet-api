@@ -5,9 +5,12 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.hamcrest.Matchers.containsString;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Collections;
+import java.util.Optional;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +31,7 @@ import com.medvet.modules.student.domain.entity.StudentSubject;
 import com.medvet.modules.student.domain.entity.Student;
 import com.medvet.modules.student.dto.response.StudentResponseDTO;
 import com.medvet.modules.subject.domain.entity.Subject;
+import com.medvet.modules.subject.infrastructure.repository.SubjectRepository;
 import com.medvet.shared.config.CustomUserDetails;
 import com.medvet.modules.student.application.IStudentPresentationService;
 import org.springframework.ui.Model;
@@ -39,6 +43,7 @@ class StudentWebControllerTest {
     private IStudentService studentService;
     private IStudentSubjectService studentSubjectService;
     private IStudentPresentationService studentPresentationService;
+    private SubjectRepository subjectRepository;
     private CustomUserDetails userDetails;
 
     @BeforeEach
@@ -46,11 +51,13 @@ class StudentWebControllerTest {
         studentService = mock(IStudentService.class);
         studentSubjectService = mock(IStudentSubjectService.class);
         studentPresentationService = mock(IStudentPresentationService.class);
+        subjectRepository = mock(SubjectRepository.class);
 
         StudentWebController controller = new StudentWebController(
                 studentService,
                 studentSubjectService,
-                studentPresentationService
+                studentPresentationService,
+                subjectRepository
         );
 
         InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();
@@ -79,28 +86,13 @@ class StudentWebControllerTest {
     }
 
     @Test
-    void getPerfil_ShouldReturnPerfilViewWithAllAttributes() throws Exception {
+    void getPerfil_ShouldReturnPerfilViewWithPopulatedModel() throws Exception {
         // Arrange
-        StudentResponseDTO studentDTO = new StudentResponseDTO(1L, "João Silva", "joao@email.com", LocalDate.now());
-
-        Student student = new Student("João Silva", "joao@email.com", "senha123", LocalDate.now(), java.time.LocalDateTime.now());
-        student.setId(1L);
-
-        Subject sub1 = new Subject(101, "Anatomia Vet I", 80, 1, false, 4, LocalDate.now(), java.time.LocalDateTime.now());
-        sub1.setId(10L);
-        Subject sub2 = new Subject(102, "Fisiologia Vet I", 60, 2, false, 3, LocalDate.now(), java.time.LocalDateTime.now());
-        sub2.setId(20L);
-
-        List<StudentSubject> progress = List.of(
-                new StudentSubject(student, sub1, EnrollmentStatus.CONCLUIDA),
-                new StudentSubject(student, sub2, EnrollmentStatus.CURSANDO)
-        );
-
         doAnswer(invocation -> {
             Model model = invocation.getArgument(1);
-            model.addAttribute("student", studentDTO);
-            model.addAttribute("cursadas", List.of(progress.get(0)));
-            model.addAttribute("cursando", List.of(progress.get(1)));
+            model.addAttribute("student", new StudentResponseDTO(1L, "João Silva", "joao@email.com", LocalDate.now()));
+            model.addAttribute("cursadas", Collections.emptyList());
+            model.addAttribute("cursando", Collections.emptyList());
             model.addAttribute("totalRequiredCredits", 7);
             model.addAttribute("totalRequiredWorkload", 140);
             model.addAttribute("completedCredits", 4);
@@ -151,5 +143,45 @@ class StudentWebControllerTest {
         assertNotNull(auth);
         CustomUserDetails principal = (CustomUserDetails) auth.getPrincipal();
         assertEquals("João Novo", principal.getFullName()); // first and second name of "João Novo Nome"
+    }
+
+    @Test
+    void updateGrade_ShouldRejectAndRedirect_WhenCreditsExceed36() throws Exception {
+        // Arrange
+        StudentResponseDTO studentDTO = new StudentResponseDTO(1L, "João Silva", "joao@email.com", LocalDate.now());
+        when(studentService.findByEmail("joao@email.com")).thenReturn(studentDTO);
+
+        // Mock subjects summing to > 36 credits
+        Subject sub1 = new Subject(101, "Sub 1", 60, 1, false, 20, LocalDate.now(), null);
+        sub1.setId(1L);
+        Subject sub2 = new Subject(102, "Sub 2", 90, 2, false, 20, LocalDate.now(), null);
+        sub2.setId(2L);
+        when(subjectRepository.findAllById(any())).thenReturn(List.of(sub1, sub2));
+
+        // Act & Assert
+        mockMvc.perform(post("/perfil/grade")
+                .param("status-1", "CURSANDO")
+                .param("status-2", "CURSANDO"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/perfil?editar=true"))
+                .andExpect(flash().attribute("errorMessage", containsString("exceder o limite máximo de 36 créditos")));
+
+        verify(studentSubjectService, never()).associateSubject(anyLong(), anyLong(), any());
+    }
+
+    @Test
+    void updateGrade_ShouldProcessAndRedirect_WhenValid() throws Exception {
+        // Arrange
+        StudentResponseDTO studentDTO = new StudentResponseDTO(1L, "João Silva", "joao@email.com", LocalDate.now());
+        when(studentService.findByEmail("joao@email.com")).thenReturn(studentDTO);
+        when(studentSubjectService.getProgress(eq(1L))).thenReturn(Collections.emptyList());
+
+        // Act & Assert
+        mockMvc.perform(post("/perfil/grade")
+                .param("status-1", "CONCLUIDA"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/perfil"));
+
+        verify(studentSubjectService, times(1)).associateSubject(eq(1L), eq(1L), eq(EnrollmentStatus.CONCLUIDA));
     }
 }

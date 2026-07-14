@@ -33,14 +33,17 @@ public class StudentWebController {
     private final IStudentService studentService;
     private final IStudentSubjectService studentSubjectService;
     private final IStudentPresentationService studentPresentationService;
+    private final com.medvet.modules.subject.infrastructure.repository.SubjectRepository subjectRepository;
 
     public StudentWebController(
             IStudentService studentService,
             IStudentSubjectService studentSubjectService,
-            IStudentPresentationService studentPresentationService) {
+            IStudentPresentationService studentPresentationService,
+            com.medvet.modules.subject.infrastructure.repository.SubjectRepository subjectRepository) {
         this.studentService = studentService;
         this.studentSubjectService = studentSubjectService;
         this.studentPresentationService = studentPresentationService;
+        this.subjectRepository = subjectRepository;
     }
 
     @GetMapping("/perfil")
@@ -113,6 +116,28 @@ public class StudentWebController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessages", List.of("Erro ao buscar dados do estudante."));
             return "redirect:/perfil";
+        }
+
+        // Validação: limite máximo de 36 créditos para disciplinas CURSANDO
+        List<Long> cursandoSubjectIds = new ArrayList<>();
+        for (String key : allParams.keySet()) {
+            if (key.startsWith("status-") && "CURSANDO".equals(allParams.get(key))) {
+                try {
+                    cursandoSubjectIds.add(Long.parseLong(key.substring(7)));
+                } catch (NumberFormatException ignored) {}
+            }
+        }
+        if (!cursandoSubjectIds.isEmpty()) {
+            List<com.medvet.modules.subject.domain.entity.Subject> subjects = 
+                    subjectRepository.findAllById(cursandoSubjectIds);
+            int totalCursandoCredits = subjects.stream()
+                    .mapToInt(com.medvet.modules.subject.domain.entity.Subject::getCredits)
+                    .sum();
+            if (totalCursandoCredits > 36) {
+                redirectAttributes.addFlashAttribute("errorMessage", 
+                        "A matrícula no semestre não pode exceder o limite máximo de 36 créditos permitidos pela UECE. Total selecionado: " + totalCursandoCredits + " créditos.");
+                return "redirect:/perfil?editar=true";
+            }
         }
 
         Long studentId = student.id();

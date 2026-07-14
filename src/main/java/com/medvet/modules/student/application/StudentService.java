@@ -74,7 +74,6 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
         }
         String encryptedPassword = encoder.encode(dto.password());
 
-        // Cria o payload do token JWT
         long expiryEpoch = java.time.LocalDateTime.now().plusMinutes(15).toEpochSecond(java.time.ZoneOffset.UTC);
         com.medvet.shared.service.SecureTokenService.TokenPayload payload = 
             new com.medvet.shared.service.SecureTokenService.TokenPayload(
@@ -86,10 +85,8 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
 
         String token = secureTokenService.generateToken(payload);
 
-        // Dispara o e-mail com o link contendo o token
         emailService.sendVerificationEmail(dto.email(), token);
 
-        // Adiciona cooldown de 60 segundos
         cooldownService.addCooldown("register:" + dto.email(), 60);
 
         return new StudentResponseDTO(null, dto.name(), dto.email(), java.time.LocalDate.now());
@@ -121,9 +118,8 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
             return false;
         }
 
-        // Verifica se já existe um estudante com este e-mail
         if (repository.findByEmail(payload.email()).isPresent()) {
-            return true; // Já foi ativado anteriormente
+            return true;
         }
 
         Student student = new Student();
@@ -148,7 +144,6 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
         Student student = repository.findByEmail(cleanEmail)
                 .orElseThrow(() -> new EntityNotFoundException("Conta com o e-mail " + cleanEmail + " não foi encontrada."));
 
-        // Verifica limite de requisições / Cooldown
         if (cooldownService.isBlocked("recovery:" + cleanEmail)) {
             long remaining = cooldownService.getRemainingSeconds("recovery:" + cleanEmail);
             throw new com.medvet.shared.exception.ValidationException(
@@ -156,7 +151,6 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
             );
         }
 
-        // Cria payload do token de recuperação de senha (expiração em 10 minutos)
         long expiryEpoch = java.time.LocalDateTime.now().plusMinutes(10).toEpochSecond(java.time.ZoneOffset.UTC);
         com.medvet.shared.service.SecureTokenService.TokenPayload payload = 
             new com.medvet.shared.service.SecureTokenService.TokenPayload(
@@ -168,10 +162,8 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
 
         String token = secureTokenService.generateToken(payload);
 
-        // Dispara o e-mail de recuperação
         emailService.sendRecoveryEmail(cleanEmail, token);
-
-        // Adiciona cooldown de 60 segundos
+        
         cooldownService.addCooldown("recovery:" + cleanEmail, 60);
     }
 
