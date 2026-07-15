@@ -483,3 +483,104 @@
         transition: opacity 0.2s ease;
     }
 }
+
+/* Hide print header by default on screen */
+.print-pdf-header {
+    display: none;
+}
+
+/* Print Specific Styles */
+@media print {
+    /* Hide layout chrome elements */
+    header, 
+    .sim-sidebar, 
+    #selection-section, 
+    .toast-container,
+    .modal-overlay,
+    .sidebar-drag-handle,
+    #btn-print-pdf,
+    #save-simulation-container {
+        display: none !important;
+    }
+    
+    body {
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+    
+    .sim-container {
+        display: block !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    main {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    #results-section {
+        display: block !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    
+    .print-pdf-header {
+        display: block !important;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #0d9488;
+    }
+    
+    .timeline-container {
+        border-left: 2px dashed #cbd5e1 !important;
+        padding-left: 1.5rem !important;
+    }
+    
+    .timeline-dot {
+        border: 3px solid #ffffff !important;
+        background: #0d9488 !important;
+        box-shadow: none !important;
+    }
+    
+    .timeline-content {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+        margin-bottom: 1.5rem;
+    }
+    
+    .timeline-header h3 {
+        color: #0d9488 !important;
+    }
+    
+    .timeline-stats {
+        color: #475569 !important;
+    }
+    
+    .timeline-subject-item {
+        background: #f8fafc !important;
+        border: 1px solid #e2e8f0 !important;
+        color: #1e293b !important;
+    }
+    
+    .timeline-subject-item .credits-lbl {
+        background: #cbd5e1 !important;
+        color: #1e293b !important;
+    }
+    
+    .completion-badge {
+        background: #0d9488 !important;
+        color: #ffffff !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+    }
+    
+    .completion-badge h2 {
+        color: #ffffff !important;
+    }
+}

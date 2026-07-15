@@ -152,9 +152,26 @@
 
             <!-- Results Section (Timeline) -->
             <section id="results-section" style="display: none; border-top: 1px solid var(--border); padding-top: 2rem; margin-top: 2rem;">
-                <h2 style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin-top: 0; margin-bottom: 0.5rem;">
-                    Projeção dos Semestres Subsequentes
-                </h2>
+                <!-- Print Header (Hidden on screen, visible on print PDF) -->
+                <div class="print-pdf-header">
+                    <h1 style="color: #0d9488; margin: 0 0 0.5rem 0; font-size: 24px; font-weight: 800;">WebFAVET - Projeção de Conclusão Curricular</h1>
+                    <p style="margin: 0; font-size: 14px; color: #475569; line-height: 1.5;">
+                        <strong>Estudante:</strong> <span th:text="${student.name}">Nome</span> | 
+                        <strong>Email:</strong> <span th:text="${student.email}">Email</span>
+                    </p>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;" id="results-header-container">
+                    <h2 style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin: 0;">
+                        Projeção dos Semestres Subsequentes
+                    </h2>
+                    <button type="button" id="btn-print-pdf" onclick="printRoadmap()" class="btn btn-secondary-outline" style="display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.875rem; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="16" height="16">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span>Baixar PDF</span>
+                    </button>
+                </div>
                 
                 <div id="timeline-flow" class="timeline-container">
                     <!-- Dynamic timeline elements will be inserted here -->
@@ -451,27 +468,35 @@
         }
 
         // Expand/collapse bottom sheet on mobile
-        document.addEventListener('DOMContentLoaded', () => {
-            const simSidebar = document.getElementById('sim-sidebar');
-            const btnToggleSidebar = document.getElementById('btn-toggle-sidebar');
-            const dragHandle = document.getElementById('sidebar-drag-handle');
-            const sidebarHeader = document.getElementById('sim-sidebar-header');
+        const simSidebar = document.getElementById('sim-sidebar');
+        const btnToggleSidebar = document.getElementById('btn-toggle-sidebar');
+        const dragHandle = document.getElementById('sidebar-drag-handle');
+        const sidebarHeader = document.getElementById('sim-sidebar-header');
 
-            function toggleSidebar() {
-                if (window.innerWidth <= 900) {
-                    simSidebar.classList.toggle('collapsed');
-                }
+        function toggleSidebar() {
+            if (window.innerWidth <= 900) {
+                simSidebar.classList.toggle('collapsed');
             }
+        }
 
-            if (btnToggleSidebar) btnToggleSidebar.addEventListener('click', toggleSidebar);
-            if (dragHandle) dragHandle.addEventListener('click', toggleSidebar);
-            if (sidebarHeader) {
-                sidebarHeader.addEventListener('click', (e) => {
-                    if (e.target.closest('#btn-toggle-sidebar')) return;
-                    toggleSidebar();
-                });
+        if (btnToggleSidebar) btnToggleSidebar.addEventListener('click', toggleSidebar);
+        if (dragHandle) dragHandle.addEventListener('click', toggleSidebar);
+        if (sidebarHeader) {
+            sidebarHeader.addEventListener('click', (e) => {
+                if (e.target.closest('#btn-toggle-sidebar')) return;
+                toggleSidebar();
+            });
+        }
+
+        // Print PDF trigger
+        function printRoadmap() {
+            const now = new Date();
+            const printDateEl = document.getElementById('print-date');
+            if (printDateEl) {
+                printDateEl.innerText = now.toLocaleDateString('pt-BR');
             }
-        });
+            window.print();
+        }
     </script>
 
     <!-- Custom Confirmation Modal -->
