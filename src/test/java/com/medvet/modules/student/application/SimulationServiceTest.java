@@ -108,6 +108,20 @@ class SimulationServiceTest {
     }
 
     @Test
+    void simulateSemesters_WithMoreCreditsThan36_ShouldThrowValidationException() {
+        // Arrange
+        when(studentRepository.findByEmail("joao@email.com")).thenReturn(Optional.of(student));
+        subject3.setCredits(40);
+        when(subjectRepository.findAllById(Collections.singletonList(103L))).thenReturn(Collections.singletonList(subject3));
+
+        // Act & Assert
+        ValidationException exception = assertThrows(ValidationException.class, () ->
+                simulationService.simulateSemesters("joao@email.com", Collections.singletonList(103L), false)
+        );
+        assertTrue(exception.getMessage().contains("não pode conter mais de 36 créditos"));
+    }
+
+    @Test
     void simulateSemesters_WithPrerequisitesNotMet_ShouldThrowValidationException() {
         // Arrange
         when(studentRepository.findByEmail("joao@email.com")).thenReturn(Optional.of(student));

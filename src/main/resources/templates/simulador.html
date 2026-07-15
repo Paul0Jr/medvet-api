@@ -233,14 +233,20 @@
             const mobileVal = document.getElementById('mobile-selected-credits-val');
             if (mobileVal) {
                 mobileVal.innerText = totalCredits;
-                mobileVal.style.color = (totalCredits >= 12) ? '#0d9488' : '#e53e3e';
+                mobileVal.style.color = (totalCredits >= 12 && totalCredits <= 36) ? '#0d9488' : '#e53e3e';
             }
 
-            // Update progress bar
-            const percentage = Math.min(100, (totalCredits / 12) * 100);
+            // Update progress bar (scaled to max 36 credits)
+            const percentage = Math.min(100, (totalCredits / 36) * 100);
             progressBarEl.style.width = percentage + '%';
 
-            if (totalCredits >= 12) {
+            if (totalCredits > 36) {
+                creditsValEl.style.color = '#e53e3e';
+                progressBarEl.style.background = '#e53e3e';
+                simulateBtn.disabled = true;
+                msgEl.style.color = '#e53e3e';
+                msgEl.innerText = "O limite máximo de créditos por semestre é 36 créditos. Remova algumas disciplinas.";
+            } else if (totalCredits >= 12) {
                 creditsValEl.style.color = '#0d9488';
                 progressBarEl.style.background = '#0d9488';
                 simulateBtn.disabled = false;

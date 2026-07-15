@@ -108,6 +108,10 @@ public class SimulationService implements ISimulationService {
             throw new ValidationException("O semestre simulado deve conter no mínimo 12 créditos. Selecionado: " + selectedCredits + " créditos.");
         }
 
+        if (selectedCredits > 36) {
+            throw new ValidationException("O semestre simulado não pode conter mais de 36 créditos. Selecionado: " + selectedCredits + " créditos.");
+        }
+
         for (Subject subject : selectedSubjects) {
             for (Subject prereq : subject.getPrerequisites()) {
                 if (!completedOrInProgressIds.contains(prereq.getId())) {
