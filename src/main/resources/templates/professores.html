@@ -170,7 +170,7 @@
                                         </div>
                                         <div th:unless="${prof.subjects == null || prof.subjects.isEmpty()}" class="teacher-subjects-list">
                                             <span th:each="sub : ${prof.subjects}" class="teacher-subject-tag" th:id="'tag-association-' + ${prof.id} + '-' + ${sub.id}">
-                                                <a th:href="@{'/grade#subject-' + ${sub.id}}">
+                                                <a th:href="@{'/matriz#subject-' + ${sub.id}}">
                                                     <span th:text="${sub.code + ' - ' + sub.name}">VET101 - Anatomia</span>
                                                 </a>
                                                 <form sec:authorize="hasRole('ADMIN')" th:action="@{/docentes/desassociar}" method="post" style="display:inline;">

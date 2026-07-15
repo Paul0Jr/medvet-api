@@ -6,7 +6,7 @@ function isEditModeActive() {
     if (!document.getElementById('btn-toggle-edit-mode')) {
         return false;
     }
-    return localStorage.getItem('gradeEditModeActive') === 'true';
+    return localStorage.getItem('matrizEditModeActive') === 'true';
 }
 
 // Semester Accordion Logic
@@ -212,7 +212,7 @@ function openSubjectModal(card) {
 
             if (isEditModeActive()) {
                 const form = document.createElement('form');
-                form.action = '/grade/prerequisito/desassociar';
+                form.action = '/matriz/prerequisito/desassociar';
                 form.method = 'post';
                 form.style.display = 'inline-flex';
                 form.style.alignItems = 'center';
@@ -548,7 +548,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (btnToggleEditMode) {
             btnToggleEditMode.addEventListener('click', () => {
                 const active = isEditModeActive();
-                localStorage.setItem('gradeEditModeActive', !active ? 'true' : 'false');
+                localStorage.setItem('matrizEditModeActive', !active ? 'true' : 'false');
                 updateEditModeUI();
             });
         }

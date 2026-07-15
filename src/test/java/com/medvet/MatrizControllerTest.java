@@ -9,8 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.Arrays;
 import java.util.List;
 
-import com.medvet.modules.subject.application.GradePresentationService;
-import com.medvet.modules.subject.application.IGradePresentationService;
+import com.medvet.modules.subject.application.MatrizPresentationService;
+import com.medvet.modules.subject.application.IMatrizPresentationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
@@ -25,21 +25,21 @@ import com.medvet.shared.exception.DuplicateEntityException;
 import com.medvet.shared.exception.EntityNotFoundException;
 import com.medvet.shared.exception.InvalidOperationException;
 
-class GradeControllerTest {
+class MatrizControllerTest {
 
     private MockMvc mockMvc;
     private ISubjectService subjectService;
     private IPrerequisiteService prerequisiteService;
-    private IGradePresentationService gradePresentationService;
+    private IMatrizPresentationService matrizPresentationService;
 
     @BeforeEach
     void setUp() {
         subjectService = mock(ISubjectService.class);
         prerequisiteService = mock(IPrerequisiteService.class);
-        gradePresentationService = new GradePresentationService(subjectService);
+        matrizPresentationService = new MatrizPresentationService(subjectService);
         
-        GradeController controller = new GradeController(
-            subjectService, prerequisiteService, gradePresentationService
+        MatrizController controller = new MatrizController(
+            subjectService, prerequisiteService, matrizPresentationService
         );
         
         InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();
@@ -52,7 +52,7 @@ class GradeControllerTest {
     }
 
     @Test
-    void getGrade_ShouldAddSemestersAndSubjectFormToModelAndReturnView() throws Exception {
+    void getMatriz_ShouldAddSemestersAndSubjectFormToModelAndReturnView() throws Exception {
         // Arrange
         SubjectResponseDTO dto1 = new SubjectResponseDTO(
             1L, 101, "Anatomia I", 60, 1, false, 4, null, null, null
@@ -65,9 +65,9 @@ class GradeControllerTest {
         when(subjectService.findAll()).thenReturn(subjects);
 
         // Act & Assert
-        mockMvc.perform(get("/grade"))
+        mockMvc.perform(get("/matriz"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("grade"))
+                .andExpect(view().name("matriz"))
                 .andExpect(model().attributeExists("semesters"))
                 .andExpect(model().attributeExists("subjects"))
                 .andExpect(model().attributeExists("subjectForm"));
@@ -82,7 +82,7 @@ class GradeControllerTest {
         when(subjectService.create(any(SubjectRequestDTO.class))).thenReturn(responseDTO);
 
         // Act & Assert
-        mockMvc.perform(post("/grade")
+        mockMvc.perform(post("/matriz")
                 .param("code", "101")
                 .param("name", "Anatomia I")
                 .param("workload", "60")
@@ -90,7 +90,7 @@ class GradeControllerTest {
                 .param("semester", "1")
                 .param("optative", "false"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/grade"))
+                .andExpect(redirectedUrl("/matriz"))
                 .andExpect(flash().attribute("successMessage", "Disciplina criada com sucesso!"));
 
         verify(subjectService, times(1)).create(any(SubjectRequestDTO.class));
@@ -103,7 +103,7 @@ class GradeControllerTest {
         when(subjectService.findAll()).thenReturn(subjects);
 
         // Act & Assert (missing and empty parameters to trigger validation error)
-        mockMvc.perform(post("/grade")
+        mockMvc.perform(post("/matriz")
                 .param("code", "101")
                 .param("name", "") // Invalid blank name
                 .param("workload", "")
@@ -111,7 +111,7 @@ class GradeControllerTest {
                 .param("semester", "")
                 .param("optative", ""))
                 .andExpect(status().isOk())
-                .andExpect(view().name("grade"))
+                .andExpect(view().name("matriz"))
                 .andExpect(model().attribute("errorMessage", "Erro de validação nos dados fornecidos"))
                 .andExpect(model().attributeExists("semesters"))
                 .andExpect(model().attributeExists("subjects"));
@@ -128,7 +128,7 @@ class GradeControllerTest {
                 .when(subjectService).create(any(SubjectRequestDTO.class));
 
         // Act & Assert
-        mockMvc.perform(post("/grade")
+        mockMvc.perform(post("/matriz")
                 .param("code", "101")
                 .param("name", "Anatomia I")
                 .param("workload", "60")
@@ -136,7 +136,7 @@ class GradeControllerTest {
                 .param("semester", "1")
                 .param("optative", "false"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("grade"))
+                .andExpect(view().name("matriz"))
                 .andExpect(model().attribute("errorMessage", "Disciplina com código 101 já existe"))
                 .andExpect(model().attributeExists("semesters"))
                 .andExpect(model().attributeExists("subjects"));
@@ -147,11 +147,11 @@ class GradeControllerTest {
     @Test
     void associarPrerequisito_WithValidData_ShouldRedirectAndAddSuccessFlashAttribute() throws Exception {
         // Act & Assert
-        mockMvc.perform(post("/grade/prerequisito/associar")
+        mockMvc.perform(post("/matriz/prerequisito/associar")
                 .param("subjectId", "1")
                 .param("prerequisiteId", "2"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/grade"))
+                .andExpect(redirectedUrl("/matriz"))
                 .andExpect(flash().attribute("successMessage", "Pré-requisito associado com sucesso!"));
 
         verify(prerequisiteService, times(1)).addPrerequisite(1L, 2L);
@@ -164,11 +164,11 @@ class GradeControllerTest {
                 .when(prerequisiteService).addPrerequisite(1L, 1L);
 
         // Act & Assert
-        mockMvc.perform(post("/grade/prerequisito/associar")
+        mockMvc.perform(post("/matriz/prerequisito/associar")
                 .param("subjectId", "1")
                 .param("prerequisiteId", "1"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/grade"))
+                .andExpect(redirectedUrl("/matriz"))
                 .andExpect(flash().attribute("errorMessage", "Uma disciplina não pode ser pré-requisito de si mesma"));
 
         verify(prerequisiteService, times(1)).addPrerequisite(1L, 1L);
@@ -177,11 +177,11 @@ class GradeControllerTest {
     @Test
     void desassociarPrerequisito_WithValidData_ShouldRedirectAndAddSuccessFlashAttribute() throws Exception {
         // Act & Assert
-        mockMvc.perform(post("/grade/prerequisito/desassociar")
+        mockMvc.perform(post("/matriz/prerequisito/desassociar")
                 .param("subjectId", "1")
                 .param("prerequisiteId", "2"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/grade"))
+                .andExpect(redirectedUrl("/matriz"))
                 .andExpect(flash().attribute("successMessage", "Pré-requisito desassociado com sucesso!"));
 
         verify(prerequisiteService, times(1)).removePrerequisite(1L, 2L);
@@ -194,11 +194,11 @@ class GradeControllerTest {
                 .when(prerequisiteService).removePrerequisite(1L, 2L);
 
         // Act & Assert
-        mockMvc.perform(post("/grade/prerequisito/desassociar")
+        mockMvc.perform(post("/matriz/prerequisito/desassociar")
                 .param("subjectId", "1")
                 .param("prerequisiteId", "2"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/grade"))
+                .andExpect(redirectedUrl("/matriz"))
                 .andExpect(flash().attribute("errorMessage", "Disciplina com ID 1 não encontrada"));
 
         verify(prerequisiteService, times(1)).removePrerequisite(1L, 2L);
@@ -213,7 +213,7 @@ class GradeControllerTest {
         when(subjectService.update(eq(1L), any(SubjectRequestDTO.class))).thenReturn(responseDTO);
 
         // Act & Assert
-        mockMvc.perform(post("/grade/editar")
+        mockMvc.perform(post("/matriz/editar")
                 .param("id", "1")
                 .param("code", "101")
                 .param("name", "Anatomia I Alterada")
@@ -222,7 +222,7 @@ class GradeControllerTest {
                 .param("semester", "1")
                 .param("optative", "false"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/grade"))
+                .andExpect(redirectedUrl("/matriz"))
                 .andExpect(flash().attribute("successMessage", "Disciplina atualizada com sucesso!"));
 
         verify(subjectService, times(1)).update(eq(1L), any(SubjectRequestDTO.class));
@@ -235,7 +235,7 @@ class GradeControllerTest {
         when(subjectService.findAll()).thenReturn(subjects);
 
         // Act & Assert (missing or invalid params)
-        mockMvc.perform(post("/grade/editar")
+        mockMvc.perform(post("/matriz/editar")
                 .param("id", "1")
                 .param("code", "")
                 .param("name", "") // Blank name
@@ -244,7 +244,7 @@ class GradeControllerTest {
                 .param("semester", "")
                 .param("optative", ""))
                 .andExpect(status().isOk())
-                .andExpect(view().name("grade"))
+                .andExpect(view().name("matriz"))
                 .andExpect(model().attribute("errorMessage", "Erro de validação nos dados fornecidos"))
                 .andExpect(model().attributeExists("semesters"))
                 .andExpect(model().attributeExists("subjects"));
@@ -253,11 +253,10 @@ class GradeControllerTest {
     }
 
     @Test
-    void getFluxograma_ShouldRedirectToGrade() throws Exception {
+    void getFluxograma_ShouldRedirectToMatriz() throws Exception {
         // Act & Assert
-        mockMvc.perform(get("/grade/fluxograma"))
+        mockMvc.perform(get("/matriz/fluxograma"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/grade"));
+                .andExpect(redirectedUrl("/matriz"));
     }
 }
-

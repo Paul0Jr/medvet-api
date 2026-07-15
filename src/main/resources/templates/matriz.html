@@ -15,7 +15,7 @@
 </head>
 <body>
 
-<header th:replace="~{fragments/header :: header('grade')}"></header>
+<header th:replace="~{fragments/header :: header('matriz')}"></header>
 
 <main>
     <section class="grade-container" th:data-is-student="${#authorization.expression('hasRole(''STUDENT'')')}">
@@ -28,7 +28,7 @@
                         semestre acadêmico</p>
                     <div sec:authorize="hasRole('STUDENT')" style="margin-top: 1.5rem;">
                         <a href="/perfil?editar=true" class="btn btn-primary" id="btn-edit-grade-bulk"
-                           style="text-decoration: none; display: inline-block;">Editar Minha Grade</a>
+                           style="text-decoration: none; display: inline-block;">Editar Minha Matriz</a>
                     </div>
                 </div>
                 <!-- Para administradores logados -->
@@ -79,7 +79,7 @@
             <aside class="form-aside" sec:authorize="hasRole('ADMIN')">
                 <div class="form-card" id="card-new-subject">
                     <h2>Cadastrar Nova Disciplina</h2>
-                    <form th:action="@{/grade}" th:object="${subjectForm}" method="post">
+                    <form th:action="@{/matriz}" th:object="${subjectForm}" method="post">
                         <div class="form-group">
                             <label for="subject-code">Código da Disciplina (Inteiro)</label>
                             <input type="number" id="subject-code" th:field="*{code}" class="form-control"
@@ -142,7 +142,7 @@
 
                 <div class="form-card" id="card-associate-prerequisite" style="margin-top: 2rem;">
                     <h2>Associar Pré-requisito</h2>
-                    <form th:action="@{/grade/prerequisito/associar}" method="post">
+                    <form th:action="@{/matriz/prerequisito/associar}" method="post">
                         <div class="form-group">
                             <label for="subjectId">Disciplina Alvo</label>
                             <select id="subjectId" name="subjectId" class="form-control" required>
@@ -337,7 +337,7 @@
 
         <!-- EDIT MODE -->
         <div id="modal-edit-mode" style="display: none; flex-direction: column;" sec:authorize="hasRole('ADMIN')">
-            <form th:action="@{/grade/editar}" th:object="${editSubjectForm}" method="post">
+            <form th:action="@{/matriz/editar}" th:object="${editSubjectForm}" method="post">
                 <div class="modal-body" style="padding-top: 1rem;">
                     <input type="hidden" id="edit-subject-id" name="id"/>
 
@@ -388,6 +388,6 @@
     </div>
 </div>
 
-<script th:src="@{/js/grade.js}"></script>
+<script th:src="@{/js/matriz.js}"></script>
 </body>
 </html>

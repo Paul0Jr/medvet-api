@@ -39,13 +39,13 @@
         <div class="hero-content">
             <h1>WebFAVET - UECE</h1>
             <p id="hero-subtitle">Visualize a matriz curricular por semestre, consulte os docentes, conheça os grupos de estudo em atividade no curso e acesse links úteis de forma simples e intuitiva.</p>
-            <a href="/grade" class="btn-hero" id="btn-explore">Explorar Matriz Curricular</a>
+            <a href="/matriz" class="btn-hero" id="btn-explore">Explorar Matriz Curricular</a>
         </div>
     </section>
 
     <!-- Dashboard de Cards Funcionais Interativos -->
     <section class="dashboard-grid" th:classappend="${#authorization.expression('isAnonymous()')} ? 'grid-five-cols' : ''">
-        <a href="/grade" class="dashboard-card" id="card-grade">
+        <a href="/matriz" class="dashboard-card" id="card-matriz">
             <div class="card-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />

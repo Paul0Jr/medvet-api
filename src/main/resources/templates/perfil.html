@@ -167,7 +167,7 @@
                 <div id="completed-tab" class="tab-pane active">
                     <div th:if="${completedSubjects == null or completedSubjects.isEmpty()}" class="empty-state">
                         <div class="empty-icon">🎓</div>
-                        <p class="empty-text">Nenhuma disciplina concluída ainda. Marque na <a href="/grade"
+                        <p class="empty-text">Nenhuma disciplina concluída ainda. Marque na <a href="/matriz"
                                                                                                class="empty-link">Matriz
                             Curricular</a>!</p>
                     </div>
@@ -206,7 +206,7 @@
                     <div th:if="${enrolledSubjects == null or enrolledSubjects.isEmpty()}" class="empty-state">
                         <div class="empty-icon">📝</div>
                         <p class="empty-text">Nenhuma disciplina em andamento. Matricule-se ou selecione na <a
-                                href="/grade" class="empty-link">Matriz Curricular</a>!</p>
+                                href="/matriz" class="empty-link">Matriz Curricular</a>!</p>
                     </div>
 
                     <div th:if="${enrolledSubjects != null and !enrolledSubjects.isEmpty()}" class="table-responsive">
@@ -254,7 +254,7 @@
                 </button>
             </div>
 
-            <form th:action="@{/perfil/grade}" method="POST" id="bulk-edit-form">
+            <form th:action="@{/perfil/matriz}" method="POST" id="bulk-edit-form">
                 <div class="semesters-edit-container">
                     <div th:each="entry : ${semesters}" class="semester-accordion"
                          th:id="'semester-edit-' + ${entry.key}">

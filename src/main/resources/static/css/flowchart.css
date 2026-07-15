@@ -158,7 +158,7 @@
     border: 1px solid var(--subject-optative-border);
 }
 
-#btn-back-to-grade {
+#btn-back-to-matriz {
     background-color: transparent;
     border: 1px solid var(--primary);
     color: var(--primary);
@@ -173,7 +173,7 @@
     transition: var(--transition);
 }
 
-#btn-back-to-grade:hover {
+#btn-back-to-matriz:hover {
     background-color: var(--primary);
     color: white;
     box-shadow: var(--shadow-lg);
