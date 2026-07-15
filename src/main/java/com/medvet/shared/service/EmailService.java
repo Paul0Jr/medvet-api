@@ -47,7 +47,7 @@ public class EmailService implements IEmailService {
                     + "  </div>"
                     + "  <div style=\"padding: 2.5rem 2rem; background-color: #ffffff; color: #1e293b;\">"
                     + "    <h2 style=\"margin-top: 0; font-size: 20px; font-weight: 700; color: #0f766e;\">Olá!</h2>"
-                    + "    <p style=\"font-size: 15px; line-height: 1.6; color: #475569;\">Ficamos muito felizes com o seu cadastro no WebFAVET. Para que você possa gerenciar seu histórico escolar e acessar a grade curricular de medicina veterinária, confirme que este endereço de e-mail é seu.</p>"
+                    + "    <p style=\"font-size: 15px; line-height: 1.6; color: #475569;\">Ficamos muito felizes com o seu cadastro no WebFAVET. Para que você possa gerenciar seu histórico escolar e acessar a matriz curricular de medicina veterinária, confirme que este endereço de e-mail é seu.</p>"
                     + "    <div style=\"margin: 2rem 0; text-align: center;\">"
                     + "      <a href=\"" + link + "\" style=\"display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%); color: #ffffff; text-decoration: none; font-weight: 700; border-radius: 8px; box-shadow: 0 4px 6px rgba(15,118,110,0.2);\">Confirmar Minha Conta</a>"
                     + "    </div>"

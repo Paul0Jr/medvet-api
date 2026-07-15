@@ -13,36 +13,35 @@ import com.medvet.modules.subject.application.IPrerequisiteService;
 import com.medvet.modules.subject.application.ISubjectService;
 import com.medvet.modules.subject.dto.request.SubjectRequestDTO;
 import com.medvet.shared.exception.DuplicateEntityException;
-import com.medvet.shared.service.ICacheValidationService;
-import com.medvet.modules.subject.application.IGradePresentationService;
+import com.medvet.modules.subject.application.IMatrizPresentationService;
 
 import jakarta.validation.Valid;
 
 @Controller
-public class GradeController {
+public class MatrizController {
 
     private final ISubjectService subjectService;
     private final IPrerequisiteService prerequisiteService;
-    private final IGradePresentationService gradePresentationService;
+    private final IMatrizPresentationService matrizPresentationService;
 
-    public GradeController(
+    public MatrizController(
             ISubjectService subjectService,
             IPrerequisiteService prerequisiteService,
-            IGradePresentationService gradePresentationService) {
+            IMatrizPresentationService matrizPresentationService) {
         this.subjectService = subjectService;
         this.prerequisiteService = prerequisiteService;
-        this.gradePresentationService = gradePresentationService;
+        this.matrizPresentationService = matrizPresentationService;
     }
 
-    @GetMapping("/grade")
-    public String getGrade(Model model) {
-        gradePresentationService.populateGradeModel(model);
+    @GetMapping("/matriz")
+    public String getMatriz(Model model) {
+        matrizPresentationService.populateMatrizModel(model);
         model.addAttribute("subjectForm", new SubjectRequestDTO(null, "", null, null, null, null));
         model.addAttribute("editSubjectForm", new SubjectRequestDTO(null, "", null, null, null, null));
-        return "grade";
+        return "matriz";
     }
 
-    @PostMapping("/grade")
+    @PostMapping("/matriz")
     public String createSubject(
             @ModelAttribute("subjectForm") @Valid SubjectRequestDTO form,
             BindingResult bindingResult,
@@ -51,24 +50,24 @@ public class GradeController {
         
         if (bindingResult.hasErrors()) {
             model.addAttribute("errorMessage", "Erro de validação nos dados fornecidos");
-            gradePresentationService.populateGradeModel(model);
+            matrizPresentationService.populateMatrizModel(model);
             model.addAttribute("editSubjectForm", new SubjectRequestDTO(null, "", null, null, null, null));
-            return "grade";
+            return "matriz";
         }
         
         try {
             subjectService.create(form);
             redirectAttributes.addFlashAttribute("successMessage", "Disciplina criada com sucesso!");
-            return "redirect:/grade";
+            return "redirect:/matriz";
         } catch (DuplicateEntityException e) {
             model.addAttribute("errorMessage", e.getMessage());
-            gradePresentationService.populateGradeModel(model);
+            matrizPresentationService.populateMatrizModel(model);
             model.addAttribute("editSubjectForm", new SubjectRequestDTO(null, "", null, null, null, null));
-            return "grade";
+            return "matriz";
         }
     }
 
-    @PostMapping("/grade/editar")
+    @PostMapping("/matriz/editar")
     public String updateSubject(
             @RequestParam("id") Long id,
             @ModelAttribute("editSubjectForm") @Valid SubjectRequestDTO form,
@@ -78,24 +77,24 @@ public class GradeController {
         
         if (bindingResult.hasErrors()) {
             model.addAttribute("errorMessage", "Erro de validação nos dados fornecidos");
-            gradePresentationService.populateGradeModel(model);
+            matrizPresentationService.populateMatrizModel(model);
             model.addAttribute("subjectForm", new SubjectRequestDTO(null, "", null, null, null, null));
-            return "grade";
+            return "matriz";
         }
         
         try {
             subjectService.update(id, form);
             redirectAttributes.addFlashAttribute("successMessage", "Disciplina atualizada com sucesso!");
-            return "redirect:/grade";
+            return "redirect:/matriz";
         } catch (Exception e) {
             model.addAttribute("errorMessage", e.getMessage());
-            gradePresentationService.populateGradeModel(model);
+            matrizPresentationService.populateMatrizModel(model);
             model.addAttribute("subjectForm", new SubjectRequestDTO(null, "", null, null, null, null));
-            return "grade";
+            return "matriz";
         }
     }
 
-    @PostMapping("/grade/prerequisito/associar")
+    @PostMapping("/matriz/prerequisito/associar")
     public String associarPrerequisito(
             @RequestParam("subjectId") Long subjectId,
             @RequestParam("prerequisiteId") Long prerequisiteId,
@@ -106,10 +105,10 @@ public class GradeController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/grade";
+        return "redirect:/matriz";
     }
 
-    @PostMapping("/grade/prerequisito/desassociar")
+    @PostMapping("/matriz/prerequisito/desassociar")
     public String desassociarPrerequisito(
             @RequestParam("subjectId") Long subjectId,
             @RequestParam("prerequisiteId") Long prerequisiteId,
@@ -120,11 +119,11 @@ public class GradeController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/grade";
+        return "redirect:/matriz";
     }
 
-    @GetMapping("/grade/fluxograma")
+    @GetMapping("/matriz/fluxograma")
     public String getFluxograma(Model model) {
-        return "redirect:/grade";
+        return "redirect:/matriz";
     }
 }

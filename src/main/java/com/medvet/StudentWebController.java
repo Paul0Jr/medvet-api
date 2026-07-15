@@ -100,8 +100,8 @@ public class StudentWebController {
         return "redirect:/perfil";
     }
 
-    @PostMapping("/perfil/grade")
-    public String updateGrade(
+    @PostMapping("/perfil/matriz")
+    public String updateMatriz(
             @RequestParam Map<String, String> allParams,
             @AuthenticationPrincipal UserDetails userDetails,
             RedirectAttributes redirectAttributes) {

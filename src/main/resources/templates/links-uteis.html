@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pt-BR">
 <head>
+    <th:block th:replace="~{fragments/header :: theme-script}"></th:block>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
@@ -35,9 +36,9 @@
         <div class="filter-actions">
             <div class="category-filters">
                 <button class="filter-btn active" data-category="all">Todos</button>
-                <button class="filter-btn" data-category="Sistemas">Sistemas</button>
                 <button class="filter-btn" data-category="Acadêmico">Acadêmico</button>
                 <button class="filter-btn" data-category="Institucional">Institucional</button>
+                <button class="filter-btn" data-category="Sistemas">Sistemas</button>
             </div>
         </div>
     </section>
@@ -71,7 +72,7 @@
             id: 'default-medvet',
             title: 'Matriz Curricular - Med. Veterinária',
             url: 'https://modulocursos.uece.br/curso/009',
-            category: 'Institucional',
+            category: 'Sistemas',
             description: 'Página oficial com a ementa do curso de Medicina Veterinária, perfil do egresso e Projeto Pedagógico de Curso (PPC).',
             isDefault: true
         },
@@ -99,7 +100,7 @@
             description: 'Cronograma oficial de datas, contendo períodos de matrícula, feriados,dias letivos da UECE, etc.',
             isDefault: true
         },
-        {
+        {   
             id: 'default-hospital',
             title: 'Hospital Veterinário',
             url: 'https://www.uece.br/favet/hospital-veterinario/',
@@ -113,7 +114,15 @@
             title: 'PROGRAD UECE',
             url: 'http://www.uece.br/prograd/',
             category: 'Institucional',
-            description: 'Pró-Reitoria de Graduação. Informações sobre ingresso, transferência, colação de grau e editais acadêmicos.',
+            description: 'Pr    ó-Reitoria de Graduação. Informações sobre ingresso, transferência, colação de grau e editais acadêmicos.',
+            isDefault: true
+        },
+        {
+            id: 'default-pad',
+            title: 'Plano de Atividades Docentes (PAD)',
+            url: 'https://sigad.uece.br/',
+            category: 'Sistemas',
+            description: 'Consulta de informações sobre o plano de atividades docentes, carga horária, disciplinas ministradas e horários de aulas.',
             isDefault: true
         }
     ];
@@ -182,7 +191,7 @@
                     </div>
                     <div class="link-card-footer">
                         <a href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer" class="link-visit">
-                            Acessar Portal ${externalLinkSvg}
+                            Acessar ${externalLinkSvg}
                         </a>
                     </div>
                 </div>

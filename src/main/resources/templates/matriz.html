@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pt-BR">
 <head>
+    <th:block th:replace="~{fragments/header :: theme-script}"></th:block>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-          content="Visualize a grade curricular do curso de Medicina Veterinária estruturada por semestres, contendo ementa, créditos e pré-requisitos.">
-    <title>Grade Curricular - WebFAVET</title>
+          content="Visualize a matriz curricular do curso de Medicina Veterinária estruturada por semestres, contendo ementa, créditos e pré-requisitos.">
+    <title>Matriz Curricular - WebFAVET</title>
     <!-- Google Fonts Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +16,7 @@
 </head>
 <body>
 
-<header th:replace="~{fragments/header :: header('grade')}"></header>
+<header th:replace="~{fragments/header :: header('matriz')}"></header>
 
 <main>
     <section class="grade-container" th:data-is-student="${#authorization.expression('hasRole(''STUDENT'')')}">
@@ -23,23 +24,27 @@
             <div class="groups-hero-content">
                 <!-- Para visitantes anônimos ou estudantes -->
                 <div sec:authorize="!hasRole('ADMIN')">
-                    <h1 id="grade-title">Grade Curricular</h1>
+                    <h1 id="grade-title">Matriz Curricular</h1>
                     <p id="grade-subtitle">Explore a matriz curricular de Medicina Veterinária UECE agrupada por
                         semestre acadêmico</p>
                     <div sec:authorize="hasRole('STUDENT')" style="margin-top: 1.5rem;">
                         <a href="/perfil?editar=true" class="btn btn-primary" id="btn-edit-grade-bulk"
-                           style="text-decoration: none; display: inline-block;">Editar Minha Grade</a>
+                           style="text-decoration: none; display: inline-block;">Editar Minha Matriz</a>
                     </div>
                 </div>
                 <!-- Para administradores logados -->
                 <div sec:authorize="hasRole('ADMIN')">
-                    <h1 id="grade-title">Gerenciamento da Grade Curricular</h1>
+                    <h1 id="grade-title">Gerenciamento da Matriz Curricular</h1>
                     <p id="grade-subtitle">Cadastre novas disciplinas, edite informações e gerencie os pré-requisitos da
                         matriz curricular</p>
-                    <div style="margin-top: 1.5rem;">
+                    <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
                         <button type="button" id="btn-toggle-edit-mode" class="btn"
                                 style="background: var(--surface); border: 1px solid var(--border); color: var(--text-primary); transition: all 0.2s;">
                             Ativar Modo de Edição
+                        </button>
+                        <button type="button" id="btn-toggle-admin-drawer" class="btn btn-primary btn-mobile-only"
+                                style="background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%); border: none; color: #ffffff; display: none;">
+                            Painel de Gerenciamento
                         </button>
                     </div>
                 </div>
@@ -76,10 +81,14 @@
 
         <div class="grade-grid edit-mode-hidden">
             <!-- Left Side: Form -->
-            <aside class="form-aside" sec:authorize="hasRole('ADMIN')">
+            <aside class="form-aside" sec:authorize="hasRole('ADMIN')" id="admin-form-aside">
+                <div class="drawer-header mobile-only" style="display: none; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem;">
+                    <h2 style="margin: 0; font-size: 18px; color: var(--text-primary);">Gerenciamento</h2>
+                    <button type="button" id="btn-close-admin-drawer" style="background: transparent; border: none; color: var(--text-secondary); font-size: 24px; cursor: pointer;">&times;</button>
+                </div>
                 <div class="form-card" id="card-new-subject">
                     <h2>Cadastrar Nova Disciplina</h2>
-                    <form th:action="@{/grade}" th:object="${subjectForm}" method="post">
+                    <form th:action="@{/matriz}" th:object="${subjectForm}" method="post">
                         <div class="form-group">
                             <label for="subject-code">Código da Disciplina (Inteiro)</label>
                             <input type="number" id="subject-code" th:field="*{code}" class="form-control"
@@ -142,7 +151,7 @@
 
                 <div class="form-card" id="card-associate-prerequisite" style="margin-top: 2rem;">
                     <h2>Associar Pré-requisito</h2>
-                    <form th:action="@{/grade/prerequisito/associar}" method="post">
+                    <form th:action="@{/matriz/prerequisito/associar}" method="post">
                         <div class="form-group">
                             <label for="subjectId">Disciplina Alvo</label>
                             <select id="subjectId" name="subjectId" class="form-control" required>
@@ -337,7 +346,7 @@
 
         <!-- EDIT MODE -->
         <div id="modal-edit-mode" style="display: none; flex-direction: column;" sec:authorize="hasRole('ADMIN')">
-            <form th:action="@{/grade/editar}" th:object="${editSubjectForm}" method="post">
+            <form th:action="@{/matriz/editar}" th:object="${editSubjectForm}" method="post">
                 <div class="modal-body" style="padding-top: 1rem;">
                     <input type="hidden" id="edit-subject-id" name="id"/>
 
@@ -388,6 +397,6 @@
     </div>
 </div>
 
-<script th:src="@{/js/grade.js}"></script>
+<script th:src="@{/js/matriz.js}"></script>
 </body>
 </html>

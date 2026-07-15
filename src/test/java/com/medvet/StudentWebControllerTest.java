@@ -146,7 +146,7 @@ class StudentWebControllerTest {
     }
 
     @Test
-    void updateGrade_ShouldRejectAndRedirect_WhenCreditsExceed36() throws Exception {
+    void updateMatriz_ShouldRedirectWithError_WhenExceedsMaxCredits() throws Exception {
         // Arrange
         StudentResponseDTO studentDTO = new StudentResponseDTO(1L, "João Silva", "joao@email.com", LocalDate.now());
         when(studentService.findByEmail("joao@email.com")).thenReturn(studentDTO);
@@ -159,7 +159,7 @@ class StudentWebControllerTest {
         when(subjectRepository.findAllById(any())).thenReturn(List.of(sub1, sub2));
 
         // Act & Assert
-        mockMvc.perform(post("/perfil/grade")
+        mockMvc.perform(post("/perfil/matriz")
                 .param("status-1", "CURSANDO")
                 .param("status-2", "CURSANDO"))
                 .andExpect(status().is3xxRedirection())
@@ -170,14 +170,14 @@ class StudentWebControllerTest {
     }
 
     @Test
-    void updateGrade_ShouldProcessAndRedirect_WhenValid() throws Exception {
+    void updateMatriz_ShouldProcessAndRedirect_WhenValid() throws Exception {
         // Arrange
         StudentResponseDTO studentDTO = new StudentResponseDTO(1L, "João Silva", "joao@email.com", LocalDate.now());
         when(studentService.findByEmail("joao@email.com")).thenReturn(studentDTO);
         when(studentSubjectService.getProgress(eq(1L))).thenReturn(Collections.emptyList());
 
         // Act & Assert
-        mockMvc.perform(post("/perfil/grade")
+        mockMvc.perform(post("/perfil/matriz")
                 .param("status-1", "CONCLUIDA"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/perfil"));

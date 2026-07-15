@@ -30,14 +30,14 @@ public class SecurityConfig {
         http
             .csrf(csrf -> {})
             .authorizeHttpRequests(authorize -> authorize
-                .requestMatchers(HttpMethod.GET, "/", "/grade", "/docentes", "/grupos", "/links-uteis").permitAll()
+                .requestMatchers(HttpMethod.GET, "/", "/matriz", "/docentes", "/grupos", "/links-uteis").permitAll()
                 .requestMatchers("/css/**", "/images/**", "/js/**", "/login", "/cadastro", "/confirmacao", "/recuperar-senha", "/redefinir-senha", "/webjars/**").permitAll()
                 .requestMatchers("/api/students/me/subjects/**").hasRole("STUDENT")
                 .requestMatchers("/perfil", "/perfil/**").hasRole("STUDENT")
                 .requestMatchers("/simulador", "/simulador/**").hasRole("STUDENT")
-                .requestMatchers(HttpMethod.POST, "/grade/**", "/docentes/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/grade/**", "/docentes/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/grade/**", "/docentes/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/matriz/**", "/docentes/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/matriz/**", "/docentes/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/matriz/**", "/docentes/**").hasRole("ADMIN")
                 .anyRequest().hasRole("ADMIN")
             )
             .formLogin(form -> form

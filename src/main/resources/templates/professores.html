@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pt-BR">
 <head>
+    <th:block th:replace="~{fragments/header :: theme-script}"></th:block>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Gerenciamento de professores e alocação de disciplinas do curso de Medicina Veterinária.">
@@ -170,7 +171,7 @@
                                         </div>
                                         <div th:unless="${prof.subjects == null || prof.subjects.isEmpty()}" class="teacher-subjects-list">
                                             <span th:each="sub : ${prof.subjects}" class="teacher-subject-tag" th:id="'tag-association-' + ${prof.id} + '-' + ${sub.id}">
-                                                <a th:href="@{'/grade#subject-' + ${sub.id}}">
+                                                <a th:href="@{'/matriz#subject-' + ${sub.id}}">
                                                     <span th:text="${sub.code + ' - ' + sub.name}">VET101 - Anatomia</span>
                                                 </a>
                                                 <form sec:authorize="hasRole('ADMIN')" th:action="@{/docentes/desassociar}" method="post" style="display:inline;">

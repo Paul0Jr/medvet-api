@@ -17,8 +17,21 @@
     --icon-color: var(--text-primary);
 }
 
+html[data-theme="dark"] {
+    --subject-mandatory-bg: var(--primary-hover);
+    --subject-mandatory-border: var(--primary);
+    --subject-mandatory-text: #f0fdfa;
+    --subject-optative-bg: rgba(212, 175, 55, 0.2);
+    --subject-optative-border: var(--accent);
+    --subject-optative-text: var(--accent-light);
+    
+    --panel-bg: var(--surface-elevated);
+    --panel-border: var(--border);
+    --icon-color: var(--text-primary);
+}
+
 @media (prefers-color-scheme: dark) {
-    :root {
+    html:not([data-theme="light"]) {
         --subject-mandatory-bg: var(--primary-hover);
         --subject-mandatory-border: var(--primary);
         --subject-mandatory-text: #f0fdfa;
@@ -158,7 +171,7 @@
     border: 1px solid var(--subject-optative-border);
 }
 
-#btn-back-to-grade {
+#btn-back-to-matriz {
     background-color: transparent;
     border: 1px solid var(--primary);
     color: var(--primary);
@@ -173,7 +186,7 @@
     transition: var(--transition);
 }
 
-#btn-back-to-grade:hover {
+#btn-back-to-matriz:hover {
     background-color: var(--primary);
     color: white;
     box-shadow: var(--shadow-lg);
@@ -191,6 +204,10 @@
 /* ------------------------------------------------------------- */
 
 /* Transições suaves gerais */
+.mermaid-target svg .node {
+    cursor: pointer;
+}
+
 .mermaid-target svg .node,
 .mermaid-target svg .edgePath {
     transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), filter 0.25s cubic-bezier(0.4, 0, 0.2, 1);

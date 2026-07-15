@@ -11,16 +11,16 @@ import org.springframework.ui.Model;
 import com.medvet.modules.subject.dto.response.SubjectResponseDTO;
 
 @Service
-public class GradePresentationService implements IGradePresentationService {
+public class MatrizPresentationService implements IMatrizPresentationService {
 
     private final ISubjectService subjectService;
 
-    public GradePresentationService(ISubjectService subjectService) {
+    public MatrizPresentationService(ISubjectService subjectService) {
         this.subjectService = subjectService;
     }
 
     @Override
-    public void populateGradeModel(Model model) {
+    public void populateMatrizModel(Model model) {
         Map<Integer, List<SubjectResponseDTO>> semesters = new TreeMap<>();
         for (int i = 1; i <= 12; i++) {
             semesters.put(i, new ArrayList<>());

@@ -55,19 +55,186 @@
     --font: var(--font-body);
     --radius: var(--radius-lg);
     --shadow: var(--shadow-md);
+
+    /* --- Extensões de Variáveis para Suporte a Temas --- */
+    --hover-overlay: rgba(0, 0, 0, 0.05);
+    --nav-border-color: rgba(0, 0, 0, 0.05);
+    
+    --prereq-tag-bg: #ecfdf5;
+    --prereq-tag-color: var(--success);
+    --prof-tag-bg: #d1fae5;
+    --prof-tag-color: #065f46;
+    
+    --alert-success-bg: rgba(16, 185, 129, 0.1);
+    --alert-success-color: #047857;
+    --alert-danger-bg: rgba(239, 68, 68, 0.1);
+    --alert-danger-color: #b91c1c;
+    
+    --user-greeting-bg: #ebfaf8;
+    --user-greeting-color: #0f766e;
+    
+    --badge-cursando-bg: #fef3c7;
+    --badge-cursando-color: #b45309;
+    --badge-concluida-bg: #d1fae5;
+    --badge-concluida-color: #047857;
+    
+    --modal-error-bg: #fef2f2;
+    --modal-error-border: #fee2e2;
+    --modal-error-color: #b91c1c;
+    
+    --table-row-hover: rgba(15, 118, 110, 0.02);
+    --toast-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    
+    --badge-blue-bg: #e1f5fe;
+    --badge-blue-color: var(--secondary-color);
+    --badge-blue-border: 1px solid rgba(2, 119, 189, 0.2);
+    --badge-gray-bg: #f1f5f9;
+    --badge-gray-color: #475569;
+    --badge-gray-border: 1px solid rgba(71, 85, 105, 0.15);
+    
+    --semester-num-bg: var(--primary);
+    --semester-num-color: #ffffff;
+    --semester-num-border: none;
+    --subject-code-bg: var(--primary-light);
+    --subject-code-color: var(--primary);
+    --semester-header-hover: rgba(0, 0, 0, 0.02);
+    
+    --info-list-hover-bg: rgba(15, 118, 110, 0.02);
+    --info-list-hover-border: var(--border);
+    --info-list-hover-color: var(--text-primary);
+    --info-card-color: var(--primary);
+    
+    --subject-tag-border: rgba(15, 118, 110, 0.1);
+    
+    --clickable-info-color: var(--primary);
+    --clickable-info-hover-bg: rgba(15, 118, 110, 0.08);
+    --clickable-info-hover-border: var(--primary);
+    
+    --group-badge-bg: rgba(15, 118, 110, 0.95);
+    --group-badge-color: white;
+    --groups-hero-bg: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+    --group-accent: var(--primary);
+    
+    --segmented-bg: #f1f5f9;
+    --segmented-border: #e2e8f0;
+    --chip-none-active-bg: #ffffff;
+    --chip-none-active-color: #475569;
+    --chip-none-active-border: 1px solid #cbd5e1;
+    --chip-cursando-active-bg: #fef3c7;
+    --chip-cursando-active-color: #b45309;
+    --chip-cursando-active-border: 1px solid rgba(245, 158, 11, 0.25);
+    --chip-concluida-active-bg: #d1fae5;
+    --chip-concluida-active-color: #047857;
+    --chip-concluida-active-border: 1px solid rgba(16, 185, 129, 0.25);
 }
 
-/* --- Dark Mode Nativo --- */
+/* --- Dark Mode Nativo / Manual --- */
+html[data-theme="dark"] {
+    --background: #0f172a;                          /* Slate 900 Noturno */
+    --surface: #1e293b;                             /* Slate 800 - Painéis Escuros */
+    --surface-color: #1e293b;                       /* Compatibilidade com legado */
+    --surface-elevated: #334155;                    /* Slate 700 - Cards Elevados */
+    
+    --text-primary: #f8fafc;                        /* Slate 50 - Branco Gelo */
+    --text-secondary: #94a3b8;                      /* Slate 400 - Cinza Médio Leitura */
+    --border: #334155;                              /* Slate 700 - Divisores Escuros */
+    --border-hover: #475569;
+
+    --primary-light: rgba(27, 94, 32, 0.25);
+    --primary-alpha: rgba(27, 94, 32, 0.15);
+    --accent-light: rgba(2, 119, 189, 0.15);
+
+    --success-light: rgba(21, 171, 111, 0.1);
+    --error-light: rgba(232, 46, 46, 0.1);
+    --info-light: rgba(25, 143, 237, 0.1);
+
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 12px 20px -3px rgba(0, 0, 0, 0.5);
+
+    --shadow: var(--shadow-md);
+
+    --hover-overlay: rgba(255, 255, 255, 0.05);
+    --nav-border-color: rgba(255, 255, 255, 0.05);
+    
+    --prereq-tag-bg: #334155;
+    --prereq-tag-color: #cbd5e1;
+    --prof-tag-bg: #064e3b;
+    --prof-tag-color: #a7f3d0;
+    
+    --alert-success-bg: rgba(16, 185, 129, 0.2);
+    --alert-success-color: #34d399;
+    --alert-danger-bg: rgba(239, 68, 68, 0.2);
+    --alert-danger-color: #f87171;
+    
+    --user-greeting-bg: rgba(13, 148, 136, 0.15);
+    --user-greeting-color: #2dd4bf;
+    
+    --badge-cursando-bg: rgba(245, 158, 11, 0.2);
+    --badge-cursando-color: #fbbf24;
+    --badge-concluida-bg: rgba(16, 185, 129, 0.2);
+    --badge-concluida-color: #34d399;
+    
+    --modal-error-bg: rgba(220, 38, 38, 0.1);
+    --modal-error-border: rgba(220, 38, 38, 0.2);
+    --modal-error-color: #fca5a5;
+    
+    --table-row-hover: rgba(45, 212, 191, 0.02);
+    --toast-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    
+    --badge-blue-bg: rgba(2, 119, 189, 0.15);
+    --badge-blue-color: #63b3ed;
+    --badge-blue-border: 1px solid rgba(99, 179, 237, 0.2);
+    --badge-gray-bg: rgba(71, 85, 105, 0.15);
+    --badge-gray-color: #cbd5e1;
+    --badge-gray-border: 1px solid rgba(203, 213, 225, 0.15);
+    
+    --semester-num-bg: #ffffff;
+    --semester-num-color: var(--primary);
+    --semester-num-border: 2px solid var(--primary);
+    --subject-code-bg: var(--primary-light);
+    --subject-code-color: var(--accent);
+    --semester-header-hover: var(--primary-alpha);
+    
+    --info-list-hover-bg: var(--primary-alpha);
+    --info-list-hover-border: var(--accent);
+    --info-list-hover-color: var(--accent);
+    --info-card-color: var(--accent);
+    
+    --subject-tag-border: var(--primary-alpha);
+    
+    --clickable-info-color: var(--accent);
+    --clickable-info-hover-bg: var(--primary-alpha);
+    --clickable-info-hover-border: var(--accent);
+    
+    --group-badge-bg: var(--accent);
+    --group-badge-color: #1e293b;
+    --groups-hero-bg: linear-gradient(135deg, var(--primary) 0%, var(--background) 100%);
+    --group-accent: var(--accent);
+    
+    --segmented-bg: rgba(15, 23, 42, 0.4);
+    --segmented-border: #334155;
+    --chip-none-active-bg: #334155;
+    --chip-none-active-color: #f8fafc;
+    --chip-none-active-border: none;
+    --chip-cursando-active-bg: rgba(245, 158, 11, 0.2);
+    --chip-cursando-active-color: #fbbf24;
+    --chip-cursando-active-border: none;
+    --chip-concluida-active-bg: rgba(16, 185, 129, 0.2);
+    --chip-concluida-active-color: #34d399;
+    --chip-concluida-active-border: none;
+}
+
 @media (prefers-color-scheme: dark) {
-    :root {
-        --background: #0f172a;                          /* Slate 900 Noturno */
-        --surface: #1e293b;                             /* Slate 800 - Painéis Escuros */
-        --surface-color: #1e293b;                       /* Compatibilidade com legado */
-        --surface-elevated: #334155;                    /* Slate 700 - Cards Elevados */
+    html:not([data-theme="light"]) {
+        --background: #0f172a;
+        --surface: #1e293b;
+        --surface-color: #1e293b;
+        --surface-elevated: #334155;
         
-        --text-primary: #f8fafc;                        /* Slate 50 - Branco Gelo */
-        --text-secondary: #94a3b8;                      /* Slate 400 - Cinza Médio Leitura */
-        --border: #334155;                              /* Slate 700 - Divisores Escuros */
+        --text-primary: #f8fafc;
+        --text-secondary: #94a3b8;
+        --border: #334155;
         --border-hover: #475569;
 
         --primary-light: rgba(27, 94, 32, 0.25);
@@ -83,8 +250,79 @@
         --shadow-lg: 0 12px 20px -3px rgba(0, 0, 0, 0.5);
 
         --shadow: var(--shadow-md);
+
+        --hover-overlay: rgba(255, 255, 255, 0.05);
+        --nav-border-color: rgba(255, 255, 255, 0.05);
+        
+        --prereq-tag-bg: #334155;
+        --prereq-tag-color: #cbd5e1;
+        --prof-tag-bg: #064e3b;
+        --prof-tag-color: #a7f3d0;
+        
+        --alert-success-bg: rgba(16, 185, 129, 0.2);
+        --alert-success-color: #34d399;
+        --alert-danger-bg: rgba(239, 68, 68, 0.2);
+        --alert-danger-color: #f87171;
+        
+        --user-greeting-bg: rgba(13, 148, 136, 0.15);
+        --user-greeting-color: #2dd4bf;
+        
+        --badge-cursando-bg: rgba(245, 158, 11, 0.2);
+        --badge-cursando-color: #fbbf24;
+        --badge-concluida-bg: rgba(16, 185, 129, 0.2);
+        --badge-concluida-color: #34d399;
+        
+        --modal-error-bg: rgba(220, 38, 38, 0.1);
+        --modal-error-border: rgba(220, 38, 38, 0.2);
+        --modal-error-color: #fca5a5;
+        
+        --table-row-hover: rgba(45, 212, 191, 0.02);
+        --toast-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        
+        --badge-blue-bg: rgba(2, 119, 189, 0.15);
+        --badge-blue-color: #63b3ed;
+        --badge-blue-border: 1px solid rgba(99, 179, 237, 0.2);
+        --badge-gray-bg: rgba(71, 85, 105, 0.15);
+        --badge-gray-color: #cbd5e1;
+        --badge-gray-border: 1px solid rgba(203, 213, 225, 0.15);
+        
+        --semester-num-bg: #ffffff;
+        --semester-num-color: var(--primary);
+        --semester-num-border: 2px solid var(--primary);
+        --subject-code-bg: var(--primary-light);
+        --subject-code-color: var(--accent);
+        --semester-header-hover: var(--primary-alpha);
+        
+        --info-list-hover-bg: var(--primary-alpha);
+        --info-list-hover-border: var(--accent);
+        --info-list-hover-color: var(--accent);
+        --info-card-color: var(--accent);
+        
+        --subject-tag-border: var(--primary-alpha);
+        
+        --clickable-info-color: var(--accent);
+        --clickable-info-hover-bg: var(--primary-alpha);
+        --clickable-info-hover-border: var(--accent);
+        
+        --group-badge-bg: var(--accent);
+        --group-badge-color: #1e293b;
+        --groups-hero-bg: linear-gradient(135deg, var(--primary) 0%, var(--background) 100%);
+        --group-accent: var(--accent);
+        
+        --segmented-bg: rgba(15, 23, 42, 0.4);
+        --segmented-border: #334155;
+        --chip-none-active-bg: #334155;
+        --chip-none-active-color: #f8fafc;
+        --chip-none-active-border: none;
+        --chip-cursando-active-bg: rgba(245, 158, 11, 0.2);
+        --chip-cursando-active-color: #fbbf24;
+        --chip-cursando-active-border: none;
+        --chip-concluida-active-bg: rgba(16, 185, 129, 0.2);
+        --chip-concluida-active-color: #34d399;
+        --chip-concluida-active-border: none;
     }
 }
+
 
 h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
@@ -236,13 +474,7 @@ header {
 }
 
 .mobile-menu-toggle:hover {
-    background-color: rgba(0, 0, 0, 0.05);
-}
-
-@media (prefers-color-scheme: dark) {
-    .mobile-menu-toggle:hover {
-        background-color: rgba(255, 255, 255, 0.05);
-    }
+    background-color: var(--hover-overlay);
 }
 
 @media (max-width: 992px) {
@@ -301,13 +533,7 @@ header {
         width: 100%;
         justify-content: flex-start;
         padding: 0.75rem 0.5rem;
-        border-bottom: 1px solid rgba(0,0,0,0.05);
-    }
-    
-    @media (prefers-color-scheme: dark) {
-        .nav-links a, .nav-links-auth a:not(.nav-btn-outline) {
-            border-bottom-color: rgba(255,255,255,0.05);
-        }
+        border-bottom: 1px solid var(--nav-border-color);
     }
 
     .nav-btn-outline {
@@ -570,29 +796,18 @@ footer {
 
 .prereq-tag {
     font-size: 0.75rem;
-    background-color: #f1f5f9; /* Slate 100 */
-    color: #475569;
+    background-color: var(--prereq-tag-bg);
+    color: var(--prereq-tag-color);
     padding: 0.15rem 0.4rem;
     border-radius: 4px;
 }
 
 .prof-tag {
     font-size: 0.75rem;
-    background-color: #ecfdf5; /* Emerald 50 */
-    color: var(--success);
+    background-color: var(--prof-tag-bg);
+    color: var(--prof-tag-color);
     padding: 0.15rem 0.4rem;
     border-radius: 4px;
-}
-
-@media (prefers-color-scheme: dark) {
-    .prereq-tag {
-        background-color: #334155;
-        color: #cbd5e1;
-    }
-    .prof-tag {
-        background-color: #064e3b;
-        color: #a7f3d0;
-    }
 }
 
 .empty-state {
@@ -607,7 +822,7 @@ footer {
 
 
 /* ==========================================
- * Grade Curricular (Semesters & Subjects)
+ * Matriz Curricular (Semesters & Subjects)
  * ========================================== */
 
 .grade-container {
@@ -660,7 +875,7 @@ footer {
 }
 
 .semester-header:hover {
-    background-color: rgba(15, 118, 110, 0.05); /* very light teal */
+    background-color: var(--semester-header-hover);
 }
 
 .semester-title-group {
@@ -670,9 +885,9 @@ footer {
 }
 
 .semester-number {
-    background-color: #ffffff;
-    color: var(--primary);
-    border: 2px solid var(--primary);
+    background-color: var(--semester-num-bg);
+    color: var(--semester-num-color);
+    border: var(--semester-num-border);
     font-weight: 700;
     width: 2.5rem;
     height: 2.5rem;
@@ -758,11 +973,13 @@ footer {
     will-change: transform, box-shadow;
 }
 
-.subject-card:hover {
-    transform: translateY(-5px);
-    border-color: var(--primary-color);
-    box-shadow: var(--shadow-lg);
-    background-color: var(--surface-elevated);
+@media (hover: hover) {
+    .subject-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--primary-color);
+        box-shadow: var(--shadow-lg);
+        background-color: var(--surface-elevated);
+    }
 }
 
 .subject-card-header {
@@ -775,8 +992,8 @@ footer {
 .subject-code-badge {
     font-size: 0.8rem;
     font-weight: 700;
-    color: var(--primary);
-    background-color: var(--primary-light);
+    color: var(--subject-code-color);
+    background-color: var(--subject-code-bg);
     padding: 0.2rem 0.5rem;
     border-radius: 4px;
     letter-spacing: 0.05em;
@@ -944,7 +1161,7 @@ footer {
 .info-card-value {
     font-size: 1.1rem;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--info-card-color);
 }
 
 .info-section-title {
@@ -992,27 +1209,7 @@ footer {
     background-color: var(--background);
 }
 
-/* Dark mode overrides */
-@media (prefers-color-scheme: dark) {
-    .semester-number {
-        background-color: #ffffff;
-        color: var(--primary);
-        border: 2px solid var(--primary);
-    }
-    .subject-code-badge {
-        background-color: var(--primary-light);
-        color: var(--accent);
-    }
-    .semester-header:hover {
-        background-color: var(--primary-alpha);
-    }
-    .info-card-value {
-        color: var(--accent);
-    }
-    .info-section-title {
-        border-left-color: var(--primary);
-    }
-}
+
 
 @media (max-width: 600px) {
     .semester-meta {
@@ -1078,26 +1275,15 @@ footer {
 }
 
 .alert-success {
-    background-color: rgba(16, 185, 129, 0.1);
-    color: #047857; /* Emerald 700 */
-    border-color: rgba(16, 185, 129, 0.2);
+    background-color: var(--alert-success-bg);
+    color: var(--alert-success-color);
+    border-color: var(--alert-success-bg);
 }
 
 .alert-danger {
-    background-color: rgba(239, 68, 68, 0.1);
-    color: #b91c1c; /* Red 700 */
-    border-color: rgba(239, 68, 68, 0.2);
-}
-
-@media (prefers-color-scheme: dark) {
-    .alert-success {
-        background-color: rgba(16, 185, 129, 0.2);
-        color: #34d399; /* Emerald 400 */
-    }
-    .alert-danger {
-        background-color: rgba(239, 68, 68, 0.2);
-        color: #f87171; /* Red 400 */
-    }
+    background-color: var(--alert-danger-bg);
+    color: var(--alert-danger-color);
+    border-color: var(--alert-danger-bg);
 }
 
 /* Layout Split: Cards/Forms & Table */
@@ -1236,13 +1422,7 @@ footer {
 }
 
 .premium-table tbody tr:hover {
-    background-color: rgba(15, 118, 110, 0.02);
-}
-
-@media (prefers-color-scheme: dark) {
-    .premium-table tbody tr:hover {
-        background-color: rgba(45, 212, 191, 0.02);
-    }
+    background-color: var(--table-row-hover);
 }
 
 /* Subjects list inside table */
@@ -1256,13 +1436,13 @@ footer {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    background-color: var(--primary-light);
-    color: var(--primary);
+    background-color: var(--subject-code-bg);
+    color: var(--subject-code-color);
     padding: 0.25rem 0.6rem;
     border-radius: 20px;
     font-size: 0.8rem;
     font-weight: 500;
-    border: 1px solid rgba(15, 118, 110, 0.1);
+    border: 1px solid var(--subject-tag-border);
     transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
     cursor: pointer;
 }
@@ -1277,14 +1457,6 @@ footer {
 .teacher-subject-tag a {
     color: inherit;
     text-decoration: none;
-}
-
-@media (prefers-color-scheme: dark) {
-    .teacher-subject-tag {
-        background-color: var(--primary-light);
-        color: var(--accent);
-        border-color: var(--primary-alpha);
-    }
 }
 
 /* Unassign Button */
@@ -1454,20 +1626,20 @@ footer {
 .info-list-item.clickable {
     cursor: pointer;
     transition: var(--transition);
-    color: var(--primary) !important;
+    color: var(--clickable-info-color) !important;
     font-weight: 500;
 }
 
 .info-list-item.clickable:hover {
-    background-color: rgba(15, 118, 110, 0.08);
-    border-color: var(--primary);
+    background-color: var(--clickable-info-hover-bg);
+    border-color: var(--clickable-info-hover-border);
     transform: translateY(-1px);
     box-shadow: var(--shadow-sm);
 }
 
 .info-list-item.clickable span,
 .info-list-item.clickable a {
-    color: var(--primary) !important;
+    color: var(--clickable-info-color) !important;
     font-weight: 500;
     text-decoration: none !important;
 }
@@ -1476,24 +1648,12 @@ footer {
     text-decoration: none !important;
 }
 
-@media (prefers-color-scheme: dark) {
-    .info-list-item.clickable:hover {
-        background-color: var(--primary-alpha);
-        border-color: var(--accent);
-    }
-    .info-list-item.clickable,
-    .info-list-item.clickable span,
-    .info-list-item.clickable a {
-        color: var(--accent) !important;
-    }
-}
-
 /* ==========================================================================
    Grupos de Estudo FAVET Styling
    ========================================================================== */
 
 .groups-hero {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+    background: var(--groups-hero-bg);
     color: white;
     padding: 3.5rem 2rem;
     border-radius: var(--radius);
@@ -1597,8 +1757,8 @@ footer {
     position: absolute;
     top: 1rem;
     right: 1rem;
-    background-color: rgba(15, 118, 110, 0.95);
-    color: white;
+    background-color: var(--group-badge-bg);
+    color: var(--group-badge-color);
     padding: 0.25rem 0.75rem;
     font-size: 0.75rem;
     font-weight: 600;
@@ -1640,7 +1800,7 @@ footer {
 }
 
 .expand-prompt {
-    color: var(--primary);
+    color: var(--group-accent);
     display: flex;
     align-items: center;
     gap: 0.25rem;
@@ -1684,7 +1844,7 @@ footer {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--primary);
+    color: var(--group-accent);
     margin-bottom: 0.5rem;
     margin-top: 1rem;
 }
@@ -1726,7 +1886,7 @@ footer {
 }
 
 .contact-link:hover {
-    color: var(--primary);
+    color: var(--group-accent);
     transform: translateX(2px);
 }
 
@@ -1736,43 +1896,18 @@ footer {
 .icon-instagram::before { content: "📸 "; }
 .icon-phone::before { content: "📞 "; }
 
-/* Dark mode adjustment override */
-@media (prefers-color-scheme: dark) {
-    .groups-hero {
-        background: linear-gradient(135deg, var(--primary) 0%, var(--background) 100%);
-    }
-    .group-card-badge {
-        background-color: var(--accent);
-        color: #1e293b;
-    }
-    .expand-prompt {
-        color: var(--accent);
-    }
-    .details-section-title {
-        color: var(--accent);
-    }
-    .contact-link:hover {
-        color: var(--accent);
-    }
-}
+
 
 /* User Greeting in Header */
 .user-greeting {
     font-size: 0.85rem;
     font-weight: 600;
-    background-color: #ebfaf8;
-    color: #0f766e;
+    background-color: var(--user-greeting-bg);
+    color: var(--user-greeting-color);
     padding: 0.25rem 0.75rem;
     border-radius: 9999px;
     display: inline-flex;
     align-items: center;
-}
-
-@media (prefers-color-scheme: dark) {
-    .user-greeting {
-        background-color: rgba(13, 148, 136, 0.15);
-        color: #2dd4bf;
-    }
 }
 
 /* Student Progress Highlight Classes */
@@ -1788,8 +1923,8 @@ footer {
 }
 
 .badge-cursando {
-    background-color: #fef3c7;
-    color: #b45309;
+    background-color: var(--badge-cursando-bg);
+    color: var(--badge-cursando-color);
     font-size: 0.75rem;
     font-weight: 600;
     padding: 0.15rem 0.5rem;
@@ -1799,8 +1934,8 @@ footer {
 }
 
 .badge-concluida {
-    background-color: #d1fae5;
-    color: #047857;
+    background-color: var(--badge-concluida-bg);
+    color: var(--badge-concluida-color);
     font-size: 0.75rem;
     font-weight: 600;
     padding: 0.15rem 0.5rem;
@@ -1808,17 +1943,6 @@ footer {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-}
-
-@media (prefers-color-scheme: dark) {
-    .badge-cursando {
-        background-color: rgba(245, 158, 11, 0.2);
-        color: #fbbf24;
-    }
-    .badge-concluida {
-        background-color: rgba(16, 185, 129, 0.2);
-        color: #34d399;
-    }
 }
 
 /* Student Actions styling */
@@ -1849,23 +1973,15 @@ footer {
 }
 
 .modal-error-message {
-    background-color: #fef2f2;
-    border: 1px solid #fee2e2;
-    color: #b91c1c;
+    background-color: var(--modal-error-bg);
+    border: 1px solid var(--modal-error-border);
+    color: var(--modal-error-color);
     padding: 0.75rem 1rem;
     border-radius: 6px;
     font-size: 0.875rem;
     margin-bottom: 0.5rem;
     display: none;
     animation: fadeIn 0.2s ease-out;
-}
-
-@media (prefers-color-scheme: dark) {
-    .modal-error-message {
-        background-color: rgba(220, 38, 38, 0.1);
-        border: 1px solid rgba(220, 38, 38, 0.2);
-        color: #fca5a5;
-    }
 }
 
 .btn-danger-outline {
@@ -2441,13 +2557,18 @@ footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: var(--transition);
+}
+
+.subject-edit-item:hover {
+    background-color: var(--hover-overlay);
 }
 
 .subject-edit-item:last-child {
     border-bottom: none;
-    padding-bottom: 0;
 }
 
 .subject-info {
@@ -2507,8 +2628,8 @@ footer {
 /* Custom Segmented Control for bulk edit */
 .status-segmented-control {
     display: flex;
-    background: rgba(15, 23, 42, 0.25);
-    border: 1px solid var(--border);
+    background: var(--segmented-bg);
+    border: 1px solid var(--segmented-border);
     border-radius: 10px;
     padding: 2px;
     gap: 2px;
@@ -2519,42 +2640,45 @@ footer {
 .status-chip {
     flex: 1;
     background: transparent;
-    border: none;
+    border: 1px solid transparent;
     padding: 0.45rem 0.65rem;
     border-radius: 8px;
     font-size: 0.75rem;
     font-weight: 700;
     color: var(--text-secondary);
     cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: var(--transition);
     text-align: center;
     white-space: nowrap;
 }
 
 .status-chip:hover {
     color: var(--text-primary);
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--hover-overlay);
 }
 
 /* None / Não Cursada active state */
 .status-chip.chip-none.active {
-    background: rgba(148, 163, 184, 0.15);
-    color: #cbd5e1;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    background: var(--chip-none-active-bg);
+    color: var(--chip-none-active-color);
+    border: var(--chip-none-active-border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 /* Cursando active state */
 .status-chip.chip-cursando.active {
-    background: rgba(245, 158, 11, 0.15);
-    color: #fbbf24;
-    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.1);
+    background: var(--chip-cursando-active-bg);
+    color: var(--chip-cursando-active-color);
+    border: var(--chip-cursando-active-border);
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.05);
 }
 
 /* Concluída active state */
 .status-chip.chip-concluida.active {
-    background: rgba(13, 148, 136, 0.15);
-    color: #2dd4bf;
-    box-shadow: 0 2px 8px rgba(13, 148, 136, 0.15);
+    background: var(--chip-concluida-active-bg);
+    color: var(--chip-concluida-active-color);
+    border: var(--chip-concluida-active-border);
+    box-shadow: 0 2px 8px rgba(13, 148, 136, 0.05);
 }
 
 /* Quick Actions in Header */
@@ -2597,37 +2721,42 @@ footer {
 .semester-actions-wrapper {
     display: flex;
     gap: 0.5rem;
-    margin-right: 1.5rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    justify-content: flex-end;
 }
 
 .btn-sem-action {
-    font-size: 11px;
+    font-size: 0.75rem;
     font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 4px;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: var(--transition);
     border: none;
 }
 
 .btn-sem-approve {
-    background: rgba(13, 148, 136, 0.1);
-    color: #2dd4bf;
-    border: 1px solid rgba(13, 148, 136, 0.2);
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 1px solid rgba(38, 176, 48, 0.2);
 }
 
 .btn-sem-approve:hover {
-    background: rgba(13, 148, 136, 0.25);
+    background: var(--primary-color);
+    color: #ffffff;
 }
 
 .btn-sem-clear {
-    background: rgba(239, 68, 68, 0.05);
-    color: #fca5a5;
-    border: 1px solid rgba(239, 68, 68, 0.15);
+    background: var(--error-light);
+    color: var(--error);
+    border: 1px solid rgba(232, 46, 46, 0.2);
 }
 
 .btn-sem-clear:hover {
-    background: rgba(239, 68, 68, 0.2);
+    background: var(--error);
+    color: #ffffff;
 }
 
 /* Responsive fixes */
@@ -2639,15 +2768,21 @@ footer {
         flex-direction: column;
         align-items: flex-start;
         gap: 0.75rem;
+        padding: 0.75rem 0.5rem;
     }
     .subject-info {
         max-width: 100%;
+    }
+    .subject-status-select {
+        width: 100%;
+        justify-content: flex-start;
     }
     .status-segmented-control {
         max-width: 100%;
     }
     .semester-actions-wrapper {
-        display: none; /* Hide quick semester controls on small mobile screen */
+        justify-content: flex-start;
+        margin-bottom: 1rem;
     }
 }
 
@@ -2690,7 +2825,7 @@ footer {
     border-radius: 10px;
     background-color: var(--surface);
     border: 1px solid var(--border);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--toast-shadow);
     animation: toastSlideIn 0.4s ease-out forwards;
     opacity: 0;
     transform: translateX(100%);
@@ -2775,11 +2910,7 @@ footer {
     }
 }
 
-@media (prefers-color-scheme: dark) {
-    .toast {
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    }
-}
+
 
 /* Accessibility helper class for screen readers */
 .visually-hidden {
@@ -3115,27 +3246,15 @@ footer {
 
 /* Badges da Grade */
 .badge-blue {
-    background-color: var(--accent-light);
-    color: var(--secondary-color);
-    border: 1px solid rgba(2, 119, 189, 0.2);
+    background-color: var(--badge-blue-bg);
+    color: var(--badge-blue-color);
+    border: var(--badge-blue-border);
 }
 
 .badge-gray {
-    background-color: #f1f5f9;
-    color: #475569;
-    border: 1px solid rgba(71, 85, 105, 0.15);
-}
-
-/* Badges do Dark Mode */
-@media (prefers-color-scheme: dark) {
-    .badge-blue {
-        background-color: rgba(2, 119, 189, 0.15);
-        color: #63b3ed;
-    }
-    .badge-gray {
-        background-color: rgba(71, 85, 105, 0.15);
-        color: #cbd5e1;
-    }
+    background-color: var(--badge-gray-bg);
+    color: var(--badge-gray-color);
+    border: var(--badge-gray-border);
 }
 
 /* CH alinhamento */
@@ -3237,6 +3356,124 @@ footer {
     .grid-five-cols .dashboard-card {
         padding: 1.5rem 1.25rem !important;
         min-height: 250px !important;
+    }
+}
+
+/* Mobile drawer style for admin panel in Matriz Page */
+@media (max-width: 1023px) {
+    .btn-mobile-only {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .form-aside {
+        position: fixed !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        right: 0 !important;
+        left: auto !important;
+        width: 100% !important;
+        max-width: 400px !important;
+        height: 100vh !important;
+        z-index: 9999 !important;
+        background: var(--background) !important;
+        border-left: 1px solid var(--border) !important;
+        box-shadow: -10px 0 40px rgba(0, 0, 0, 0.6) !important;
+        padding: 2rem 1.5rem !important;
+        overflow-y: auto !important;
+        transform: translateX(100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: block !important;
+    }
+    
+    .form-aside.active {
+        transform: translateX(0);
+    }
+    
+    .form-aside .drawer-header {
+        display: flex !important;
+    }
+    
+    /* Make sure form elements inside the drawer are readable */
+    .form-aside .form-card {
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        margin-bottom: 2rem;
+    }
+}
+
+/* ==========================================================================
+   Theme Switcher & Controls
+   ========================================================================== */
+.header-mobile-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.theme-toggle-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    cursor: pointer;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    padding: 0;
+}
+
+.theme-toggle-btn:hover {
+    background-color: var(--hover-overlay);
+    transform: scale(1.05);
+}
+
+.theme-toggle-btn svg {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.theme-toggle-btn:active svg {
+    transform: rotate(45deg) scale(0.9);
+}
+
+/* Control theme icon display based on active dataset theme */
+html[data-theme="light"] .theme-toggle-btn .sun-icon {
+    display: none !important;
+}
+html[data-theme="light"] .theme-toggle-btn .moon-icon {
+    display: block !important;
+}
+
+html[data-theme="dark"] .theme-toggle-btn .sun-icon {
+    display: block !important;
+}
+html[data-theme="dark"] .theme-toggle-btn .moon-icon {
+    display: none !important;
+}
+
+/* If system preference is dark and no override is set, show Sun */
+@media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) .theme-toggle-btn .sun-icon {
+        display: block !important;
+    }
+    html:not([data-theme="light"]) .theme-toggle-btn .moon-icon {
+        display: none !important;
+    }
+}
+
+/* If system preference is light and no override is set, show Moon */
+@media (prefers-color-scheme: light) {
+    html:not([data-theme="dark"]) .theme-toggle-btn .sun-icon {
+        display: none !important;
+    }
+    html:not([data-theme="dark"]) .theme-toggle-btn .moon-icon {
+        display: block !important;
     }
 }
 
