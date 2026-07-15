@@ -170,6 +170,18 @@ public class SimulationService implements ISimulationService {
 
         simulatedCompletedIds.addAll(selectedSubjectIds);
 
+        int initialOptativeCredits = progress.stream()
+                .filter(ss -> Boolean.TRUE.equals(ss.getSubject().getOptative()) &&
+                        (ss.getStatus() == EnrollmentStatus.CONCLUIDA || ss.getStatus() == EnrollmentStatus.CURSANDO))
+                .mapToInt(ss -> ss.getSubject().getCredits())
+                .sum();
+        initialOptativeCredits += selectedSubjects.stream()
+                .filter(s -> Boolean.TRUE.equals(s.getOptative()))
+                .mapToInt(Subject::getCredits)
+                .sum();
+
+        int runningOptativeCredits = initialOptativeCredits;
+
         final int TARGET_CREDITS = 24;
         final int UECE_MAX_CREDITS = 36;
         final int MIN_CREDITS = 12;
@@ -190,9 +202,15 @@ public class SimulationService implements ISimulationService {
                     .filter(s -> !Boolean.TRUE.equals(s.getOptative()))
                     .collect(Collectors.toList());
 
-            List<Subject> remainingOptatives = remainingSubjects.stream()
-                    .filter(s -> Boolean.TRUE.equals(s.getOptative()))
-                    .collect(Collectors.toList());
+            if (remainingMandatory.isEmpty() && runningOptativeCredits >= 6) {
+                break;
+            }
+
+            List<Subject> remainingOptatives = (runningOptativeCredits >= 6)
+                    ? new ArrayList<>()
+                    : remainingSubjects.stream()
+                            .filter(s -> Boolean.TRUE.equals(s.getOptative()))
+                            .collect(Collectors.toList());
 
             List<Subject> semesterSubjects = new ArrayList<>();
             int currentCredits = 0;
@@ -253,9 +271,13 @@ public class SimulationService implements ISimulationService {
 
                     eligibleOptatives.sort(Comparator.comparing(Subject::getName));
                     for (Subject subject : eligibleOptatives) {
+                        if (runningOptativeCredits >= 6) {
+                            break;
+                        }
                         if (currentCredits + subject.getCredits() <= UECE_MAX_CREDITS || semesterSubjects.isEmpty()) {
                             semesterSubjects.add(subject);
                             currentCredits += subject.getCredits();
+                            runningOptativeCredits += subject.getCredits();
                         }
                     }
                 }
@@ -312,9 +334,10 @@ public class SimulationService implements ISimulationService {
 
                 if (!eligibleOptatives.isEmpty()) {
                     Subject optative = eligibleOptatives.get(0);
-                    if (currentCredits + optative.getCredits() <= UECE_MAX_CREDITS || semesterSubjects.isEmpty()) {
+                    if (runningOptativeCredits < 6 && (currentCredits + optative.getCredits() <= UECE_MAX_CREDITS || semesterSubjects.isEmpty())) {
                         semesterSubjects.add(optative);
                         currentCredits += optative.getCredits();
+                        runningOptativeCredits += optative.getCredits();
                     }
                 }
             }
