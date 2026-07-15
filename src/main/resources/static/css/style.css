@@ -114,6 +114,18 @@
     --group-badge-color: white;
     --groups-hero-bg: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
     --group-accent: var(--primary);
+    
+    --segmented-bg: #f1f5f9;
+    --segmented-border: #e2e8f0;
+    --chip-none-active-bg: #ffffff;
+    --chip-none-active-color: #475569;
+    --chip-none-active-border: 1px solid #cbd5e1;
+    --chip-cursando-active-bg: #fef3c7;
+    --chip-cursando-active-color: #b45309;
+    --chip-cursando-active-border: 1px solid rgba(245, 158, 11, 0.25);
+    --chip-concluida-active-bg: #d1fae5;
+    --chip-concluida-active-color: #047857;
+    --chip-concluida-active-border: 1px solid rgba(16, 185, 129, 0.25);
 }
 
 /* --- Dark Mode Nativo / Manual --- */
@@ -199,6 +211,18 @@ html[data-theme="dark"] {
     --group-badge-color: #1e293b;
     --groups-hero-bg: linear-gradient(135deg, var(--primary) 0%, var(--background) 100%);
     --group-accent: var(--accent);
+    
+    --segmented-bg: rgba(15, 23, 42, 0.4);
+    --segmented-border: #334155;
+    --chip-none-active-bg: #334155;
+    --chip-none-active-color: #f8fafc;
+    --chip-none-active-border: none;
+    --chip-cursando-active-bg: rgba(245, 158, 11, 0.2);
+    --chip-cursando-active-color: #fbbf24;
+    --chip-cursando-active-border: none;
+    --chip-concluida-active-bg: rgba(16, 185, 129, 0.2);
+    --chip-concluida-active-color: #34d399;
+    --chip-concluida-active-border: none;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -284,6 +308,18 @@ html[data-theme="dark"] {
         --group-badge-color: #1e293b;
         --groups-hero-bg: linear-gradient(135deg, var(--primary) 0%, var(--background) 100%);
         --group-accent: var(--accent);
+        
+        --segmented-bg: rgba(15, 23, 42, 0.4);
+        --segmented-border: #334155;
+        --chip-none-active-bg: #334155;
+        --chip-none-active-color: #f8fafc;
+        --chip-none-active-border: none;
+        --chip-cursando-active-bg: rgba(245, 158, 11, 0.2);
+        --chip-cursando-active-color: #fbbf24;
+        --chip-cursando-active-border: none;
+        --chip-concluida-active-bg: rgba(16, 185, 129, 0.2);
+        --chip-concluida-active-color: #34d399;
+        --chip-concluida-active-border: none;
     }
 }
 
@@ -2521,13 +2557,18 @@ footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: var(--transition);
+}
+
+.subject-edit-item:hover {
+    background-color: var(--hover-overlay);
 }
 
 .subject-edit-item:last-child {
     border-bottom: none;
-    padding-bottom: 0;
 }
 
 .subject-info {
@@ -2587,8 +2628,8 @@ footer {
 /* Custom Segmented Control for bulk edit */
 .status-segmented-control {
     display: flex;
-    background: rgba(15, 23, 42, 0.25);
-    border: 1px solid var(--border);
+    background: var(--segmented-bg);
+    border: 1px solid var(--segmented-border);
     border-radius: 10px;
     padding: 2px;
     gap: 2px;
@@ -2599,42 +2640,45 @@ footer {
 .status-chip {
     flex: 1;
     background: transparent;
-    border: none;
+    border: 1px solid transparent;
     padding: 0.45rem 0.65rem;
     border-radius: 8px;
     font-size: 0.75rem;
     font-weight: 700;
     color: var(--text-secondary);
     cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: var(--transition);
     text-align: center;
     white-space: nowrap;
 }
 
 .status-chip:hover {
     color: var(--text-primary);
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--hover-overlay);
 }
 
 /* None / Não Cursada active state */
 .status-chip.chip-none.active {
-    background: rgba(148, 163, 184, 0.15);
-    color: #cbd5e1;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    background: var(--chip-none-active-bg);
+    color: var(--chip-none-active-color);
+    border: var(--chip-none-active-border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 /* Cursando active state */
 .status-chip.chip-cursando.active {
-    background: rgba(245, 158, 11, 0.15);
-    color: #fbbf24;
-    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.1);
+    background: var(--chip-cursando-active-bg);
+    color: var(--chip-cursando-active-color);
+    border: var(--chip-cursando-active-border);
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.05);
 }
 
 /* Concluída active state */
 .status-chip.chip-concluida.active {
-    background: rgba(13, 148, 136, 0.15);
-    color: #2dd4bf;
-    box-shadow: 0 2px 8px rgba(13, 148, 136, 0.15);
+    background: var(--chip-concluida-active-bg);
+    color: var(--chip-concluida-active-color);
+    border: var(--chip-concluida-active-border);
+    box-shadow: 0 2px 8px rgba(13, 148, 136, 0.05);
 }
 
 /* Quick Actions in Header */
@@ -2677,37 +2721,42 @@ footer {
 .semester-actions-wrapper {
     display: flex;
     gap: 0.5rem;
-    margin-right: 1.5rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    justify-content: flex-end;
 }
 
 .btn-sem-action {
-    font-size: 11px;
+    font-size: 0.75rem;
     font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 4px;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: var(--transition);
     border: none;
 }
 
 .btn-sem-approve {
-    background: rgba(13, 148, 136, 0.1);
-    color: #2dd4bf;
-    border: 1px solid rgba(13, 148, 136, 0.2);
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 1px solid rgba(38, 176, 48, 0.2);
 }
 
 .btn-sem-approve:hover {
-    background: rgba(13, 148, 136, 0.25);
+    background: var(--primary-color);
+    color: #ffffff;
 }
 
 .btn-sem-clear {
-    background: rgba(239, 68, 68, 0.05);
-    color: #fca5a5;
-    border: 1px solid rgba(239, 68, 68, 0.15);
+    background: var(--error-light);
+    color: var(--error);
+    border: 1px solid rgba(232, 46, 46, 0.2);
 }
 
 .btn-sem-clear:hover {
-    background: rgba(239, 68, 68, 0.2);
+    background: var(--error);
+    color: #ffffff;
 }
 
 /* Responsive fixes */
@@ -2719,15 +2768,21 @@ footer {
         flex-direction: column;
         align-items: flex-start;
         gap: 0.75rem;
+        padding: 0.75rem 0.5rem;
     }
     .subject-info {
         max-width: 100%;
+    }
+    .subject-status-select {
+        width: 100%;
+        justify-content: flex-start;
     }
     .status-segmented-control {
         max-width: 100%;
     }
     .semester-actions-wrapper {
-        display: none; /* Hide quick semester controls on small mobile screen */
+        justify-content: flex-start;
+        margin-bottom: 1rem;
     }
 }
 

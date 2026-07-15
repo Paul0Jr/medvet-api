@@ -45,18 +45,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // === Edit Name Toggle ===
-    function toggleEditForm() {
-        const form = document.getElementById('edit-name-form');
-        const btn = document.getElementById('btn-toggle-edit');
-        if (form.classList.contains('hidden')) {
-            form.classList.remove('hidden');
-            btn.classList.add('hidden');
-        } else {
-            form.classList.add('hidden');
-            btn.classList.remove('hidden');
-        }
-    }
+
 
     // === Tab Switching ===
     function switchTab(tabId, btnElement) {
@@ -120,17 +109,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Attach click listener to edit name toggle button
-    const btnToggleEdit = document.getElementById('btn-toggle-edit');
-    if (btnToggleEdit) {
-        btnToggleEdit.addEventListener('click', toggleEditForm);
-    }
 
-    // Attach click listener to cancel edit name button
-    const btnCancelEdit = document.getElementById('btn-cancel-edit');
-    if (btnCancelEdit) {
-        btnCancelEdit.addEventListener('click', toggleEditForm);
-    }
 
     // Attach click listeners to tab buttons
     document.querySelectorAll('.tab-btn').forEach(btn => {
