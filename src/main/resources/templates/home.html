@@ -40,13 +40,14 @@
         <div class="hero-content">
             <h1>WebFAVET - UECE</h1>
             <p id="hero-subtitle">Visualize a matriz curricular por semestre, consulte os docentes, conheça os grupos de estudo em atividade no curso e acesse links úteis de forma simples e intuitiva.</p>
-            <a href="/matriz" class="btn-hero" id="btn-explore">Explorar Matriz Curricular</a>
+            <a href="/matriz" class="btn-hero" id="btn-explore" sec:authorize="isAuthenticated()">Explorar Matriz Curricular</a>
         </div>
     </section>
 
     <!-- Dashboard de Cards Funcionais Interativos -->
-    <section class="dashboard-grid" th:classappend="${#authorization.expression('isAnonymous()')} ? 'grid-five-cols' : ''">
-        <a href="/matriz" class="dashboard-card" id="card-matriz">
+    <section class="dashboard-grid grid-five-cols">
+        <!-- Card 1: Matriz Curricular (Apenas para usuários anônimos) -->
+        <a href="/matriz" class="dashboard-card" id="card-matriz" sec:authorize="isAnonymous()">
             <div class="card-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -55,6 +56,30 @@
             <h3>Matriz Curricular</h3>
             <p>Acesse a matriz curricular completa do curso por semestre, visualize pré-requisitos e planeje sua jornada acadêmica.</p>
             <span class="card-action-link">Visualizar Matriz →</span>
+        </a>
+
+        <!-- Card 2: Meu Perfil (Apenas para usuários autenticados) -->
+        <a href="/perfil" class="dashboard-card" id="card-perfil" sec:authorize="isAuthenticated()">
+            <div class="card-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+            </div>
+            <h3>Meu Perfil</h3>
+            <p>Acesse sua conta, acompanhe o progresso acadêmico, gerencie seus dados e confira suas estatísticas de curso.</p>
+            <span class="card-action-link">Acessar Perfil →</span>
+        </a>
+
+        <!-- Card 3: Simulador (Apenas para usuários autenticados, posicionado ao lado de Meu Perfil) -->
+        <a href="/simulador" class="dashboard-card" id="card-simulador" sec:authorize="isAuthenticated()">
+            <div class="card-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+            </div>
+            <h3>Simulador de Semestre</h3>
+            <p>Faça projeções de matrículas para os próximos semestres, organize suas disciplinas e preveja sua conclusão de curso.</p>
+            <span class="card-action-link">Simular Semestre →</span>
         </a>
 
         <a href="/docentes" class="dashboard-card" id="card-docentes">
