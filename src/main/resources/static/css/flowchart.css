@@ -17,8 +17,21 @@
     --icon-color: var(--text-primary);
 }
 
+html[data-theme="dark"] {
+    --subject-mandatory-bg: var(--primary-hover);
+    --subject-mandatory-border: var(--primary);
+    --subject-mandatory-text: #f0fdfa;
+    --subject-optative-bg: rgba(212, 175, 55, 0.2);
+    --subject-optative-border: var(--accent);
+    --subject-optative-text: var(--accent-light);
+    
+    --panel-bg: var(--surface-elevated);
+    --panel-border: var(--border);
+    --icon-color: var(--text-primary);
+}
+
 @media (prefers-color-scheme: dark) {
-    :root {
+    html:not([data-theme="light"]) {
         --subject-mandatory-bg: var(--primary-hover);
         --subject-mandatory-border: var(--primary);
         --subject-mandatory-text: #f0fdfa;
