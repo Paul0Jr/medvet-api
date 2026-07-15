@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-          content="Visualize a grade curricular do curso de Medicina Veterinária estruturada por semestres, contendo ementa, créditos e pré-requisitos.">
-    <title>Grade Curricular - WebFAVET</title>
+          content="Visualize a matriz curricular do curso de Medicina Veterinária estruturada por semestres, contendo ementa, créditos e pré-requisitos.">
+    <title>Matriz Curricular - WebFAVET</title>
     <!-- Google Fonts Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +23,7 @@
             <div class="groups-hero-content">
                 <!-- Para visitantes anônimos ou estudantes -->
                 <div sec:authorize="!hasRole('ADMIN')">
-                    <h1 id="grade-title">Grade Curricular</h1>
+                    <h1 id="grade-title">Matriz Curricular</h1>
                     <p id="grade-subtitle">Explore a matriz curricular de Medicina Veterinária UECE agrupada por
                         semestre acadêmico</p>
                     <div sec:authorize="hasRole('STUDENT')" style="margin-top: 1.5rem;">
@@ -33,7 +33,7 @@
                 </div>
                 <!-- Para administradores logados -->
                 <div sec:authorize="hasRole('ADMIN')">
-                    <h1 id="grade-title">Gerenciamento da Grade Curricular</h1>
+                    <h1 id="grade-title">Gerenciamento da Matriz Curricular</h1>
                     <p id="grade-subtitle">Cadastre novas disciplinas, edite informações e gerencie os pré-requisitos da
                         matriz curricular</p>
                     <div style="margin-top: 1.5rem;">

@@ -81,11 +81,11 @@
                 </form>
             </div>
 
-            <!-- Botão Editar Grade dentro do card de perfil -->
+            <!-- Botão Editar Matriz dentro do card de perfil -->
             <div style="margin-top: 1rem;">
                 <a href="/perfil?editar=true" class="btn btn-primary" id="btn-bulk-edit"
                    style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; padding: 0.5rem 1rem;">
-                    <span></span> Editar Grade Curricular
+                    <span></span> Editar Matriz Curricular
                 </a>
             </div>
         </section>
@@ -168,7 +168,7 @@
                     <div th:if="${completedSubjects == null or completedSubjects.isEmpty()}" class="empty-state">
                         <div class="empty-icon">🎓</div>
                         <p class="empty-text">Nenhuma disciplina concluída ainda. Marque na <a href="/grade"
-                                                                                               class="empty-link">Grade
+                                                                                               class="empty-link">Matriz
                             Curricular</a>!</p>
                     </div>
 
@@ -206,7 +206,7 @@
                     <div th:if="${enrolledSubjects == null or enrolledSubjects.isEmpty()}" class="empty-state">
                         <div class="empty-icon">📝</div>
                         <p class="empty-text">Nenhuma disciplina em andamento. Matricule-se ou selecione na <a
-                                href="/grade" class="empty-link">Grade Curricular</a>!</p>
+                                href="/grade" class="empty-link">Matriz Curricular</a>!</p>
                     </div>
 
                     <div th:if="${enrolledSubjects != null and !enrolledSubjects.isEmpty()}" class="table-responsive">
@@ -243,7 +243,7 @@
         <!-- Batch Edit Form View (param.editar != null) -->
         <div th:if="${param.editar != null}" class="bulk-edit-section">
             <div class="bulk-edit-header">
-                <h2>Editar Progresso na Grade Curricular</h2>
+                <h2>Editar Progresso na Matriz Curricular</h2>
                 <p class="bulk-edit-description">Selecione o estado de cada disciplina. Use os botões de ação rápida para concluir semestres ou aprovar disciplinas cursando em lote.</p>
             </div>
 
