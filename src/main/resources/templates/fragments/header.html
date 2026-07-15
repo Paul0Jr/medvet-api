@@ -16,8 +16,8 @@
         <div class="header-left">
             <a href="/" class="logo" id="nav-logo">WebFAVET</a>
             <div class="user-greeting-container" sec:authorize="isAuthenticated()">
-                <span class="user-greeting" sec:authorize="hasRole('ADMIN')">Olá, Admin</span>
-                <span class="user-greeting" sec:authorize="hasRole('STUDENT')" th:text="'Olá, ' + ${#authentication.principal.fullName}">Olá, Aluno</span>
+                <span class="user-greeting" sec:authorize="hasRole('ADMIN')">Olá, Admin!</span>
+                <span class="user-greeting" sec:authorize="hasRole('STUDENT')" th:text="'Olá, ' + ${#authentication.principal.fullName} + '!'">Olá, Aluno</span>
             </div>
         </div>
         
