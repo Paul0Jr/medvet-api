@@ -14,6 +14,7 @@ import com.medvet.modules.professor.infrastructure.repository.ProfessorRepositor
 import com.medvet.shared.exception.DuplicateEntityException;
 import com.medvet.shared.exception.EntityNotFoundException;
 import com.medvet.shared.utils.AbstractService;
+import com.medvet.shared.service.ICacheVersionService;
 
 @Service
 @Transactional
@@ -21,12 +22,15 @@ import com.medvet.shared.utils.AbstractService;
 public class ProfessorService extends AbstractService<Professor, ProfessorResponseDTO, ProfessorRepository>
         implements IProfessorService {
     private final IProfessorMapper mapper;
+    private final ICacheVersionService cacheVersionService;
 
     public ProfessorService(
             ProfessorRepository repository,
-            IProfessorMapper mapper) {
+            IProfessorMapper mapper,
+            ICacheVersionService cacheVersionService) {
         super(repository, "Professor");
         this.mapper = mapper;
+        this.cacheVersionService = cacheVersionService;
     }
 
     @Override
@@ -53,7 +57,9 @@ public class ProfessorService extends AbstractService<Professor, ProfessorRespon
         if (repository.findByCode(dto.code()).isPresent()) {
             throw new DuplicateEntityException("Professor com código " + dto.code() + " já existe");
         }
-        return toResponseDTO(repository.save(mapper.toEntity(dto)));
+        ProfessorResponseDTO response = toResponseDTO(repository.save(mapper.toEntity(dto)));
+        cacheVersionService.updateVersion("professor");
+        return response;
     }
 
     @Override
@@ -68,7 +74,9 @@ public class ProfessorService extends AbstractService<Professor, ProfessorRespon
     public ProfessorResponseDTO update(Long id, ProfessorRequestDTO dto) {
         Professor professor = findEntityById(id);
         mapper.updateEntity(dto, professor);
-        return toResponseDTO(repository.save(professor));
+        ProfessorResponseDTO response = toResponseDTO(repository.save(professor));
+        cacheVersionService.updateVersion("professor");
+        return response;
     }
 
     @Override
@@ -92,6 +100,7 @@ public class ProfessorService extends AbstractService<Professor, ProfessorRespon
     @org.springframework.cache.annotation.CacheEvict(allEntries = true)
     public void delete(Long id) {
         super.delete(id);
+        cacheVersionService.updateVersion("professor");
     }
 
     @Override

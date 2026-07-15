@@ -50,15 +50,21 @@
                 <p><strong th:text="${email}" style="color: #0f766e; font-weight: 700; word-break: break-all;">seuemail@dominio.com</strong></p>
             </div>
 
-            <p style="font-size: 14px; line-height: 1.5; color: #64748b; margin-bottom: 2rem; text-align: center;">
-                Por favor, acesse sua caixa de entrada e clique no link de ativação para liberar o seu acesso. O link expira em 15 minutos.
+            <p style="font-size: 14px; line-height: 1.5; color: #64748b; margin-bottom: 1rem; text-align: center;">
+                Por favor, acesse sua caixa de entrada e clique no link de ativação para liberar o seu acesso.
+            </p>
+            <p id="token-timer-container" style="font-size: 14px; line-height: 1.5; color: #0d9488; margin-bottom: 2rem; text-align: center; font-weight: 500;">
+                Este link expira em <span id="token-timer">15:00</span>
             </p>
 
             <div style="text-align: center; margin-bottom: 1.5rem;">
                 <p style="font-size: 13px; color: #94a3b8; margin-bottom: 0.5rem;">Não recebeu o e-mail ou o link expirou?</p>
-                <a href="/cadastro" class="login-btn login-btn-outline" style="display: inline-block; padding: 10px 20px; font-size: 13px; text-decoration: none;">
-                    Solicitar Novo Link de Confirmação
-                </a>
+                <form id="reenviar-form" th:action="@{/confirmacao/reenviar}" method="post" style="display: inline-block;">
+                    <input type="hidden" name="email" th:value="${email}" />
+                    <button type="submit" id="btn-reenviar" class="login-btn login-btn-outline" style="display: inline-block; padding: 10px 20px; font-size: 13px; text-decoration: none; cursor: pointer; border: 1px solid var(--primary);">
+                        Solicitar Novo Link de Confirmação
+                    </button>
+                </form>
             </div>
 
             <div class="login-footer" style="margin-top: 1.5rem; border-top: 1px solid #f1f5f9; padding-top: 1.5rem; text-align: center;">
@@ -72,5 +78,6 @@
         </div>
     </div>
 
+    <script th:src="@{/js/confirmacao.js}"></script>
 </body>
 </html>

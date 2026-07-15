@@ -18,30 +18,33 @@ import com.medvet.modules.professor.dto.response.ProfessorResponseDTO;
 import com.medvet.modules.professor.application.IProfessorService;
 import com.medvet.modules.professor.dto.request.ProfessorRequestDTO;
 import com.medvet.modules.subject.application.ISubjectAssignmentService;
+import com.medvet.shared.service.ICacheVersionService;
 
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/professors")
+@RequestMapping("/api/docentes")
 public class ProfessorController {
 
     private final IProfessorService professorService;
     private final ISubjectAssignmentService assignmentService;
+    private final ICacheVersionService cacheVersionService;
 
 
-    public ProfessorController(IProfessorService professorService, ISubjectAssignmentService assignmentService) {
+    public ProfessorController(
+            IProfessorService professorService,
+            ISubjectAssignmentService assignmentService,
+            ICacheVersionService cacheVersionService) {
         this.professorService = professorService;
         this.assignmentService = assignmentService;
+        this.cacheVersionService = cacheVersionService;
     }
 
     @GetMapping
     public ResponseEntity<List<ProfessorResponseDTO>> findAll(
             @RequestHeader(value = HttpHeaders.IF_NONE_MATCH, required = false) String ifNoneMatch) {
         
-        java.time.LocalDateTime ultimaAtualizacao = professorService.findMaxDataModificacao();
-        if (ultimaAtualizacao == null) {
-            ultimaAtualizacao = java.time.LocalDateTime.of(1970, 1, 1, 0, 0);
-        }
+        java.time.LocalDateTime ultimaAtualizacao = cacheVersionService.getVersion("professor");
         
         String etag = "\"" + ultimaAtualizacao.toEpochSecond(java.time.ZoneOffset.UTC) + "\"";
 

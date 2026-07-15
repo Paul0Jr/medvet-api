@@ -23,6 +23,9 @@ class PrerequisiteServiceTest {
     @Mock
     private SubjectRepository repository;
 
+    @Mock
+    private com.medvet.shared.service.ICacheVersionService cacheVersionService;
+
     private PrerequisiteService service;
 
     private Subject subject1;
@@ -31,7 +34,7 @@ class PrerequisiteServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new PrerequisiteService(repository);
+        service = new PrerequisiteService(repository, cacheVersionService);
 
         subject1 = new Subject();
         subject1.setId(1L);

@@ -28,16 +28,16 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
+            .csrf(csrf -> {})
             .authorizeHttpRequests(authorize -> authorize
-                .requestMatchers(HttpMethod.GET, "/", "/grade", "/professores", "/grupos", "/links-uteis").permitAll()
+                .requestMatchers(HttpMethod.GET, "/", "/grade", "/docentes", "/grupos", "/links-uteis").permitAll()
                 .requestMatchers("/css/**", "/images/**", "/js/**", "/login", "/cadastro", "/confirmacao", "/recuperar-senha", "/redefinir-senha", "/webjars/**").permitAll()
                 .requestMatchers("/api/students/me/subjects/**").hasRole("STUDENT")
                 .requestMatchers("/perfil", "/perfil/**").hasRole("STUDENT")
                 .requestMatchers("/simulador", "/simulador/**").hasRole("STUDENT")
-                .requestMatchers(HttpMethod.POST, "/grade/**", "/professores/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/grade/**", "/professores/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/grade/**", "/professores/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/grade/**", "/docentes/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/grade/**", "/docentes/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/grade/**", "/docentes/**").hasRole("ADMIN")
                 .anyRequest().hasRole("ADMIN")
             )
             .formLogin(form -> form

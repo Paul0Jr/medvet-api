@@ -1777,7 +1777,7 @@ footer {
 
 /* Student Progress Highlight Classes */
 .subject-card.status-cursando {
-    border-left: 5px solid #0ea5e9 !important; /* Azul celeste/turquesa vibrante */
+    border-left: 5px solid #f59e0b !important; /* Amarelo/âmbar de Cursando */
 }
 .subject-card.status-concluida {
     border-left: 5px solid #10b981 !important; /* Verde esmeralda vibrante */
@@ -1788,8 +1788,8 @@ footer {
 }
 
 .badge-cursando {
-    background-color: #e0f2fe;
-    color: #0369a1;
+    background-color: #fef3c7;
+    color: #b45309;
     font-size: 0.75rem;
     font-weight: 600;
     padding: 0.15rem 0.5rem;
@@ -1812,8 +1812,8 @@ footer {
 
 @media (prefers-color-scheme: dark) {
     .badge-cursando {
-        background-color: rgba(14, 165, 233, 0.2);
-        color: #38bdf8;
+        background-color: rgba(245, 158, 11, 0.2);
+        color: #fbbf24;
     }
     .badge-concluida {
         background-color: rgba(16, 185, 129, 0.2);

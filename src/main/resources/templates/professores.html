@@ -14,7 +14,7 @@
 </head>
 <body>
 
-<header th:replace="~{fragments/header :: header('professores')}"></header>
+<header th:replace="~{fragments/header :: header('docentes')}"></header>
 
     <main>
         <section class="groups-hero">
@@ -69,7 +69,7 @@
                 <!-- Form: Create Professor -->
                 <div class="form-card" id="card-new-professor">
                     <h2>Cadastrar Novo Professor</h2>
-                    <form th:action="@{/professores}" th:object="${professorForm}" method="post">
+                    <form th:action="@{/docentes}" th:object="${professorForm}" method="post">
                         <div class="form-group">
                             <label for="professor-code">Código do Professor (Inteiro)</label>
                             <input type="number" id="professor-code" th:field="*{code}" class="form-control" placeholder="Ex: 1001" required />
@@ -108,7 +108,7 @@
                 <!-- Form: Associate Professor to Subject -->
                 <div class="form-card" id="card-assign-subject" style="margin-top: 2rem;">
                     <h2>Associar Professor a Disciplina</h2>
-                    <form th:action="@{/professores/associar}" method="post">
+                    <form th:action="@{/docentes/associar}" method="post">
                         <div class="form-group">
                             <label for="select-professor">Professor</label>
                             <select name="professorId" id="select-professor" class="form-control" required>
@@ -173,7 +173,7 @@
                                                 <a th:href="@{'/grade#subject-' + ${sub.id}}">
                                                     <span th:text="${sub.code + ' - ' + sub.name}">VET101 - Anatomia</span>
                                                 </a>
-                                                <form sec:authorize="hasRole('ADMIN')" th:action="@{/professores/desassociar}" method="post" style="display:inline;">
+                                                <form sec:authorize="hasRole('ADMIN')" th:action="@{/docentes/desassociar}" method="post" style="display:inline;">
                                                     <input type="hidden" name="professorId" th:value="${prof.id}" />
                                                     <input type="hidden" name="subjectId" th:value="${sub.id}" />
                                                     <button type="submit" class="btn-unassign" title="Desassociar disciplina" aria-label="Desassociar disciplina">
@@ -211,7 +211,7 @@
                 <button type="button" class="modal-close" onclick="closeProfessorModal()" aria-label="Fechar Modal">&times;</button>
             </div>
             
-            <form th:action="@{/professores/editar}" th:object="${editProfessorForm}" method="post">
+            <form th:action="@{/docentes/editar}" th:object="${editProfessorForm}" method="post">
                 <div class="modal-body" style="padding-top: 1rem;">
                     <input type="hidden" id="edit-professor-id" name="id" />
                     

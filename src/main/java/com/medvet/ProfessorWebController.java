@@ -34,7 +34,7 @@ public class ProfessorWebController {
         this.professorPresentationService = professorPresentationService;
     }
 
-    @GetMapping("/professores")
+    @GetMapping("/docentes")
     public String listProfessors(Model model) {
         professorPresentationService.populateProfessorModel(model);
         model.addAttribute("professorForm", new ProfessorRequestDTO(null, "", "", "", ""));
@@ -42,7 +42,7 @@ public class ProfessorWebController {
         return "professores";
     }
 
-    @PostMapping("/professores")
+    @PostMapping("/docentes")
     public String createProfessor(
             @ModelAttribute("professorForm") @Valid ProfessorRequestDTO form,
             BindingResult bindingResult,
@@ -59,7 +59,7 @@ public class ProfessorWebController {
         try {
             professorService.create(form);
             redirectAttributes.addFlashAttribute("successMessage", "Professor criado com sucesso!");
-            return "redirect:/professores";
+            return "redirect:/docentes";
         } catch (DuplicateEntityException e) {
             model.addAttribute("errorMessage", e.getMessage());
             professorPresentationService.populateProfessorModel(model);
@@ -68,7 +68,7 @@ public class ProfessorWebController {
         }
     }
 
-    @PostMapping("/professores/editar")
+    @PostMapping("/docentes/editar")
     public String updateProfessor(
             @RequestParam("id") Long id,
             @ModelAttribute("editProfessorForm") @Valid ProfessorRequestDTO form,
@@ -86,7 +86,7 @@ public class ProfessorWebController {
         try {
             professorService.update(id, form);
             redirectAttributes.addFlashAttribute("successMessage", "Professor atualizado com sucesso!");
-            return "redirect:/professores";
+            return "redirect:/docentes";
         } catch (Exception e) {
             model.addAttribute("errorMessage", e.getMessage());
             professorPresentationService.populateProfessorModel(model);
@@ -95,7 +95,7 @@ public class ProfessorWebController {
         }
     }
 
-    @PostMapping("/professores/associar")
+    @PostMapping("/docentes/associar")
     public String assignSubject(
             @RequestParam("professorId") Long professorId,
             @RequestParam("subjectId") Long subjectId,
@@ -106,10 +106,10 @@ public class ProfessorWebController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erro ao associar disciplina: " + e.getMessage());
         }
-        return "redirect:/professores";
+        return "redirect:/docentes";
     }
 
-    @PostMapping("/professores/desassociar")
+    @PostMapping("/docentes/desassociar")
     public String unassignSubject(
             @RequestParam("professorId") Long professorId,
             @RequestParam("subjectId") Long subjectId,
@@ -120,6 +120,6 @@ public class ProfessorWebController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Erro ao desassociar disciplina: " + e.getMessage());
         }
-        return "redirect:/professores";
+        return "redirect:/docentes";
     }
 }

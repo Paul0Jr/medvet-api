@@ -27,11 +27,14 @@ class SubjectServiceTest {
     @Mock
     private ISubjectMapper mapper;
 
+    @Mock
+    private com.medvet.shared.service.ICacheVersionService cacheVersionService;
+
     private SubjectService service;
 
     @BeforeEach
     void setUp() {
-        service = new SubjectService(repository, mapper);
+        service = new SubjectService(repository, mapper, cacheVersionService);
     }
 
     @Test

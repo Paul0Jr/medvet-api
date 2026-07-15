@@ -8,14 +8,17 @@ import com.medvet.shared.exception.EntityNotFoundException;
 import com.medvet.shared.exception.InvalidOperationException;
 
 import jakarta.transaction.Transactional;
+import com.medvet.shared.service.ICacheVersionService;
 
 @Service
 @Transactional
 public class PrerequisiteService implements IPrerequisiteService {
     private final SubjectRepository subjectRepository;
+    private final ICacheVersionService cacheVersionService;
 
-    public PrerequisiteService(SubjectRepository subjectRepository) {
+    public PrerequisiteService(SubjectRepository subjectRepository, ICacheVersionService cacheVersionService) {
         this.subjectRepository = subjectRepository;
+        this.cacheVersionService = cacheVersionService;
     }
 
     @Override
@@ -37,6 +40,7 @@ public class PrerequisiteService implements IPrerequisiteService {
         subject.addPrerequisite(prerequisite);
         subject.setUpdated_at(java.time.LocalDateTime.now());
         subjectRepository.save(subject);
+        cacheVersionService.updateVersion("subject");
     }
 
     @Override
@@ -52,6 +56,7 @@ public class PrerequisiteService implements IPrerequisiteService {
         subject.removePrerequisite(prerequisite);
         subject.setUpdated_at(java.time.LocalDateTime.now());
         subjectRepository.save(subject);
+        cacheVersionService.updateVersion("subject");
     }
 
     @Override

@@ -82,18 +82,39 @@ public class HomeController {
             RedirectAttributes redirectAttributes) {
         
         if (token != null && !token.trim().isEmpty()) {
-            boolean activated = studentService.activateAccount(token);
-            if (activated) {
-                redirectAttributes.addFlashAttribute("successMessage", "Sua conta foi ativada com sucesso! Faça login para continuar.");
-                return "redirect:/login";
-            } else {
-                model.addAttribute("errorMessage", "O link de confirmação é inválido ou já expirou. Por favor, cadastre-se novamente para receber um novo link.");
+            try {
+                boolean activated = studentService.activateAccount(token);
+                if (activated) {
+                    redirectAttributes.addFlashAttribute("successMessage", "Sua conta foi ativada com sucesso! Faça login para continuar.");
+                    return "redirect:/login";
+                } else {
+                    model.addAttribute("errorMessage", "O link de confirmação é inválido ou já expirou. Por favor, cadastre-se novamente para receber um novo link.");
+                    return "confirmacao";
+                }
+            } catch (com.medvet.shared.exception.ValidationException e) {
+                model.addAttribute("errorMessage", e.getMessage());
                 return "confirmacao";
             }
         }
         
         model.addAttribute("email", email);
         return "confirmacao";
+    }
+    
+    @org.springframework.web.bind.annotation.PostMapping("/confirmacao/reenviar")
+    public String reenviarConfirmacao(
+            @org.springframework.web.bind.annotation.RequestParam("email") String email,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+        try {
+            studentService.resendVerificationEmail(email);
+            redirectAttributes.addFlashAttribute("successMessage", "Um novo link de confirmação foi enviado para o seu e-mail.");
+            return "redirect:/confirmacao?email=" + email.trim();
+        } catch (Exception e) {
+            model.addAttribute("email", email);
+            model.addAttribute("errorMessage", e.getMessage());
+            return "confirmacao";
+        }
     }
 
     @GetMapping("/recuperar-senha")
