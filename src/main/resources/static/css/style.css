@@ -758,11 +758,13 @@ footer {
     will-change: transform, box-shadow;
 }
 
-.subject-card:hover {
-    transform: translateY(-5px);
-    border-color: var(--primary-color);
-    box-shadow: var(--shadow-lg);
-    background-color: var(--surface-elevated);
+@media (hover: hover) {
+    .subject-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--primary-color);
+        box-shadow: var(--shadow-lg);
+        background-color: var(--surface-elevated);
+    }
 }
 
 .subject-card-header {
@@ -3237,6 +3239,52 @@ footer {
     .grid-five-cols .dashboard-card {
         padding: 1.5rem 1.25rem !important;
         min-height: 250px !important;
+    }
+}
+
+/* Mobile drawer style for admin panel in Matriz Page */
+@media (max-width: 1023px) {
+    .btn-mobile-only {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .form-aside {
+        position: fixed !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        right: 0 !important;
+        left: auto !important;
+        width: 100% !important;
+        max-width: 400px !important;
+        height: 100vh !important;
+        z-index: 9999 !important;
+        background: var(--background) !important;
+        border-left: 1px solid var(--border) !important;
+        box-shadow: -10px 0 40px rgba(0, 0, 0, 0.6) !important;
+        padding: 2rem 1.5rem !important;
+        overflow-y: auto !important;
+        transform: translateX(100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: block !important;
+    }
+    
+    .form-aside.active {
+        transform: translateX(0);
+    }
+    
+    .form-aside .drawer-header {
+        display: flex !important;
+    }
+    
+    /* Make sure form elements inside the drawer are readable */
+    .form-aside .form-card {
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        margin-bottom: 2rem;
     }
 }
 

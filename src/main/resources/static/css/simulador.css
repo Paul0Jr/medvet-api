@@ -47,11 +47,13 @@
     justify-content: space-between;
 }
 
-.subject-sim-card:hover {
-    transform: translateY(-2px);
-    background: rgba(30, 41, 59, 0.6);
-    border-color: rgba(13, 148, 136, 0.3);
-    box-shadow: 0 4px 20px rgba(13, 148, 136, 0.1);
+@media (hover: hover) {
+    .subject-sim-card:hover {
+        transform: translateY(-2px);
+        background: rgba(30, 41, 59, 0.6);
+        border-color: rgba(13, 148, 136, 0.3);
+        box-shadow: 0 4px 20px rgba(13, 148, 136, 0.1);
+    }
 }
 
 .subject-sim-card.selected {
@@ -397,4 +399,90 @@
 .toast-desc {
     font-size: 12px;
     color: #94a3b8;
+}
+
+/* Drag handle and mobile controls for bottom sheet */
+.sidebar-drag-handle {
+    display: none;
+    justify-content: center;
+    padding: 0.5rem 0;
+    cursor: pointer;
+}
+.sidebar-drag-handle span {
+    width: 40px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+}
+
+.toggle-sidebar-btn {
+    display: none;
+    background: transparent;
+    border: none;
+    color: #cbd5e1;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 50%;
+    transition: background 0.2s;
+}
+.toggle-sidebar-btn:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+@media (max-width: 900px) {
+    .sim-container {
+        grid-template-columns: 1fr;
+        padding-bottom: 120px; /* Space for the bottom sheet */
+    }
+    .sidebar-drag-handle {
+        display: flex;
+    }
+    .toggle-sidebar-btn {
+        display: flex;
+    }
+    .sim-sidebar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        top: auto;
+        z-index: 1000;
+        width: 100%;
+        max-width: none;
+        border-radius: 24px 24px 0 0;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: none;
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(20px);
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+        padding: 0.5rem 1.5rem 1.5rem 1.5rem;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .sim-sidebar.collapsed {
+        transform: translateY(calc(100% - 72px));
+    }
+    
+    .sim-sidebar.collapsed .chevron-icon {
+        transform: rotate(180deg);
+    }
+    
+    .sim-sidebar.collapsed .sim-sidebar-body {
+        opacity: 0;
+        pointer-events: none;
+        height: 0;
+        overflow: hidden;
+        margin: 0;
+    }
+    
+    .sim-sidebar.collapsed .mobile-summary-row {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 0.5rem;
+    }
+    
+    .sim-sidebar-body {
+        transition: opacity 0.2s ease;
+    }
 }

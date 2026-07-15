@@ -21,51 +21,78 @@
 
     <div class="sim-container">
         <!-- Sidebar / Configurator -->
-        <aside class="sim-sidebar">
-            <h2 style="font-size: 18px; font-weight: 800; color: #f1f5f9; margin-top: 0; margin-bottom: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 0.5rem;">
-                Painel do Simulador
-            </h2>
+        <aside class="sim-sidebar collapsed" id="sim-sidebar">
+            <!-- Mobile Drag Handle -->
+            <div class="sidebar-drag-handle" id="sidebar-drag-handle">
+                <span></span>
+            </div>
+
+            <div class="sim-sidebar-header" id="sim-sidebar-header">
+                <h2 style="font-size: 18px; font-weight: 800; color: #f1f5f9; margin-top: 0; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
+                    <span>Painel do Simulador</span>
+                    <button type="button" id="btn-toggle-sidebar" class="toggle-sidebar-btn" aria-label="Expandir Painel">
+                        <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20" height="20" style="color: var(--text-secondary); transition: transform 0.3s ease;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                </h2>
+                <!-- Mobile Summary -->
+                <div class="mobile-summary-row" style="display: none;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="font-size: 13px; color: #cbd5e1;">Créditos:</span>
+                        <span id="mobile-selected-credits-val" style="font-size: 18px; font-weight: 800; color: #ef4444;">0</span>
+                    </div>
+                    <span style="font-size: 12px; color: #0d9488; font-weight: 700; display: inline-flex; align-items: center; gap: 2px;">
+                        Ver Opções 
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="12" height="12">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                        </svg>
+                    </span>
+                </div>
+            </div>
             
-            <div style="margin-bottom: 1.5rem;">
-                <p style="font-size: 13px; color: #94a3b8; margin-bottom: 0.25rem;">Estudante:</p>
-                <p style="font-size: 15px; font-weight: 700; color: #f1f5f9; margin: 0;" th:text="${student.name}">João Silva</p>
-                <p style="font-size: 12px; color: #64748b; margin: 0;" th:text="${student.email}">joao@email.com</p>
-            </div>
-
-            <div style="background: rgba(15, 23, 42, 0.3); padding: 1rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.03); margin-bottom: 1.5rem;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                    <span style="font-size: 13px; color: #cbd5e1;">Créditos Selecionados:</span>
-                    <span id="selected-credits-val" style="font-size: 18px; font-weight: 800; color: #ef4444;">0</span>
+            <div class="sim-sidebar-body" id="sim-sidebar-body">
+                <div style="margin-bottom: 1.5rem; margin-top: 1rem;">
+                    <p style="font-size: 13px; color: #94a3b8; margin-bottom: 0.25rem;">Estudante:</p>
+                    <p style="font-size: 15px; font-weight: 700; color: #f1f5f9; margin: 0;" th:text="${student.name}">João Silva</p>
+                    <p style="font-size: 12px; color: #64748b; margin: 0;" th:text="${student.email}">joao@email.com</p>
                 </div>
-                
-                <div id="credits-progress-container" style="width: 100%; height: 6px; background: rgba(255, 255, 255, 0.05); border-radius: 3px; overflow: hidden; position: relative;">
-                    <div id="credits-progress-bar" style="width: 0%; height: 100%; background: #ef4444; transition: all 0.3s ease;"></div>
+
+                <div style="background: rgba(15, 23, 42, 0.3); padding: 1rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.03); margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <span style="font-size: 13px; color: #cbd5e1;">Créditos Selecionados:</span>
+                        <span id="selected-credits-val" style="font-size: 18px; font-weight: 800; color: #ef4444;">0</span>
+                    </div>
+                    
+                    <div id="credits-progress-container" style="width: 100%; height: 6px; background: rgba(255, 255, 255, 0.05); border-radius: 3px; overflow: hidden; position: relative;">
+                        <div id="credits-progress-bar" style="width: 0%; height: 100%; background: #ef4444; transition: all 0.3s ease;"></div>
+                    </div>
+                    
+                    <p id="credits-msg" style="font-size: 12px; color: #ef4444; margin: 0.5rem 0 0 0; line-height: 1.4;">
+                        Selecione no mínimo 12 créditos para realizar a simulação.
+                    </p>
                 </div>
-                
-                <p id="credits-msg" style="font-size: 12px; color: #ef4444; margin: 0.5rem 0 0 0; line-height: 1.4;">
-                    Selecione no mínimo 12 créditos para realizar a simulação.
-                </p>
-            </div>
 
-            <div style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; background: rgba(15, 23, 42, 0.2); padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.03);">
-                <input type="checkbox" id="distribute-optatives" name="distributeOptatives" style="accent-color: #0d9488; width: 18px; height: 18px; cursor: pointer;" />
-                <label for="distribute-optatives" style="font-size: 13px; color: #cbd5e1; cursor: pointer; user-select: none; line-height: 1.3;">
-                    Distribuir optativas ao longo dos semestres
-                </label>
-            </div>
+                <div style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; background: rgba(15, 23, 42, 0.2); padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.03);">
+                    <input type="checkbox" id="distribute-optatives" name="distributeOptatives" style="accent-color: #0d9488; width: 18px; height: 18px; cursor: pointer;" />
+                    <label for="distribute-optatives" style="font-size: 13px; color: #cbd5e1; cursor: pointer; user-select: none; line-height: 1.3;">
+                        Distribuir optativas ao longo dos semestres
+                    </label>
+                </div>
 
-            <button id="btn-simulate" class="login-btn" style="width: 100%; margin: 0;" disabled>
-                Simular Conclusão
-            </button>
-
-            <!-- Action to save simulated semester -->
-            <div id="save-simulation-container" style="display: none; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.05);">
-                <button id="btn-save-simulation" class="login-btn" style="width: 100%; margin: 0; background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);">
-                    Efetivar Matrícula
+                <button id="btn-simulate" class="login-btn" style="width: 100%; margin: 0;" disabled>
+                    Simular Conclusão
                 </button>
-                <p style="font-size: 11px; color: #64748b; margin: 0.5rem 0 0 0; text-align: center; line-height: 1.3;">
-                    Ao efetivar, as disciplinas selecionadas serão adicionadas ao seu perfil com o status "Cursando".
-                </p>
+
+                <!-- Action to save simulated semester -->
+                <div id="save-simulation-container" style="display: none; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.05);">
+                    <button id="btn-save-simulation" class="login-btn" style="width: 100%; margin: 0; background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);">
+                        Efetivar Matrícula
+                    </button>
+                    <p style="font-size: 11px; color: #64748b; margin: 0.5rem 0 0 0; text-align: center; line-height: 1.3;">
+                        Ao efetivar, as disciplinas selecionadas serão adicionadas ao seu perfil com o status "Cursando".
+                    </p>
+                </div>
             </div>
         </aside>
 
@@ -185,6 +212,12 @@
             const msgEl = document.getElementById('credits-msg');
 
             creditsValEl.innerText = totalCredits;
+
+            const mobileVal = document.getElementById('mobile-selected-credits-val');
+            if (mobileVal) {
+                mobileVal.innerText = totalCredits;
+                mobileVal.style.color = (totalCredits >= 12) ? '#2dd4bf' : '#ef4444';
+            }
 
             // Update progress bar
             const percentage = Math.min(100, (totalCredits / 12) * 100);
@@ -416,6 +449,29 @@
             `;
             summaryDiv.appendChild(badge);
         }
+
+        // Expand/collapse bottom sheet on mobile
+        document.addEventListener('DOMContentLoaded', () => {
+            const simSidebar = document.getElementById('sim-sidebar');
+            const btnToggleSidebar = document.getElementById('btn-toggle-sidebar');
+            const dragHandle = document.getElementById('sidebar-drag-handle');
+            const sidebarHeader = document.getElementById('sim-sidebar-header');
+
+            function toggleSidebar() {
+                if (window.innerWidth <= 900) {
+                    simSidebar.classList.toggle('collapsed');
+                }
+            }
+
+            if (btnToggleSidebar) btnToggleSidebar.addEventListener('click', toggleSidebar);
+            if (dragHandle) dragHandle.addEventListener('click', toggleSidebar);
+            if (sidebarHeader) {
+                sidebarHeader.addEventListener('click', (e) => {
+                    if (e.target.closest('#btn-toggle-sidebar')) return;
+                    toggleSidebar();
+                });
+            }
+        });
     </script>
 
     <!-- Custom Confirmation Modal -->

@@ -191,6 +191,10 @@
 /* ------------------------------------------------------------- */
 
 /* Transições suaves gerais */
+.mermaid-target svg .node {
+    cursor: pointer;
+}
+
 .mermaid-target svg .node,
 .mermaid-target svg .edgePath {
     transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), filter 0.25s cubic-bezier(0.4, 0, 0.2, 1);

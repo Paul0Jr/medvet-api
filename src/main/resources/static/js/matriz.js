@@ -524,12 +524,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateEditModeUI() {
         const active = isEditModeActive();
+        const btnToggleAdminDrawer = document.getElementById('btn-toggle-admin-drawer');
         if (active && btnToggleEditMode) {
             if (gradeGrid) gradeGrid.classList.remove('edit-mode-hidden');
             btnToggleEditMode.textContent = 'Desativar Modo de Edição';
             btnToggleEditMode.style.backgroundColor = 'var(--primary)';
             btnToggleEditMode.style.color = '#ffffff';
             btnToggleEditMode.style.borderColor = 'var(--primary)';
+            if (btnToggleAdminDrawer) btnToggleAdminDrawer.style.display = 'inline-flex';
         } else {
             if (gradeGrid) gradeGrid.classList.add('edit-mode-hidden');
             if (btnToggleEditMode) {
@@ -538,6 +540,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 btnToggleEditMode.style.color = 'var(--text-primary)';
                 btnToggleEditMode.style.borderColor = 'var(--border)';
             }
+            if (btnToggleAdminDrawer) btnToggleAdminDrawer.style.display = 'none';
         }
     }
 
@@ -583,5 +586,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 }, 350);
             }, 500);
         }
+    }
+
+    // Admin mobile drawer logic
+    const btnToggleAdminDrawer = document.getElementById('btn-toggle-admin-drawer');
+    const btnCloseAdminDrawer = document.getElementById('btn-close-admin-drawer');
+    const adminFormAside = document.getElementById('admin-form-aside');
+
+    function toggleAdminDrawer(open) {
+        if (adminFormAside) {
+            if (open) {
+                adminFormAside.classList.add('active');
+            } else {
+                adminFormAside.classList.remove('active');
+            }
+        }
+    }
+
+    if (btnToggleAdminDrawer) {
+        btnToggleAdminDrawer.addEventListener('click', () => toggleAdminDrawer(true));
+    }
+    if (btnCloseAdminDrawer) {
+        btnCloseAdminDrawer.addEventListener('click', () => toggleAdminDrawer(false));
     }
 });

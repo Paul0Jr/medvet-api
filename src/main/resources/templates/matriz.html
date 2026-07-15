@@ -36,10 +36,14 @@
                     <h1 id="grade-title">Gerenciamento da Matriz Curricular</h1>
                     <p id="grade-subtitle">Cadastre novas disciplinas, edite informações e gerencie os pré-requisitos da
                         matriz curricular</p>
-                    <div style="margin-top: 1.5rem;">
+                    <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
                         <button type="button" id="btn-toggle-edit-mode" class="btn"
                                 style="background: var(--surface); border: 1px solid var(--border); color: var(--text-primary); transition: all 0.2s;">
                             Ativar Modo de Edição
+                        </button>
+                        <button type="button" id="btn-toggle-admin-drawer" class="btn btn-primary btn-mobile-only"
+                                style="background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%); border: none; color: #ffffff; display: none;">
+                            Painel de Gerenciamento
                         </button>
                     </div>
                 </div>
@@ -76,7 +80,11 @@
 
         <div class="grade-grid edit-mode-hidden">
             <!-- Left Side: Form -->
-            <aside class="form-aside" sec:authorize="hasRole('ADMIN')">
+            <aside class="form-aside" sec:authorize="hasRole('ADMIN')" id="admin-form-aside">
+                <div class="drawer-header mobile-only" style="display: none; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem;">
+                    <h2 style="margin: 0; font-size: 18px; color: var(--text-primary);">Gerenciamento</h2>
+                    <button type="button" id="btn-close-admin-drawer" style="background: transparent; border: none; color: var(--text-secondary); font-size: 24px; cursor: pointer;">&times;</button>
+                </div>
                 <div class="form-card" id="card-new-subject">
                     <h2>Cadastrar Nova Disciplina</h2>
                     <form th:action="@{/matriz}" th:object="${subjectForm}" method="post">

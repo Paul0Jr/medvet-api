@@ -164,61 +164,91 @@
             // Função responsável por adicionar o efeito Spotlight e detecção de relações de nós
             function setupHoverHighlighter(svg) {
                 const nodes = svg.querySelectorAll('.node');
-                
+                let activeNodeId = null;
+
+                function highlight(nodeId, node) {
+                    // Ativa classe geral de escurecimento (dimming)
+                    svg.classList.add('has-highlight');
+                    node.classList.add('is-highlighted');
+
+                    // Seleciona arestas de saída (onde este nó é origem) e de entrada (onde este nó é destino)
+                    const outgoingEdges = svg.querySelectorAll(`.LS-${nodeId}`);
+                    const incomingEdges = svg.querySelectorAll(`.LE-${nodeId}`);
+
+                    outgoingEdges.forEach(edge => {
+                        edge.classList.add('is-outgoing');
+                        
+                        // Extrai ID do nó destino e adiciona classe especial
+                        const destNodeId = Array.from(edge.classList)
+                            .find(c => c.startsWith('LE-'))
+                            ?.replace('LE-', '');
+                        if (destNodeId) {
+                            const destNode = svg.querySelector(`.node.${destNodeId}`);
+                            if (destNode) destNode.classList.add('is-target');
+                        }
+                    });
+
+                    incomingEdges.forEach(edge => {
+                        edge.classList.add('is-incoming');
+                        
+                        // Extrai ID do nó origem (pré-requisito) e adiciona classe especial
+                        const sourceNodeId = Array.from(edge.classList)
+                            .find(c => c.startsWith('LS-'))
+                            ?.replace('LS-', '');
+                        if (sourceNodeId) {
+                            const sourceNode = svg.querySelector(`.node.${sourceNodeId}`);
+                            if (sourceNode) sourceNode.classList.add('is-source');
+                        }
+                    });
+                }
+
+                function clear() {
+                    svg.classList.remove('has-highlight');
+                    svg.querySelectorAll('.node').forEach(n => {
+                        n.classList.remove('is-highlighted', 'is-source', 'is-target');
+                    });
+                    svg.querySelectorAll('.edgePath').forEach(e => {
+                        e.classList.remove('is-outgoing', 'is-incoming');
+                    });
+                }
+
                 nodes.forEach(node => {
-                    // Extrai a classe específica do nó (Ex: "S15" de uma disciplina)
                     const nodeId = Array.from(node.classList).find(c => /^S\d+$/.test(c));
                     if (!nodeId) return;
 
+                    // Eventos de Hover (Desktop)
                     node.addEventListener('mouseenter', () => {
-                        // Ativa classe geral de escurecimento (dimming)
-                        svg.classList.add('has-highlight');
-                        node.classList.add('is-highlighted');
-
-                        // Seleciona arestas de saída (onde este nó é origem) e de entrada (onde este nó é destino)
-                        const outgoingEdges = svg.querySelectorAll(`.LS-${nodeId}`);
-                        const incomingEdges = svg.querySelectorAll(`.LE-${nodeId}`);
-
-                        outgoingEdges.forEach(edge => {
-                            edge.classList.add('is-outgoing');
-                            
-                            // Extrai ID do nó destino e adiciona classe especial
-                            const destNodeId = Array.from(edge.classList)
-                                .find(c => c.startsWith('LE-'))
-                                ?.replace('LE-', '');
-                            if (destNodeId) {
-                                const destNode = svg.querySelector(`.node.${destNodeId}`);
-                                if (destNode) destNode.classList.add('is-target');
-                            }
-                        });
-
-                        incomingEdges.forEach(edge => {
-                            edge.classList.add('is-incoming');
-                            
-                            // Extrai ID do nó origem (pré-requisito) e adiciona classe especial
-                            const sourceNodeId = Array.from(edge.classList)
-                                .find(c => c.startsWith('LS-'))
-                                ?.replace('LS-', '');
-                            if (sourceNodeId) {
-                                const sourceNode = svg.querySelector(`.node.${sourceNodeId}`);
-                                if (sourceNode) sourceNode.classList.add('is-source');
-                            }
-                        });
+                        if (activeNodeId) return; // Ignora hover se houver um nó fixado por clique
+                        highlight(nodeId, node);
                     });
 
                     node.addEventListener('mouseleave', () => {
-                        // Reseta estados do SVG e dos nós
-                        svg.classList.remove('has-highlight');
-                        node.classList.remove('is-highlighted');
-
-                        svg.querySelectorAll('.node').forEach(n => {
-                            n.classList.remove('is-highlighted', 'is-source', 'is-target');
-                        });
-                        
-                        svg.querySelectorAll('.edgePath').forEach(e => {
-                            e.classList.remove('is-outgoing', 'is-incoming');
-                        });
+                        if (activeNodeId) return; // Mantém o destaque se estiver fixado
+                        clear();
                     });
+
+                    // Eventos de Clique / Toque (Mobile e Desktop)
+                    node.addEventListener('click', (event) => {
+                        event.stopPropagation(); // Evita propagar clique para o fundo do SVG
+                        if (activeNodeId === nodeId) {
+                            // Se clicou no mesmo nó ativo, limpa o destaque
+                            clear();
+                            activeNodeId = null;
+                        } else {
+                            // Caso contrário, limpa o anterior e destaca o novo
+                            clear();
+                            highlight(nodeId, node);
+                            activeNodeId = nodeId;
+                        }
+                    });
+                });
+
+                // Limpa o destaque se clicar em qualquer área vazia do SVG
+                svg.addEventListener('click', () => {
+                    if (activeNodeId) {
+                        clear();
+                        activeNodeId = null;
+                    }
                 });
             }
         });
