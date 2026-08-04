@@ -78,8 +78,10 @@ public class EmailService implements IEmailService {
                     .toBodilessEntity();
 
             System.out.println("E-mail real enviado via Resend com sucesso para: " + toEmail);
+        } catch (org.springframework.web.client.RestClientResponseException e) {
+            System.err.println("Erro da API do Resend ao enviar para " + toEmail + " (Status " + e.getStatusCode() + "): " + e.getResponseBodyAsString());
         } catch (Exception e) {
-            System.err.println("Erro ao enviar e-mail real via Resend para " + toEmail + ": " + e.getMessage());
+            System.err.println("Erro inesperado ao enviar e-mail real via Resend para " + toEmail + ": " + e.getMessage());
         }
     }
 
@@ -136,11 +138,14 @@ public class EmailService implements IEmailService {
                     .toBodilessEntity();
 
             System.out.println("E-mail real de recuperação enviado via Resend com sucesso para: " + toEmail);
+        } catch (org.springframework.web.client.RestClientResponseException e) {
+            System.err.println("Erro da API do Resend ao enviar e-mail de recuperação para " + toEmail + " (Status " + e.getStatusCode() + "): " + e.getResponseBodyAsString());
         } catch (Exception e) {
-            System.err.println("Erro ao enviar e-mail real de recuperação para " + toEmail + ": " + e.getMessage());
+            System.err.println("Erro inesperado ao enviar e-mail real de recuperação para " + toEmail + ": " + e.getMessage());
         }
     }
 
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
     private record ResendEmailRequest(
             String from,
             List<String> to,
