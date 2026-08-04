@@ -14,7 +14,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class SecureTokenService {
 
     private final SecretKeySpec secretKey;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new ObjectMapper()
+            .configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     public SecureTokenService(@Value("${JWT_SECRET:chavesecretapadrao123456789012345}") String secret) {
         byte[] keyBytes = new byte[16];
@@ -54,6 +55,7 @@ public class SecureTokenService {
         String password,
         long expiryEpochSecond
     ) {
+        @com.fasterxml.jackson.annotation.JsonIgnore
         public boolean isExpired() {
             return java.time.Instant.now().getEpochSecond() > expiryEpochSecond;
         }
