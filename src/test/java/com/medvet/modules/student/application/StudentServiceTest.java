@@ -282,7 +282,7 @@ class StudentServiceTest {
         Student student = new Student("João", "joao@email.com", "senha", LocalDate.now(), LocalDateTime.now());
         student.setActive(false);
         when(repository.findByEmail("joao@email.com")).thenReturn(Optional.of(student));
-        when(repository.save(any(Student.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(repository.saveAndFlush(any(Student.class))).thenAnswer(inv -> inv.getArgument(0));
 
         // Act
         boolean res = studentService.activateAccount("token");
@@ -290,7 +290,7 @@ class StudentServiceTest {
         // Assert
         assertTrue(res);
         assertTrue(student.isActive());
-        verify(repository, times(1)).save(student);
+        verify(repository, times(1)).saveAndFlush(student);
         verify(cooldownService, times(1)).resetFailedAttempts("joao@email.com");
     }
 

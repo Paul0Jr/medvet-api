@@ -190,7 +190,7 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
 
         student.setActive(true);
         student.setUpdated_at(java.time.LocalDateTime.now());
-        repository.save(student);
+        repository.saveAndFlush(student);
         cooldownService.resetFailedAttempts(payload.email());
         return true;
     }
