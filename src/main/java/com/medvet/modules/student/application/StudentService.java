@@ -83,7 +83,7 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
             existingStudent.setUpdated_at(java.time.LocalDateTime.now());
             Student saved = repository.save(existingStudent);
 
-            long expiryEpoch = java.time.LocalDateTime.now().plusMinutes(15).toEpochSecond(java.time.ZoneOffset.UTC);
+            long expiryEpoch = java.time.Instant.now().plus(15, java.time.temporal.ChronoUnit.MINUTES).getEpochSecond();
             com.medvet.shared.service.SecureTokenService.TokenPayload payload = 
                 new com.medvet.shared.service.SecureTokenService.TokenPayload(
                     dto.email(),
@@ -122,7 +122,7 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
         student.setActive(false);
         Student saved = repository.save(student);
 
-        long expiryEpoch = java.time.LocalDateTime.now().plusMinutes(15).toEpochSecond(java.time.ZoneOffset.UTC);
+        long expiryEpoch = java.time.Instant.now().plus(15, java.time.temporal.ChronoUnit.MINUTES).getEpochSecond();
         com.medvet.shared.service.SecureTokenService.TokenPayload payload = 
             new com.medvet.shared.service.SecureTokenService.TokenPayload(
                 dto.email(),
@@ -157,6 +157,7 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public boolean activateAccount(String token) {
         com.medvet.shared.service.SecureTokenService.TokenPayload payload = secureTokenService.parseToken(token);
 
@@ -212,7 +213,7 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
             );
         }
 
-        long expiryEpoch = java.time.LocalDateTime.now().plusMinutes(10).toEpochSecond(java.time.ZoneOffset.UTC);
+        long expiryEpoch = java.time.Instant.now().plus(10, java.time.temporal.ChronoUnit.MINUTES).getEpochSecond();
         com.medvet.shared.service.SecureTokenService.TokenPayload payload = 
             new com.medvet.shared.service.SecureTokenService.TokenPayload(
                 cleanEmail,

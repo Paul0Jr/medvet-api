@@ -55,7 +55,7 @@ public class SecureTokenService {
         long expiryEpochSecond
     ) {
         public boolean isExpired() {
-            return LocalDateTime.now().toEpochSecond(ZoneOffset.UTC) > expiryEpochSecond;
+            return java.time.Instant.now().getEpochSecond() > expiryEpochSecond;
         }
     }
 }

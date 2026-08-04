@@ -145,9 +145,11 @@ class HomeControllerTest {
 
         // Act & Assert
         mockMvc.perform(get("/confirmacao")
-                .param("token", "invalido_token"))
+                .param("token", "invalido_token")
+                .param("email", "joao@email.com"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("confirmacao"))
+                .andExpect(model().attribute("email", "joao@email.com"))
                 .andExpect(model().attribute("errorMessage", "O link de confirmação é inválido ou já expirou. Por favor, cadastre-se novamente para receber um novo link."));
 
         verify(studentService, times(1)).activateAccount("invalido_token");
@@ -161,9 +163,11 @@ class HomeControllerTest {
 
         // Act & Assert
         mockMvc.perform(get("/confirmacao")
-                .param("token", "blocked_token"))
+                .param("token", "blocked_token")
+                .param("email", "joao@email.com"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("confirmacao"))
+                .andExpect(model().attribute("email", "joao@email.com"))
                 .andExpect(model().attribute("errorMessage", "E-mail bloqueado por excesso de tentativas falhas. Tente novamente mais tarde."));
 
         verify(studentService, times(1)).activateAccount("blocked_token");

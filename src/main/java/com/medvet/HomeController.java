@@ -81,6 +81,8 @@ public class HomeController {
             Model model,
             RedirectAttributes redirectAttributes) {
         
+        model.addAttribute("email", email);
+        
         if (token != null && !token.trim().isEmpty()) {
             try {
                 boolean activated = studentService.activateAccount(token);
@@ -91,13 +93,15 @@ public class HomeController {
                     model.addAttribute("errorMessage", "O link de confirmação é inválido ou já expirou. Por favor, cadastre-se novamente para receber um novo link.");
                     return "confirmacao";
                 }
-            } catch (com.medvet.shared.exception.ValidationException e) {
+            } catch (com.medvet.shared.exception.ValidationException | com.medvet.shared.exception.EntityNotFoundException e) {
                 model.addAttribute("errorMessage", e.getMessage());
+                return "confirmacao";
+            } catch (Exception e) {
+                model.addAttribute("errorMessage", "Ocorreu um erro ao processar a ativação da sua conta. Por favor, tente novamente.");
                 return "confirmacao";
             }
         }
         
-        model.addAttribute("email", email);
         return "confirmacao";
     }
     

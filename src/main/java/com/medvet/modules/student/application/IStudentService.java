@@ -22,6 +22,7 @@ public interface IStudentService {
 
     void delete(Long id);
 
+    @org.springframework.transaction.annotation.Transactional
     boolean activateAccount(String token);
 
     void sendRecoveryEmail(String email);
