@@ -98,4 +98,23 @@ class EmailServiceTest {
         // Assert
         verify(restClientMock, never()).post();
     }
+
+    @Test
+    void sendVerificationEmail_ShouldGenerateCorrectLinkWithoutDoubleSlashes_WhenBaseUrlHasTrailingSlash() {
+        // Arrange
+        ReflectionTestUtils.setField(emailService, "baseUrl", "https://webfavet.tech/");
+        String toEmail = "student@example.com";
+        String code = "123456";
+
+        // Act
+        emailService.sendVerificationEmail(toEmail, code);
+
+        // Assert
+        org.mockito.ArgumentCaptor<Object> captor = org.mockito.ArgumentCaptor.forClass(Object.class);
+        verify(bodySpecMock).body(captor.capture());
+        
+        String requestBody = captor.getValue().toString();
+        org.junit.jupiter.api.Assertions.assertTrue(requestBody.contains("https://webfavet.tech/confirmacao?token=123456"));
+        org.junit.jupiter.api.Assertions.assertFalse(requestBody.contains("https://webfavet.tech//confirmacao"));
+    }
 }

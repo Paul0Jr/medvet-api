@@ -28,7 +28,7 @@ public class EmailService implements IEmailService {
     @Override
     @Async
     public void sendVerificationEmail(String toEmail, String token) {
-        String link = baseUrl + "/confirmacao?token=" + token;
+        String link = getCleanBaseUrl() + "/confirmacao?token=" + token;
         System.out.println("=================================================");
         System.out.println("LINK DE VERIFICAÇÃO GERADO PARA: " + toEmail);
         System.out.println("LINK: " + link);
@@ -88,7 +88,7 @@ public class EmailService implements IEmailService {
     @Override
     @Async
     public void sendRecoveryEmail(String toEmail, String token) {
-        String link = baseUrl + "/redefinir-senha?token=" + token;
+        String link = getCleanBaseUrl() + "/redefinir-senha?token=" + token;
         System.out.println("=================================================");
         System.out.println("LINK DE RECUPERAÇÃO DE SENHA GERADO PARA: " + toEmail);
         System.out.println("LINK: " + link);
@@ -143,6 +143,17 @@ public class EmailService implements IEmailService {
         } catch (Exception e) {
             System.err.println("Erro inesperado ao enviar e-mail real de recuperação para " + toEmail + ": " + e.getMessage());
         }
+    }
+
+    private String getCleanBaseUrl() {
+        if (baseUrl == null) {
+            return "";
+        }
+        String clean = baseUrl.trim();
+        while (clean.endsWith("/")) {
+            clean = clean.substring(0, clean.length() - 1);
+        }
+        return clean;
     }
 
     @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
