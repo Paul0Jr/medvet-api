@@ -277,7 +277,7 @@ public class StudentService extends AbstractService<Student, StudentResponseDTO,
             );
         }
 
-        long expiryEpoch = java.time.LocalDateTime.now().plusMinutes(15).toEpochSecond(java.time.ZoneOffset.UTC);
+        long expiryEpoch = java.time.Instant.now().plus(15, java.time.temporal.ChronoUnit.MINUTES).getEpochSecond();
         com.medvet.shared.service.SecureTokenService.TokenPayload payload = 
             new com.medvet.shared.service.SecureTokenService.TokenPayload(
                 cleanEmail,
