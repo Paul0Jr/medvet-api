@@ -31,7 +31,7 @@ public class SecurityConfig {
             .csrf(csrf -> {})
             .authorizeHttpRequests(authorize -> authorize
                 .requestMatchers(HttpMethod.GET, "/", "/matriz", "/docentes", "/grupos", "/links-uteis").permitAll()
-                .requestMatchers("/css/**", "/images/**", "/js/**", "/login", "/cadastro", "/confirmacao", "/recuperar-senha", "/redefinir-senha", "/webjars/**", "/error").permitAll()
+                .requestMatchers("/css/**", "/images/**", "/js/**", "/login", "/cadastro", "/confirmacao", "/confirmacao/reenviar", "/recuperar-senha", "/redefinir-senha", "/webjars/**", "/error").permitAll()
                 .requestMatchers("/api/students/me/subjects/**").hasRole("STUDENT")
                 .requestMatchers("/perfil", "/perfil/**").hasRole("STUDENT")
                 .requestMatchers("/simulador", "/simulador/**").hasRole("STUDENT")
