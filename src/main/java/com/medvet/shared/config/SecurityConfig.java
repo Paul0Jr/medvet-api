@@ -31,7 +31,7 @@ public class SecurityConfig {
             .csrf(csrf -> {})
             .authorizeHttpRequests(authorize -> authorize
                 .requestMatchers(HttpMethod.GET, "/", "/matriz", "/docentes", "/grupos", "/links-uteis").permitAll()
-                .requestMatchers("/css/**", "/images/**", "/js/**", "/login", "/cadastro", "/confirmacao", "/recuperar-senha", "/redefinir-senha", "/webjars/**").permitAll()
+                .requestMatchers("/css/**", "/images/**", "/js/**", "/login", "/cadastro", "/confirmacao", "/recuperar-senha", "/redefinir-senha", "/webjars/**", "/error").permitAll()
                 .requestMatchers("/api/students/me/subjects/**").hasRole("STUDENT")
                 .requestMatchers("/perfil", "/perfil/**").hasRole("STUDENT")
                 .requestMatchers("/simulador", "/simulador/**").hasRole("STUDENT")
@@ -43,6 +43,12 @@ public class SecurityConfig {
             .formLogin(form -> form
                 .loginPage("/login")
                 .defaultSuccessUrl("/", true)
+                .failureHandler((request, response, exception) -> {
+                    String username = request.getParameter("username");
+                    request.getSession().setAttribute("SPRING_SECURITY_LAST_USERNAME", username);
+                    request.getSession().setAttribute("SPRING_SECURITY_LAST_EXCEPTION", exception);
+                    response.sendRedirect("/login?error");
+                })
                 .permitAll()
             )
             .logout(logout -> logout
