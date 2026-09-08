@@ -128,6 +128,18 @@ O Maven não precisa estar instalado globalmente, pois o repositório inclui Mav
 
 Crie um arquivo `.env` na raiz a partir de `.env.example`. O `.env` é ignorado pelo Git e não deve ser commitado.
 
+No Windows PowerShell, gere um segredo local sem valor padrão conhecido:
+
+```powershell
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$bytes = New-Object byte[] 48
+$rng.GetBytes($bytes)
+[Convert]::ToBase64String($bytes)
+$rng.Dispose()
+```
+
+Use o resultado como valor de `JWT_SECRET` no `.env`. Em produção, gere outro valor e armazene-o no gerenciador de segredos da plataforma.
+
 Exemplo para desenvolvimento local com os valores padrão do PostgreSQL do Compose:
 
 ```dotenv
@@ -369,7 +381,6 @@ Não coloque credenciais no código, em commits, logs ou arquivos de exemplo. Em
 
 - As migrations `V1` a `V6` usam um separador diferente de `V7` a `V11`. Antes de provisionar um banco novo ou renomear migrations, audite o `flyway_schema_history` dos bancos existentes.
 - Os testes usam H2 e ainda não validam as migrations em PostgreSQL real.
-- O teste temporal do simulador depende da data corrente e pode falhar ao mudar de semestre.
 - O salvamento da matrícula simulada ainda não repete todas as validações do cálculo nem garante atomicidade do lote.
 - Tokens de ativação e recuperação ainda são reutilizáveis até expirarem e serão reforçados em uma etapa posterior.
 - O Redis do Compose não é utilizado.

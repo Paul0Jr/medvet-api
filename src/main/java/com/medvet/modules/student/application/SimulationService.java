@@ -1,5 +1,6 @@
 package com.medvet.modules.student.application;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -29,16 +30,19 @@ public class SimulationService implements ISimulationService {
     private final StudentSubjectRepository studentSubjectRepository;
     private final SubjectRepository subjectRepository;
     private final ISubjectMapper subjectMapper;
+    private final Clock clock;
 
     public SimulationService(
             StudentRepository studentRepository,
             StudentSubjectRepository studentSubjectRepository,
             SubjectRepository subjectRepository,
-            ISubjectMapper subjectMapper) {
+            ISubjectMapper subjectMapper,
+            Clock clock) {
         this.studentRepository = studentRepository;
         this.studentSubjectRepository = studentSubjectRepository;
         this.subjectRepository = subjectRepository;
         this.subjectMapper = subjectMapper;
+        this.clock = clock;
     }
 
     @Override
@@ -121,9 +125,11 @@ public class SimulationService implements ISimulationService {
             }
         }
 
-        LocalDate now = LocalDate.now();
+        LocalDate now = LocalDate.now(clock);
         int currentYear = now.getYear();
-        String baseLabel = (now.getMonthValue() <= 7) ? (currentYear + "/2") : ((currentYear + 1) + "/1");
+        String currentSemesterLabel = (now.getMonthValue() <= 7)
+                ? (currentYear + "/1")
+                : (currentYear + "/2");
 
         List<SimulatedSemesterDTO> simulatedSemesters = new ArrayList<>();
         Set<Long> simulatedCompletedIds = new HashSet<>(completedIds);
@@ -133,10 +139,10 @@ public class SimulationService implements ISimulationService {
                 .map(StudentSubject::getSubject)
                 .collect(Collectors.toList());
 
-        String nextLabel = baseLabel;
+        String nextLabel = getNextSemesterLabel(currentSemesterLabel);
 
         if (!cursandoSubjects.isEmpty()) {
-            // Se existem disciplinas CURSANDO, elas representam o semestre atual (baseLabel)
+            // Disciplinas em andamento pertencem ao semestre corrente.
             int cursandoCredits = cursandoSubjects.stream().mapToInt(Subject::getCredits).sum();
             int cursandoWorkload = cursandoSubjects.stream().mapToInt(Subject::getWorkload).sum();
             List<SubjectResponseDTO> cursandoDTOs = cursandoSubjects.stream()
@@ -144,7 +150,7 @@ public class SimulationService implements ISimulationService {
                     .collect(Collectors.toList());
             
             simulatedSemesters.add(new SimulatedSemesterDTO(
-                    baseLabel,
+                    currentSemesterLabel,
                     cursandoDTOs,
                     cursandoCredits,
                     cursandoWorkload
@@ -154,9 +160,6 @@ public class SimulationService implements ISimulationService {
             for (Subject s : cursandoSubjects) {
                 simulatedCompletedIds.add(s.getId());
             }
-            
-            // O próximo semestre (onde as selecionadas vão entrar) será o subsequente
-            nextLabel = getNextSemesterLabel(baseLabel);
         }
 
         // Adiciona as selecionadas pelo usuário no semestre nextLabel

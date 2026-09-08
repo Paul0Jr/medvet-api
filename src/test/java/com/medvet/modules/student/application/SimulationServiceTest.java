@@ -4,8 +4,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.*;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -49,7 +52,8 @@ class SimulationServiceTest {
                 studentRepository,
                 studentSubjectRepository,
                 subjectRepository,
-                subjectMapper
+                subjectMapper,
+                Clock.fixed(Instant.parse("2026-09-08T12:00:00Z"), ZoneOffset.UTC)
         );
 
         student = new Student("João Aluno", "joao@email.com", "senha123", LocalDate.now(), LocalDateTime.now());
