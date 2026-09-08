@@ -1,5 +1,7 @@
 package com.medvet.shared.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Async;
@@ -25,17 +27,15 @@ public class EmailService implements IEmailService {
 
     private final RestClient restClient = RestClient.create();
 
+    private static final Logger log = LoggerFactory.getLogger(EmailService.class);
+
     @Override
     @Async
     public void sendVerificationEmail(String toEmail, String token) {
         String link = getCleanBaseUrl() + "/confirmacao?token=" + token;
-        System.out.println("=================================================");
-        System.out.println("LINK DE VERIFICAÇÃO GERADO PARA: " + toEmail);
-        System.out.println("LINK: " + link);
-        System.out.println("=================================================");
 
         if (apiKey == null || apiKey.trim().isEmpty()) {
-            System.out.println("Aviso: RESEND_API_KEY não está configurada. O e-mail real não foi enviado.");
+            log.warn("RESEND_API_KEY não está configurada; e-mail de verificação não enviado");
             return;
         }
 
@@ -77,11 +77,11 @@ public class EmailService implements IEmailService {
                     .retrieve()
                     .toBodilessEntity();
 
-            System.out.println("E-mail real enviado via Resend com sucesso para: " + toEmail);
+            log.info("E-mail de verificação enviado com sucesso");
         } catch (org.springframework.web.client.RestClientResponseException e) {
-            System.err.println("Erro da API do Resend ao enviar para " + toEmail + " (Status " + e.getStatusCode() + "): " + e.getResponseBodyAsString());
+            log.error("API do Resend recusou o e-mail de verificação. Status: {}", e.getStatusCode());
         } catch (Exception e) {
-            System.err.println("Erro inesperado ao enviar e-mail real via Resend para " + toEmail + ": " + e.getMessage());
+            log.error("Erro inesperado ao enviar e-mail de verificação", e);
         }
     }
 
@@ -89,13 +89,9 @@ public class EmailService implements IEmailService {
     @Async
     public void sendRecoveryEmail(String toEmail, String token) {
         String link = getCleanBaseUrl() + "/redefinir-senha?token=" + token;
-        System.out.println("=================================================");
-        System.out.println("LINK DE RECUPERAÇÃO DE SENHA GERADO PARA: " + toEmail);
-        System.out.println("LINK: " + link);
-        System.out.println("=================================================");
 
         if (apiKey == null || apiKey.trim().isEmpty()) {
-            System.out.println("Aviso: RESEND_API_KEY não está configurada. O e-mail real não foi enviado.");
+            log.warn("RESEND_API_KEY não está configurada; e-mail de recuperação não enviado");
             return;
         }
 
@@ -137,11 +133,11 @@ public class EmailService implements IEmailService {
                     .retrieve()
                     .toBodilessEntity();
 
-            System.out.println("E-mail real de recuperação enviado via Resend com sucesso para: " + toEmail);
+            log.info("E-mail de recuperação enviado com sucesso");
         } catch (org.springframework.web.client.RestClientResponseException e) {
-            System.err.println("Erro da API do Resend ao enviar e-mail de recuperação para " + toEmail + " (Status " + e.getStatusCode() + "): " + e.getResponseBodyAsString());
+            log.error("API do Resend recusou o e-mail de recuperação. Status: {}", e.getStatusCode());
         } catch (Exception e) {
-            System.err.println("Erro inesperado ao enviar e-mail real de recuperação para " + toEmail + ": " + e.getMessage());
+            log.error("Erro inesperado ao enviar e-mail de recuperação", e);
         }
     }
 
@@ -150,6 +146,15 @@ public class EmailService implements IEmailService {
             return "";
         }
         String clean = baseUrl.trim();
+        while (clean.endsWith("/")) {
+            clean = clean.substring(0, clean.length() - 1);
+        }
+        if (clean.endsWith("/confirmacao")) {
+            clean = clean.substring(0, clean.length() - "/confirmacao".length());
+        }
+        if (clean.endsWith("/redefinir-senha")) {
+            clean = clean.substring(0, clean.length() - "/redefinir-senha".length());
+        }
         while (clean.endsWith("/")) {
             clean = clean.substring(0, clean.length() - 1);
         }

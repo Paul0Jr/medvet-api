@@ -17,10 +17,18 @@ public class SecureTokenService {
     private final ObjectMapper objectMapper = new ObjectMapper()
             .configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-    public SecureTokenService(@Value("${JWT_SECRET:chavesecretapadrao123456789012345}") String secret) {
-        byte[] keyBytes = new byte[16];
+    public SecureTokenService(@Value("${JWT_SECRET}") String secret) {
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException("JWT_SECRET deve ser configurado");
+        }
+
         byte[] secretBytes = secret.getBytes(StandardCharsets.UTF_8);
-        System.arraycopy(secretBytes, 0, keyBytes, 0, Math.min(secretBytes.length, keyBytes.length));
+        if (secretBytes.length < 32) {
+            throw new IllegalStateException("JWT_SECRET deve possuir pelo menos 32 bytes");
+        }
+
+        byte[] keyBytes = new byte[16];
+        System.arraycopy(secretBytes, 0, keyBytes, 0, keyBytes.length);
         this.secretKey = new SecretKeySpec(keyBytes, "AES");
     }
 
