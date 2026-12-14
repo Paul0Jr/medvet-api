@@ -11,7 +11,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U medvet"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-medvet} -d ${DB_NAME:-medvet}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -23,6 +23,27 @@ services:
       - "6379:6379"
     volumes:
       - redis_data:/data
+
+  app:
+    build: .
+    container_name: medvet-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env.example
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-medvet}
+      DATABASE_USERNAME: ${DB_USER:-medvet}
+      DATABASE_PASSWORD: ${DB_PASSWORD:-medvet_password_secure}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      JWT_SECRET: ${JWT_SECRET:-dev-local-only-jwt-secret-change-in-production-32bytes}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+      PORT: ${PORT:-8080}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+    ports:
+      - "${PORT:-8080}:8080"
 
 volumes:
   postgres_data:

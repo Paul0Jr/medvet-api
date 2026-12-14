@@ -22,31 +22,40 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
+import com.medvet.modules.student.application.IAiSimulationService;
 import com.medvet.modules.student.application.ISimulationService;
 import com.medvet.modules.student.application.IStudentService;
 import com.medvet.modules.student.application.IStudentSubjectService;
+import com.medvet.modules.student.dto.response.AiSimulationResponseDTO;
 import com.medvet.modules.student.dto.response.SimulationResponseDTO;
 import com.medvet.modules.student.dto.response.StudentResponseDTO;
 import com.medvet.shared.config.CustomUserDetails;
+import com.medvet.shared.service.CooldownService;
 
 class SimulationWebControllerTest {
 
     private MockMvc mockMvc;
     private ISimulationService simulationService;
+    private IAiSimulationService aiSimulationService;
     private IStudentService studentService;
     private IStudentSubjectService studentSubjectService;
+    private CooldownService cooldownService;
     private CustomUserDetails userDetails;
 
     @BeforeEach
     void setUp() {
         simulationService = mock(ISimulationService.class);
+        aiSimulationService = mock(IAiSimulationService.class);
         studentService = mock(IStudentService.class);
         studentSubjectService = mock(IStudentSubjectService.class);
+        cooldownService = mock(CooldownService.class);
 
         SimulationWebController controller = new SimulationWebController(
                 simulationService,
+                aiSimulationService,
                 studentService,
-                studentSubjectService
+                studentSubjectService,
+                cooldownService
         );
 
         InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();
@@ -145,5 +154,48 @@ class SimulationWebControllerTest {
                 .andExpect(content().string(containsString("já possui disciplinas em andamento")));
 
         verify(studentSubjectService, never()).associateSubject(anyLong(), anyLong(), any());
+    }
+
+    @Test
+    void simularComIa_WithValidRequest_ShouldReturnAiResponseAndAddCooldown() throws Exception {
+        // Arrange
+        AiSimulationResponseDTO response = new AiSimulationResponseDTO(
+                Collections.emptyList(),
+                "2029/2",
+                "Estratégia equilibrada",
+                Collections.emptyMap(),
+                Collections.emptyList(),
+                false
+        );
+        when(cooldownService.isBlocked("ai-sim:joao@email.com")).thenReturn(false);
+        when(aiSimulationService.simulateWithAi(eq("joao@email.com"), any())).thenReturn(response);
+
+        // Act & Assert
+        mockMvc.perform(post("/simulador/simular-ia")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"targetCreditsPerSemester\":20,\"distributeOptatives\":true,\"preferencesText\":\"Foco em clínica\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estimatedCompletionSemester").value("2029/2"))
+                .andExpect(jsonPath("$.overallStrategy").value("Estratégia equilibrada"))
+                .andExpect(jsonPath("$.usedFallback").value(false));
+
+        verify(aiSimulationService, times(1)).simulateWithAi(eq("joao@email.com"), any());
+        verify(cooldownService, times(1)).addCooldown("ai-sim:joao@email.com", 15);
+    }
+
+    @Test
+    void simularComIa_WhenCooldownActive_ShouldReturnTooManyRequests() throws Exception {
+        // Arrange
+        when(cooldownService.isBlocked("ai-sim:joao@email.com")).thenReturn(true);
+        when(cooldownService.getRemainingSeconds("ai-sim:joao@email.com")).thenReturn(10L);
+
+        // Act & Assert
+        mockMvc.perform(post("/simulador/simular-ia")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"targetCreditsPerSemester\":20}"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(content().string(containsString("Aguarde 10 segundos")));
+
+        verify(aiSimulationService, never()).simulateWithAi(any(), any());
     }
 }
