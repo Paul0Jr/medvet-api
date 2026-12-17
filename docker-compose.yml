@@ -11,7 +11,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U medvet"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-medvet} -d ${DB_NAME:-medvet}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -24,6 +24,48 @@ services:
     volumes:
       - redis_data:/data
 
+  ollama:
+    image: ollama/ollama:latest
+    container_name: medvet-ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  app:
+    build: .
+    container_name: medvet-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    env_file:
+      - .env.example
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-medvet}
+      DATABASE_USERNAME: ${DB_USER:-medvet}
+      DATABASE_PASSWORD: ${DB_PASSWORD:-medvet_password_secure}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      JWT_SECRET: ${JWT_SECRET:-dev-local-only-jwt-secret-change-in-production-32bytes}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+      AI_PROVIDER: ${AI_PROVIDER:-ollama}
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      OLLAMA_TIMEOUT_MS: ${OLLAMA_TIMEOUT_MS:-120000}
+      PORT: ${PORT:-8080}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+    ports:
+      - "${PORT:-8080}:8080"
+
 volumes:
   postgres_data:
   redis_data:
+  ollama_data:

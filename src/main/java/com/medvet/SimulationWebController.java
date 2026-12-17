@@ -13,28 +13,40 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 
+import com.medvet.modules.student.application.IAiSimulationService;
 import com.medvet.modules.student.application.ISimulationService;
 import com.medvet.modules.student.application.IStudentService;
+import com.medvet.modules.student.dto.request.AiSimulationRequestDTO;
 import com.medvet.modules.student.dto.request.SimulationRequestDTO;
-import com.medvet.modules.student.dto.response.SimulationResponseDTO;
+import com.medvet.modules.student.dto.response.AiSimulationResponseDTO;
 import com.medvet.modules.student.dto.response.StudentResponseDTO;
 import com.medvet.modules.subject.dto.response.SubjectResponseDTO;
 import com.medvet.shared.exception.ValidationException;
+import com.medvet.shared.service.CooldownService;
+import jakarta.validation.Valid;
 
 @Controller
 public class SimulationWebController {
 
+    private static final int AI_SIMULATION_COOLDOWN_SECONDS = 15;
+
     private final ISimulationService simulationService;
+    private final IAiSimulationService aiSimulationService;
     private final IStudentService studentService;
     private final com.medvet.modules.student.application.IStudentSubjectService studentSubjectService;
+    private final CooldownService cooldownService;
 
     public SimulationWebController(
             ISimulationService simulationService,
+            IAiSimulationService aiSimulationService,
             IStudentService studentService,
-            com.medvet.modules.student.application.IStudentSubjectService studentSubjectService) {
+            com.medvet.modules.student.application.IStudentSubjectService studentSubjectService,
+            CooldownService cooldownService) {
         this.simulationService = simulationService;
+        this.aiSimulationService = aiSimulationService;
         this.studentService = studentService;
         this.studentSubjectService = studentSubjectService;
+        this.cooldownService = cooldownService;
     }
 
     @GetMapping("/simulador")
@@ -68,18 +80,59 @@ public class SimulationWebController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Usuário não autenticado.");
         }
 
+        String cooldownKey = "ai-sim:" + userDetails.getUsername();
+        if (cooldownService.isBlocked(cooldownKey)) {
+            long remaining = cooldownService.getRemainingSeconds(cooldownKey);
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .body("Aguarde " + remaining + " segundos antes de gerar uma nova simulação com IA.");
+        }
+
         try {
-            SimulationResponseDTO response = simulationService.simulateSemesters(
+            AiSimulationResponseDTO response = aiSimulationService.simulateWithAi(
                     userDetails.getUsername(),
-                    request.selectedSubjectIds(),
-                    request.distributeOptatives()
+                    new AiSimulationRequestDTO(
+                            null,
+                            request.distributeOptatives(),
+                            request.selectedSubjectIds(),
+                            null
+                    )
             );
+            cooldownService.addCooldown(cooldownKey, AI_SIMULATION_COOLDOWN_SECONDS);
             return ResponseEntity.ok(response);
         } catch (ValidationException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Erro ao calcular a simulação: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/simulador/simular-ia")
+    @ResponseBody
+    public ResponseEntity<?> simularComIa(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @Valid @RequestBody(required = false) AiSimulationRequestDTO request) {
+
+        if (userDetails == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Usuário não autenticado.");
+        }
+
+        String cooldownKey = "ai-sim:" + userDetails.getUsername();
+        if (cooldownService.isBlocked(cooldownKey)) {
+            long remaining = cooldownService.getRemainingSeconds(cooldownKey);
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .body("Aguarde " + remaining + " segundos antes de gerar uma nova simulação com IA.");
+        }
+
+        try {
+            AiSimulationResponseDTO response = aiSimulationService.simulateWithAi(userDetails.getUsername(), request);
+            cooldownService.addCooldown(cooldownKey, AI_SIMULATION_COOLDOWN_SECONDS);
+            return ResponseEntity.ok(response);
+        } catch (ValidationException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Erro ao gerar a simulação com IA: " + e.getMessage());
         }
     }
 
