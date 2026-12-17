@@ -19,7 +19,6 @@ import com.medvet.modules.student.application.IStudentService;
 import com.medvet.modules.student.dto.request.AiSimulationRequestDTO;
 import com.medvet.modules.student.dto.request.SimulationRequestDTO;
 import com.medvet.modules.student.dto.response.AiSimulationResponseDTO;
-import com.medvet.modules.student.dto.response.SimulationResponseDTO;
 import com.medvet.modules.student.dto.response.StudentResponseDTO;
 import com.medvet.modules.subject.dto.response.SubjectResponseDTO;
 import com.medvet.shared.exception.ValidationException;
@@ -81,12 +80,24 @@ public class SimulationWebController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Usuário não autenticado.");
         }
 
+        String cooldownKey = "ai-sim:" + userDetails.getUsername();
+        if (cooldownService.isBlocked(cooldownKey)) {
+            long remaining = cooldownService.getRemainingSeconds(cooldownKey);
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .body("Aguarde " + remaining + " segundos antes de gerar uma nova simulação com IA.");
+        }
+
         try {
-            SimulationResponseDTO response = simulationService.simulateSemesters(
+            AiSimulationResponseDTO response = aiSimulationService.simulateWithAi(
                     userDetails.getUsername(),
-                    request.selectedSubjectIds(),
-                    request.distributeOptatives()
+                    new AiSimulationRequestDTO(
+                            null,
+                            request.distributeOptatives(),
+                            request.selectedSubjectIds(),
+                            null
+                    )
             );
+            cooldownService.addCooldown(cooldownKey, AI_SIMULATION_COOLDOWN_SECONDS);
             return ResponseEntity.ok(response);
         } catch (ValidationException e) {
             return ResponseEntity.badRequest().body(e.getMessage());

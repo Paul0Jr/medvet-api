@@ -80,10 +80,6 @@
                     </label>
                 </div>
 
-                <button id="btn-simulate" class="login-btn" style="width: 100%; margin: 0;" disabled>
-                    Simular
-                </button>
-
                 <!-- Action to save simulated semester -->
                 <div id="save-simulation-container" style="display: none; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
                     <button id="btn-save-simulation" class="login-btn" style="width: 100%; margin: 0; background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);">
@@ -126,21 +122,21 @@
                 </div>
 
                 <!-- Grid of checkboxes -->
-                <div th:unless="${#lists.isEmpty(eligibleSubjects)}" class="sim-card-grid">
-                    <div th:each="subject : ${eligibleSubjects}" 
-                         class="subject-sim-card" 
-                         th:data-id="${subject.id}" 
-                         th:data-credits="${subject.credits}" 
+                <div class="sim-card-grid" th:unless="${#lists.isEmpty(eligibleSubjects)}">
+                    <div th:each="subject : ${eligibleSubjects}"
+                         class="subject-sim-card"
+                         th:data-id="${subject.id}"
+                         th:data-credits="${subject.credits}"
                          onclick="toggleCard(this)">
-                        
+
                         <input type="checkbox" name="subjectIds" th:value="${subject.id}" onclick="event.stopPropagation(); syncCard(this);" />
-                        
+
                         <div>
                             <span class="code-badge" th:text="'Cód. ' + ${subject.code}">Cód. 101</span>
                             <span th:if="${subject.optative}" class="code-badge" style="background: rgba(234, 179, 8, 0.15); color: #f59e0b; font-weight: 700; border: 1px solid rgba(234, 179, 8, 0.3);">OPT</span>
                             <div class="subject-title" th:text="${subject.name}">Anatomia Veterinária I</div>
                         </div>
-                        
+
                         <div class="subject-info-row">
                             <span class="subject-info-badge" th:text="${subject.credits} + ' CR'">4 CR</span>
                             <span class="subject-info-badge" style="background: var(--hover-overlay); color: var(--text-secondary);" th:text="${subject.workload} + 'h'">60h</span>
@@ -148,10 +144,22 @@
                         </div>
                     </div>
                 </div>
+
+                <button type="button" id="btn-simulate" class="login-btn" style="width: 100%; max-width: 420px; margin: 0 auto; display: block;" disabled aria-describedby="credits-msg">
+                    Simular com IA
+                </button>
+                <p style="font-size: 12px; color: var(--text-secondary); margin: 0.75rem 0 2rem; text-align: center;">
+                    Selecione disciplinas elegíveis até atingir pelo menos 12 créditos para habilitar a simulação.
+                </p>
             </section>
 
             <!-- Results Section (Timeline) -->
             <section id="results-section" style="display: none; border-top: 1px solid var(--border); padding-top: 2rem; margin-top: 2rem;">
+                <div id="ai-result-summary" style="display: none; background: var(--background); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem;">
+                    <p id="ai-result-status" style="font-size: 13px; font-weight: 700; margin: 0 0 0.5rem;"></p>
+                    <p id="ai-result-strategy" style="font-size: 13px; color: var(--text-secondary); margin: 0;"></p>
+                    <ul id="ai-result-warnings" style="font-size: 12px; color: var(--text-secondary); margin: 0.5rem 0 0; padding-left: 1.25rem;"></ul>
+                </div>
                 <!-- Print Header (Hidden on screen, visible on print PDF) -->
                 <div class="print-pdf-header">
                     <h1 style="color: #0d9488; margin: 0 0 0.5rem 0; font-size: 24px; font-weight: 800;">WebFAVET - Projeção de Conclusão Curricular</h1>
@@ -243,19 +251,19 @@
             if (totalCredits > 36) {
                 creditsValEl.style.color = '#e53e3e';
                 progressBarEl.style.background = '#e53e3e';
-                simulateBtn.disabled = true;
+                if (simulateBtn) simulateBtn.disabled = true;
                 msgEl.style.color = '#e53e3e';
                 msgEl.innerText = "O limite máximo de créditos por semestre é 36 créditos. Remova algumas disciplinas.";
             } else if (totalCredits >= 12) {
                 creditsValEl.style.color = '#0d9488';
                 progressBarEl.style.background = '#0d9488';
-                simulateBtn.disabled = false;
+                if (simulateBtn) simulateBtn.disabled = false;
                 msgEl.style.color = 'var(--text-secondary)';
                 msgEl.innerText = "Requisito mínimo de créditos atingido! Pronto para simular.";
             } else {
                 creditsValEl.style.color = '#e53e3e';
                 progressBarEl.style.background = '#e53e3e';
-                simulateBtn.disabled = true;
+                if (simulateBtn) simulateBtn.disabled = true;
                 msgEl.style.color = '#e53e3e';
                 msgEl.innerText = "Selecione no mínimo 12 créditos para realizar a simulação. Faltam " + (12 - totalCredits) + " créditos.";
             }
@@ -264,7 +272,8 @@
             document.getElementById('save-simulation-container').style.display = 'none';
         }
 
-        document.getElementById('btn-simulate').addEventListener('click', function() {
+        const simulateButton = document.getElementById('btn-simulate');
+        if (simulateButton) simulateButton.addEventListener('click', function() {
             const checkboxes = document.querySelectorAll('input[name="subjectIds"]:checked');
             const selectedIds = Array.from(checkboxes).map(cb => parseInt(cb.value));
 
@@ -273,19 +282,25 @@
             // Exibir loading ou desabilitar botão
             const btn = this;
             btn.disabled = true;
-            btn.innerText = "Calculando...";
+            btn.innerText = "Gerando simulação com IA...";
 
             const distributeOptatives = document.getElementById('distribute-optatives').checked;
+            const selectedCredits = selectedIds.reduce((total, id) => {
+                const card = document.querySelector(`.subject-sim-card[data-id="${id}"]`);
+                return total + Number(card?.getAttribute('data-credits') || 0);
+            }, 0);
 
-            fetch('/simulador/calcular', {
+            fetch('/simulador/simular-ia', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     [csrfHeader]: csrfToken
                 },
                 body: JSON.stringify({
-                    selectedSubjectIds: selectedIds,
-                    distributeOptatives: distributeOptatives
+                    targetCreditsPerSemester: selectedCredits,
+                    distributeOptatives: distributeOptatives,
+                    pinnedFirstSemesterSubjectIds: selectedIds,
+                    preferencesText: 'Priorize uma distribuição equilibrada dos créditos e o desbloqueio de pré-requisitos.'
                 })
             })
             .then(response => {
@@ -295,7 +310,21 @@
                 return response.json();
             })
             .then(data => {
+                const plannedFirstSemester = data.semesters.find(semester =>
+                    selectedIds.every(id => semester.subjects.some(subject => subject.id === id))
+                );
+                if (!plannedFirstSemester) {
+                    throw new Error('A simulação da IA não incluiu todas as disciplinas selecionadas no primeiro semestre planejado.');
+                }
+
+                document.querySelectorAll('input[name="subjectIds"]').forEach(checkbox => {
+                    checkbox.checked = plannedFirstSemester.subjects.some(subject => subject.id === Number(checkbox.value));
+                    updateCardState(checkbox.closest('.subject-sim-card'), checkbox.checked);
+                });
+                recalculateCredits();
+
                 renderTimeline(data);
+                renderAiSummary(data);
                 document.getElementById('results-section').style.display = 'block';
                 // Show save container
                 document.getElementById('save-simulation-container').style.display = 'block';
@@ -307,7 +336,7 @@
             })
             .finally(() => {
                 btn.disabled = false;
-                btn.innerText = "Simular Conclusão";
+                btn.innerText = "Simular com IA";
             });
         });
 
@@ -471,6 +500,26 @@
                 <h2>Previsão de Conclusão do Curso: ${data.estimatedCompletionSemester}</h2>
             `;
             summaryDiv.appendChild(badge);
+        }
+
+        function renderAiSummary(data) {
+            const summary = document.getElementById('ai-result-summary');
+            const status = document.getElementById('ai-result-status');
+            const strategy = document.getElementById('ai-result-strategy');
+            const warnings = document.getElementById('ai-result-warnings');
+
+            status.textContent = data.usedFallback
+                ? 'A IA não gerou um plano válido; foi usada a projeção determinística.'
+                : 'Plano gerado pela IA.';
+            status.style.color = data.usedFallback ? '#b45309' : '#0d9488';
+            strategy.textContent = data.overallStrategy || '';
+            warnings.replaceChildren();
+            (data.warnings || []).forEach(warning => {
+                const item = document.createElement('li');
+                item.textContent = warning;
+                warnings.appendChild(item);
+            });
+            summary.style.display = 'block';
         }
 
         // Expand/collapse bottom sheet on mobile

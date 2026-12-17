@@ -27,7 +27,6 @@ import com.medvet.modules.student.application.ISimulationService;
 import com.medvet.modules.student.application.IStudentService;
 import com.medvet.modules.student.application.IStudentSubjectService;
 import com.medvet.modules.student.dto.response.AiSimulationResponseDTO;
-import com.medvet.modules.student.dto.response.SimulationResponseDTO;
 import com.medvet.modules.student.dto.response.StudentResponseDTO;
 import com.medvet.shared.config.CustomUserDetails;
 import com.medvet.shared.service.CooldownService;
@@ -103,8 +102,16 @@ class SimulationWebControllerTest {
     @Test
     void calcularProjecao_WithValidData_ShouldReturnResponseDTO() throws Exception {
         // Arrange
-        SimulationResponseDTO response = new SimulationResponseDTO(Collections.emptyList(), "2029/2");
-        when(simulationService.simulateSemesters(eq("joao@email.com"), any(), any())).thenReturn(response);
+        AiSimulationResponseDTO response = new AiSimulationResponseDTO(
+                Collections.emptyList(),
+                "2029/2",
+                "Plano gerado com IA",
+                Collections.emptyMap(),
+                Collections.emptyList(),
+                false
+        );
+        when(cooldownService.isBlocked("ai-sim:joao@email.com")).thenReturn(false);
+        when(aiSimulationService.simulateWithAi(eq("joao@email.com"), any())).thenReturn(response);
 
         // Act & Assert
         mockMvc.perform(post("/simulador/calcular")
@@ -113,7 +120,9 @@ class SimulationWebControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estimatedCompletionSemester").value("2029/2"));
 
-        verify(simulationService, times(1)).simulateSemesters(eq("joao@email.com"), any(), any());
+        verify(aiSimulationService, times(1)).simulateWithAi(eq("joao@email.com"), any());
+        verify(simulationService, never()).simulateSemesters(any(), any(), any());
+        verify(cooldownService, times(1)).addCooldown("ai-sim:joao@email.com", 15);
     }
 
     @Test

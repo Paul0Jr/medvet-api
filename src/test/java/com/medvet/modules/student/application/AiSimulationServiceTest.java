@@ -2,7 +2,6 @@ package com.medvet.modules.student.application;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -23,7 +22,6 @@ import com.medvet.modules.student.domain.entity.StudentSubject;
 import com.medvet.modules.student.dto.request.AiSimulationRequestDTO;
 import com.medvet.modules.student.dto.response.AiSimulationResponseDTO;
 import com.medvet.modules.student.dto.response.SimulatedSemesterDTO;
-import com.medvet.modules.student.dto.response.SimulationResponseDTO;
 import com.medvet.modules.student.infrastructure.repository.StudentRepository;
 import com.medvet.modules.student.infrastructure.repository.StudentSubjectRepository;
 import com.medvet.modules.subject.domain.entity.Subject;
@@ -31,7 +29,7 @@ import com.medvet.modules.subject.dto.response.SubjectResponseDTO;
 import com.medvet.modules.subject.infrastructure.mapper.ISubjectMapper;
 import com.medvet.modules.subject.infrastructure.repository.SubjectRepository;
 import com.medvet.shared.exception.ValidationException;
-import com.medvet.shared.service.IGeminiClient;
+import com.medvet.shared.service.IStructuredLlmClient;
 
 class AiSimulationServiceTest {
 
@@ -39,8 +37,7 @@ class AiSimulationServiceTest {
     private StudentSubjectRepository studentSubjectRepository;
     private SubjectRepository subjectRepository;
     private ISubjectMapper subjectMapper;
-    private ISimulationService simulationService;
-    private IGeminiClient geminiClient;
+    private IStructuredLlmClient llmClient;
     private AiSimulationService aiSimulationService;
 
     private Student student;
@@ -55,16 +52,14 @@ class AiSimulationServiceTest {
         studentSubjectRepository = mock(StudentSubjectRepository.class);
         subjectRepository = mock(SubjectRepository.class);
         subjectMapper = mock(ISubjectMapper.class);
-        simulationService = mock(ISimulationService.class);
-        geminiClient = mock(IGeminiClient.class);
+        llmClient = mock(IStructuredLlmClient.class);
 
         aiSimulationService = new AiSimulationService(
                 studentRepository,
                 studentSubjectRepository,
                 subjectRepository,
                 subjectMapper,
-                simulationService,
-                geminiClient,
+                llmClient,
                 Clock.fixed(Instant.parse("2026-09-08T12:00:00Z"), ZoneOffset.UTC)
         );
 
@@ -102,11 +97,11 @@ class AiSimulationServiceTest {
     }
 
     @Test
-    void simulateWithAi_WithValidGeminiPlan_ShouldReturnValidatedPlan() {
+    void simulateWithAi_WithValidLlmPlan_ShouldReturnValidatedPlan() {
         when(studentRepository.findByEmail("joao@email.com")).thenReturn(Optional.of(student));
         when(subjectRepository.findAll()).thenReturn(List.of(anatomia1, bioquimica, anatomia2, optativa1));
         when(studentSubjectRepository.findByStudentId(1L)).thenReturn(Collections.emptyList());
-        when(geminiClient.isConfigured()).thenReturn(true);
+        when(llmClient.isConfigured()).thenReturn(true);
 
         String validJson = """
                 {
@@ -126,7 +121,7 @@ class AiSimulationServiceTest {
                   "warnings": []
                 }
                 """;
-        when(geminiClient.generateStructuredJson(anyString(), anyString(), any())).thenReturn(validJson);
+        when(llmClient.generateStructuredJson(anyString(), anyString(), any())).thenReturn(validJson);
 
         AiSimulationRequestDTO request = new AiSimulationRequestDTO(12, true, List.of(101L), "Foco em pequenos animais");
         AiSimulationResponseDTO response = aiSimulationService.simulateWithAi("joao@email.com", request);
@@ -137,7 +132,6 @@ class AiSimulationServiceTest {
         assertEquals("2027/1", response.semesters().get(0).semesterLabel());
         assertEquals(12, response.semesters().get(0).totalCredits());
         assertEquals("Base obrigatória e destrava Anatomia II.", response.semesterRationales().get("2027/1"));
-        verify(simulationService, never()).simulateSemesters(anyString(), any(), anyBoolean());
     }
 
     @Test
@@ -145,7 +139,7 @@ class AiSimulationServiceTest {
         when(studentRepository.findByEmail("joao@email.com")).thenReturn(Optional.of(student));
         when(subjectRepository.findAll()).thenReturn(List.of(anatomia1, bioquimica, anatomia2, optativa1));
         when(studentSubjectRepository.findByStudentId(1L)).thenReturn(Collections.emptyList());
-        when(geminiClient.isConfigured()).thenReturn(true);
+        when(llmClient.isConfigured()).thenReturn(true);
 
         String invalidFirstAttempt = """
                 {
@@ -179,7 +173,7 @@ class AiSimulationServiceTest {
                 }
                 """;
 
-        when(geminiClient.generateStructuredJson(anyString(), anyString(), any()))
+        when(llmClient.generateStructuredJson(anyString(), anyString(), any()))
                 .thenReturn(invalidFirstAttempt)
                 .thenReturn(correctedSecondAttempt);
 
@@ -190,31 +184,26 @@ class AiSimulationServiceTest {
 
         assertFalse(response.usedFallback());
         assertEquals("2027/2", response.estimatedCompletionSemester());
-        verify(geminiClient, times(2)).generateStructuredJson(anyString(), anyString(), any());
+        verify(llmClient, times(2)).generateStructuredJson(anyString(), anyString(), any());
     }
 
     @Test
-    void simulateWithAi_WhenGeminiNotConfigured_ShouldUseDeterministicFallback() {
+    void simulateWithAi_WhenLlmNotConfigured_ShouldFailWithoutFallback() {
         when(studentRepository.findByEmail("joao@email.com")).thenReturn(Optional.of(student));
         when(subjectRepository.findAll()).thenReturn(List.of(anatomia1, bioquimica, anatomia2, optativa1));
         when(studentSubjectRepository.findByStudentId(1L)).thenReturn(Collections.emptyList());
-        when(geminiClient.isConfigured()).thenReturn(false);
+        when(llmClient.isConfigured()).thenReturn(false);
 
-        SimulationResponseDTO fallbackDto = new SimulationResponseDTO(
-                List.of(new SimulatedSemesterDTO("2027/1", List.of(), 12, 180)),
-                "2027/2"
-        );
-        when(simulationService.simulateSemesters(eq("joao@email.com"), any(), eq(false))).thenReturn(fallbackDto);
-
-        AiSimulationResponseDTO response = aiSimulationService.simulateWithAi(
-                "joao@email.com",
-                new AiSimulationRequestDTO(12, false, List.of(), null)
+        IStructuredLlmClient.LlmIntegrationException exception = assertThrows(
+                IStructuredLlmClient.LlmIntegrationException.class,
+                () -> aiSimulationService.simulateWithAi(
+                        "joao@email.com",
+                        new AiSimulationRequestDTO(12, false, List.of(), null)
+                )
         );
 
-        assertTrue(response.usedFallback());
-        assertEquals("2027/2", response.estimatedCompletionSemester());
-        assertFalse(response.warnings().isEmpty());
-        verify(geminiClient, never()).generateStructuredJson(anyString(), anyString(), any());
+        assertTrue(exception.getMessage().contains("não está configurado"));
+        verify(llmClient, never()).generateStructuredJson(anyString(), anyString(), any());
     }
 
     @Test
@@ -236,7 +225,7 @@ class AiSimulationServiceTest {
         when(subjectRepository.findAll()).thenReturn(List.of(anatomia1, bioquimica, anatomia2, optativa1));
         StudentSubject cursandoAnatomia1 = new StudentSubject(student, anatomia1, EnrollmentStatus.CURSANDO);
         when(studentSubjectRepository.findByStudentId(1L)).thenReturn(List.of(cursandoAnatomia1));
-        when(geminiClient.isConfigured()).thenReturn(true);
+        when(llmClient.isConfigured()).thenReturn(true);
 
         String validJson = """
                 {
@@ -251,7 +240,7 @@ class AiSimulationServiceTest {
                   "warnings": []
                 }
                 """;
-        when(geminiClient.generateStructuredJson(anyString(), anyString(), any())).thenReturn(validJson);
+        when(llmClient.generateStructuredJson(anyString(), anyString(), any())).thenReturn(validJson);
 
         AiSimulationResponseDTO response = aiSimulationService.simulateWithAi(
                 "joao@email.com",

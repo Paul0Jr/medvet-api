@@ -41,6 +41,7 @@ A aplicação é um monólito Spring Boot: o backend, as páginas Thymeleaf e os
 | Segurança | Spring Security, BCrypt e sessão HTTP |
 | Persistência | Spring Data JPA e Hibernate |
 | Banco principal | PostgreSQL 16 |
+| IA local | Ollama (configurável) |
 | Migrations | Flyway |
 | Testes | JUnit 5, Mockito, MockMvc e H2 |
 | Build | Maven Wrapper |
@@ -157,6 +158,10 @@ RESEND_REPLY_TO_EMAIL=
 
 APP_BASE_URL=http://localhost:8080
 PORT=8080
+AI_PROVIDER=ollama
+OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_MODEL=qwen2.5:3b
+OLLAMA_TIMEOUT_MS=120000
 ```
 
 Variáveis obrigatórias:
@@ -179,6 +184,23 @@ Variáveis opcionais:
 | `RESEND_API_KEY` | vazio | Chave da API Resend |
 | `RESEND_FROM_EMAIL` | endereço configurado pela aplicação | Remetente verificado no Resend |
 | `RESEND_REPLY_TO_EMAIL` | vazio | Endereço de resposta |
+| `AI_PROVIDER` | `gemini` | Provedor de IA: `ollama` (local) ou `gemini` (deploy) |
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | Endereço do servidor Ollama |
+| `OLLAMA_MODEL` | `qwen2.5:3b` | Modelo local instalado no Ollama |
+| `OLLAMA_TIMEOUT_MS` | `120000` | Tempo máximo da geração local em milissegundos |
+| `GEMINI_API_KEY` | vazio | Chave para o provedor Gemini |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Modelo usado pelo Gemini |
+| `GEMINI_TIMEOUT_MS` | `15000` | Tempo máximo da chamada ao Gemini em milissegundos |
+
+Para desenvolvimento local, configure `AI_PROVIDER=ollama` no `.env`, instale/inicie o Ollama e baixe o modelo:
+
+```powershell
+ollama pull qwen2.5:3b
+```
+
+No ambiente de deploy, configure `AI_PROVIDER=gemini` e defina `GEMINI_API_KEY` nas variáveis do serviço. O padrão da aplicação também é Gemini caso `AI_PROVIDER` não seja definido.
+
+As simulações de semestre sempre consultam o provedor de IA configurado; se o Ollama/Gemini estiver indisponível ou sem configuração, a API retorna erro em vez de usar uma projeção determinística.
 
 Sem `RESEND_API_KEY`, a aplicação inicia, mas não entrega os links de ativação e recuperação. Não use esse modo para validar o fluxo completo de cadastro.
 
@@ -212,7 +234,17 @@ O perfil de desenvolvimento habilita exibição de SQL e atualização automáti
 
 ## Docker
 
-O Compose atual sobe apenas PostgreSQL e Redis. A aplicação precisa ser iniciada pelo Maven ou pelo `Dockerfile`.
+O Compose sobe PostgreSQL, Redis, Ollama e a aplicação.
+
+Baixe o modelo no container Ollama antes de solicitar uma simulação:
+
+```bash
+docker compose up -d ollama
+docker compose exec ollama ollama pull qwen2.5:3b
+docker compose up -d app
+```
+
+O endpoint Ollama publicado pelo Compose está limitado a `127.0.0.1`; a aplicação conversa com ele pela rede interna do Compose. O volume `ollama_data` persiste os modelos. A inferência local exige memória e CPU adequadas; dimensione esses recursos conforme o modelo escolhido.
 
 Construa a imagem:
 

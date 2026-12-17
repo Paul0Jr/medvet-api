@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -18,7 +19,6 @@ import com.medvet.modules.student.domain.entity.StudentSubject;
 import com.medvet.modules.student.dto.request.AiSimulationRequestDTO;
 import com.medvet.modules.student.dto.response.AiSimulationResponseDTO;
 import com.medvet.modules.student.dto.response.SimulatedSemesterDTO;
-import com.medvet.modules.student.dto.response.SimulationResponseDTO;
 import com.medvet.modules.student.infrastructure.repository.StudentRepository;
 import com.medvet.modules.student.infrastructure.repository.StudentSubjectRepository;
 import com.medvet.modules.subject.domain.entity.Subject;
@@ -27,10 +27,9 @@ import com.medvet.modules.subject.infrastructure.mapper.ISubjectMapper;
 import com.medvet.modules.subject.infrastructure.repository.SubjectRepository;
 import com.medvet.shared.exception.EntityNotFoundException;
 import com.medvet.shared.exception.ValidationException;
-import com.medvet.shared.service.IGeminiClient;
+import com.medvet.shared.service.IStructuredLlmClient;
 
 @Service
-@Transactional(readOnly = true)
 public class AiSimulationService implements IAiSimulationService {
 
     private static final Logger log = LoggerFactory.getLogger(AiSimulationService.class);
@@ -45,8 +44,7 @@ public class AiSimulationService implements IAiSimulationService {
     private final StudentSubjectRepository studentSubjectRepository;
     private final SubjectRepository subjectRepository;
     private final ISubjectMapper subjectMapper;
-    private final ISimulationService simulationService;
-    private final IGeminiClient geminiClient;
+    private final IStructuredLlmClient llmClient;
     private final Clock clock;
     private final ObjectMapper objectMapper;
 
@@ -55,21 +53,20 @@ public class AiSimulationService implements IAiSimulationService {
             StudentSubjectRepository studentSubjectRepository,
             SubjectRepository subjectRepository,
             ISubjectMapper subjectMapper,
-            ISimulationService simulationService,
-            IGeminiClient geminiClient,
+            IStructuredLlmClient llmClient,
             Clock clock) {
         this.studentRepository = studentRepository;
         this.studentSubjectRepository = studentSubjectRepository;
         this.subjectRepository = subjectRepository;
         this.subjectMapper = subjectMapper;
-        this.simulationService = simulationService;
-        this.geminiClient = geminiClient;
+        this.llmClient = llmClient;
         this.clock = clock;
         this.objectMapper = new ObjectMapper()
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     }
 
     @Override
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public AiSimulationResponseDTO simulateWithAi(String studentEmail, AiSimulationRequestDTO request) {
         Student student = studentRepository.findByEmail(studentEmail)
                 .orElseThrow(() -> new EntityNotFoundException("Estudante não encontrado com o e-mail: " + studentEmail));
@@ -131,16 +128,9 @@ public class AiSimulationService implements IAiSimulationService {
             return buildAlreadyCompletedResponse(cursandoSubjects, currentSemesterLabel);
         }
 
-        if (!geminiClient.isConfigured()) {
-            log.info("GEMINI_API_KEY não configurada; executando simulação determinística de fallback.");
-            return runDeterministicFallback(
-                    studentEmail,
-                    safeRequest,
-                    remainingSubjects,
-                    completedOrInProgressIds,
-                    pinnedIds,
-                    "Chave da API do Gemini não configurada; foi utilizada a projeção determinística padrão."
-            );
+        if (!llmClient.isConfigured()) {
+            throw new IStructuredLlmClient.LlmIntegrationException(
+                    "O provedor de IA não está configurado. Configure o Ollama localmente ou o Gemini no deploy.");
         }
 
         String systemInstruction = buildSystemInstruction();
@@ -164,8 +154,8 @@ public class AiSimulationService implements IAiSimulationService {
                       + "\nReplaneje corrigindo exatamente esses erros e respeitando todas as regras.";
 
             try {
-                String rawJson = geminiClient.generateStructuredJson(systemInstruction, promptToSend, buildResponseSchema());
-                GeminiPlan plan = objectMapper.readValue(rawJson, GeminiPlan.class);
+                String rawJson = llmClient.generateStructuredJson(systemInstruction, promptToSend, buildResponseSchema());
+                AiPlan plan = objectMapper.readValue(rawJson, AiPlan.class);
 
                 return validateAndBuildResponse(
                         plan,
@@ -178,22 +168,18 @@ public class AiSimulationService implements IAiSimulationService {
                         pinnedIds
                 );
             } catch (PlanValidationException e) {
-                log.warn("Plano gerado pelo Gemini falhou na validação (tentativa {}/{}): {}", attempt, MAX_AI_ATTEMPTS, e.getMessage());
+                log.warn("Plano gerado pelo provedor de IA falhou na validação (tentativa {}/{}): {}", attempt, MAX_AI_ATTEMPTS, e.getMessage());
                 feedback = e.getMessage();
             } catch (Exception e) {
-                log.warn("Falha ao consultar ou interpretar Gemini (tentativa {}/{}): {}", attempt, MAX_AI_ATTEMPTS, e.getMessage());
-                break;
+                log.warn("Falha ao consultar ou interpretar o provedor de IA (tentativa {}/{}): {}", attempt, MAX_AI_ATTEMPTS, e.getMessage());
+                throw new IStructuredLlmClient.LlmIntegrationException(
+                        "Não foi possível gerar a simulação com IA.", e);
             }
         }
 
-        return runDeterministicFallback(
-                studentEmail,
-                safeRequest,
-                remainingSubjects,
-                completedOrInProgressIds,
-                pinnedIds,
-                "Não foi possível obter um plano válido da IA no momento; foi aplicada a projeção determinística padrão."
-        );
+        throw new IStructuredLlmClient.LlmIntegrationException(
+                "A IA não conseguiu gerar um plano válido após " + MAX_AI_ATTEMPTS
+                        + " tentativas: " + feedback);
     }
 
     private void validatePinnedSubjects(
@@ -228,7 +214,7 @@ public class AiSimulationService implements IAiSimulationService {
     }
 
     private AiSimulationResponseDTO validateAndBuildResponse(
-            GeminiPlan plan,
+            AiPlan plan,
             List<Subject> cursandoSubjects,
             String currentSemesterLabel,
             String nextLabel,
@@ -266,7 +252,7 @@ public class AiSimulationService implements IAiSimulationService {
         String lastLabel = currentSemesterLabel;
 
         for (int i = 0; i < plan.semesters().size(); i++) {
-            GeminiSemester gs = plan.semesters().get(i);
+            AiSemester gs = plan.semesters().get(i);
             if (gs.subjectIds() == null || gs.subjectIds().isEmpty()) {
                 throw new PlanValidationException("O semestre " + expectedLabel + " foi retornado sem disciplinas.");
             }
@@ -357,129 +343,6 @@ public class AiSimulationService implements IAiSimulationService {
                 warnings,
                 false
         );
-    }
-
-    private AiSimulationResponseDTO runDeterministicFallback(
-            String studentEmail,
-            AiSimulationRequestDTO request,
-            List<Subject> remainingSubjects,
-            Set<Long> completedOrInProgressIds,
-            List<Long> pinnedIds,
-            String warningMessage) {
-
-        List<Long> seedIds = buildFallbackFirstSemesterIds(remainingSubjects, completedOrInProgressIds, pinnedIds, request.targetCreditsPerSemester());
-        Map<Long, Subject> remainingById = remainingSubjects.stream()
-                .collect(Collectors.toMap(Subject::getId, s -> s));
-        int seedCredits = seedIds.stream()
-                .map(remainingById::get)
-                .filter(Objects::nonNull)
-                .mapToInt(Subject::getCredits)
-                .sum();
-
-        if (seedCredits < MIN_CREDITS) {
-            List<Subject> seedSubjects = seedIds.stream()
-                    .map(remainingById::get)
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toList());
-            LocalDate now = LocalDate.now(clock);
-            String currentLabel = (now.getMonthValue() <= 7) ? (now.getYear() + "/1") : (now.getYear() + "/2");
-            String nextLabel = getNextSemesterLabel(currentLabel);
-            List<SubjectResponseDTO> dtos = seedSubjects.stream().map(subjectMapper::toResponseDTO).collect(Collectors.toList());
-            int totalWorkload = seedSubjects.stream().mapToInt(Subject::getWorkload).sum();
-            List<SimulatedSemesterDTO> semesters = seedSubjects.isEmpty()
-                    ? List.of()
-                    : List.of(new SimulatedSemesterDTO(nextLabel, dtos, seedCredits, totalWorkload));
-
-            return new AiSimulationResponseDTO(
-                    semesters,
-                    seedSubjects.isEmpty() ? currentLabel : nextLabel,
-                    "Projeção calculada pelo algoritmo determinístico padrão.",
-                    Map.of(),
-                    List.of(warningMessage),
-                    true
-            );
-        }
-
-        SimulationResponseDTO fallback = simulationService.simulateSemesters(
-                studentEmail,
-                seedIds,
-                Boolean.TRUE.equals(request.distributeOptatives())
-        );
-
-        return new AiSimulationResponseDTO(
-                fallback.semesters(),
-                fallback.estimatedCompletionSemester(),
-                "Projeção calculada pelo algoritmo determinístico padrão.",
-                Map.of(),
-                List.of(warningMessage),
-                true
-        );
-    }
-
-    private List<Long> buildFallbackFirstSemesterIds(
-            List<Subject> remainingSubjects,
-            Set<Long> completedOrInProgressIds,
-            List<Long> pinnedIds,
-            Integer targetCredits) {
-
-        int target = (targetCredits != null && targetCredits >= MIN_CREDITS && targetCredits <= MAX_CREDITS)
-                ? targetCredits
-                : DEFAULT_TARGET_CREDITS;
-
-        Map<Long, Subject> remainingById = remainingSubjects.stream()
-                .collect(Collectors.toMap(Subject::getId, s -> s));
-
-        List<Long> selected = new ArrayList<>();
-        Set<Long> selectedSet = new HashSet<>();
-        int currentCredits = 0;
-
-        for (Long id : pinnedIds) {
-            Subject s = remainingById.get(id);
-            if (s != null && selectedSet.add(id)) {
-                selected.add(id);
-                currentCredits += s.getCredits();
-            }
-        }
-
-        List<Subject> eligible = remainingSubjects.stream()
-                .filter(s -> !selectedSet.contains(s.getId()))
-                .filter(s -> s.getPrerequisites().stream().allMatch(p -> completedOrInProgressIds.contains(p.getId())))
-                .sorted(Comparator.comparing(Subject::getOptative)
-                        .thenComparing(Subject::getSemester)
-                        .thenComparing(Comparator.comparing(Subject::getWorkload).reversed()))
-                .collect(Collectors.toList());
-
-        for (Subject s : eligible) {
-            if (currentCredits >= MIN_CREDITS && currentCredits + s.getCredits() > target) {
-                continue;
-            }
-            if (currentCredits + s.getCredits() <= MAX_CREDITS) {
-                selected.add(s.getId());
-                selectedSet.add(s.getId());
-                currentCredits += s.getCredits();
-            }
-            if (currentCredits >= target) {
-                break;
-            }
-        }
-
-        if (currentCredits < MIN_CREDITS) {
-            for (Subject s : eligible) {
-                if (selectedSet.contains(s.getId())) {
-                    continue;
-                }
-                if (currentCredits + s.getCredits() <= MAX_CREDITS) {
-                    selected.add(s.getId());
-                    selectedSet.add(s.getId());
-                    currentCredits += s.getCredits();
-                }
-                if (currentCredits >= MIN_CREDITS) {
-                    break;
-                }
-            }
-        }
-
-        return selected;
     }
 
     private AiSimulationResponseDTO buildAlreadyCompletedResponse(List<Subject> cursandoSubjects, String currentSemesterLabel) {
@@ -623,13 +486,13 @@ public class AiSimulationService implements IAiSimulationService {
             int unlocksCount
     ) {}
 
-    private record GeminiPlan(
+    private record AiPlan(
             String overallStrategy,
-            List<GeminiSemester> semesters,
+            List<AiSemester> semesters,
             List<String> warnings
     ) {}
 
-    private record GeminiSemester(
+    private record AiSemester(
             String semesterLabel,
             List<Long> subjectIds,
             String rationale
