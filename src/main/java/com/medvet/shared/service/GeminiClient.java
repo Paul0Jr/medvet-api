@@ -10,6 +10,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -35,11 +36,11 @@ public class GeminiClient implements IGeminiClient {
 
     public GeminiClient(
             @Value("${gemini.api-key:}") String apiKey,
-            @Value("${gemini.model:gemini-2.5-flash}") String model,
+            @Value("${gemini.model:gemini-2.5-flash-lite}") String model,
             @Value("${gemini.base-url:https://generativelanguage.googleapis.com/v1beta}") String baseUrl,
             @Value("${gemini.timeout-ms:15000}") long timeoutMs) {
         this.apiKey = apiKey != null ? apiKey.trim() : "";
-        this.model = (model != null && !model.trim().isEmpty()) ? model.trim() : "gemini-2.5-flash";
+        this.model = (model != null && !model.trim().isEmpty()) ? model.trim() : "gemini-2.5-flash-lite";
         this.baseUrl = normalizeBaseUrl(baseUrl);
         this.timeoutMs = timeoutMs > 0 ? timeoutMs : 15000L;
         this.httpClient = HttpClient.newBuilder()
@@ -90,8 +91,12 @@ public class GeminiClient implements IGeminiClient {
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                log.warn("API do Gemini retornou status HTTP {}", response.statusCode());
-                throw new GeminiIntegrationException("Falha na comunicação com a API do Gemini (HTTP " + response.statusCode() + ").");
+                String apiError = extractApiErrorMessage(response.body());
+                log.warn("API do Gemini retornou HTTP {} para o modelo {}: {}",
+                        response.statusCode(), model, apiError);
+                throw new GeminiIntegrationException(
+                        "Falha na comunicação com a API do Gemini (HTTP " + response.statusCode() + "): "
+                                + apiError);
             }
 
             return extractTextFromResponse(response.body());
@@ -127,6 +132,23 @@ public class GeminiClient implements IGeminiClient {
         }
 
         return text;
+    }
+
+    private String extractApiErrorMessage(String responseBody) {
+        try {
+            JsonNode errorMessage = objectMapper.readTree(responseBody).path("error").path("message");
+            if (errorMessage.isTextual() && !errorMessage.asText().isBlank()) {
+                return errorMessage.asText();
+            }
+        } catch (JsonProcessingException ignored) {
+            // Fall back to the response body when Gemini does not return its standard JSON error.
+        }
+
+        String fallback = responseBody == null ? "" : responseBody.trim();
+        if (fallback.length() > 500) {
+            fallback = fallback.substring(0, 500) + "...";
+        }
+        return fallback.isEmpty() ? "A API não forneceu detalhes do erro." : fallback;
     }
 
     private static String normalizeBaseUrl(String rawUrl) {

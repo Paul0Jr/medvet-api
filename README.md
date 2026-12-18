@@ -189,7 +189,7 @@ Variáveis opcionais:
 | `OLLAMA_MODEL` | `qwen2.5:3b` | Modelo local instalado no Ollama |
 | `OLLAMA_TIMEOUT_MS` | `120000` | Tempo máximo da geração local em milissegundos |
 | `GEMINI_API_KEY` | vazio | Chave para o provedor Gemini |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Modelo usado pelo Gemini |
+| `GEMINI_MODEL` | `gemini-2.5-flash-lite` | Modelo usado pelo Gemini |
 | `GEMINI_TIMEOUT_MS` | `15000` | Tempo máximo da chamada ao Gemini em milissegundos |
 
 Para desenvolvimento local, configure `AI_PROVIDER=ollama` no `.env`, instale/inicie o Ollama e baixe o modelo:
