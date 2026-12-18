@@ -36,11 +36,11 @@ public class GeminiClient implements IGeminiClient {
 
     public GeminiClient(
             @Value("${gemini.api-key:}") String apiKey,
-            @Value("${gemini.model:gemini-2.5-flash-lite}") String model,
+            @Value("${gemini.model:gemini-3.5-flash-lite}") String model,
             @Value("${gemini.base-url:https://generativelanguage.googleapis.com/v1beta}") String baseUrl,
             @Value("${gemini.timeout-ms:15000}") long timeoutMs) {
         this.apiKey = apiKey != null ? apiKey.trim() : "";
-        this.model = (model != null && !model.trim().isEmpty()) ? model.trim() : "gemini-2.5-flash-lite";
+        this.model = (model != null && !model.trim().isEmpty()) ? model.trim() : "gemini-3.5-flash-lite";
         this.baseUrl = normalizeBaseUrl(baseUrl);
         this.timeoutMs = timeoutMs > 0 ? timeoutMs : 15000L;
         this.httpClient = HttpClient.newBuilder()
