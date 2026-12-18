@@ -5,7 +5,7 @@ package com.medvet.shared.service;
  */
 public interface IGeminiClient extends IStructuredLlmClient {
 
-    class GeminiIntegrationException extends RuntimeException {
+    class GeminiIntegrationException extends IStructuredLlmClient.LlmIntegrationException {
         public GeminiIntegrationException(String message) {
             super(message);
         }

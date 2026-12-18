@@ -170,10 +170,13 @@ public class AiSimulationService implements IAiSimulationService {
             } catch (PlanValidationException e) {
                 log.warn("Plano gerado pelo provedor de IA falhou na validação (tentativa {}/{}): {}", attempt, MAX_AI_ATTEMPTS, e.getMessage());
                 feedback = e.getMessage();
+            } catch (IStructuredLlmClient.LlmIntegrationException e) {
+                log.error("Erro de integração com o provedor de IA na tentativa {}/{}.", attempt, MAX_AI_ATTEMPTS, e);
+                throw e;
             } catch (Exception e) {
-                log.warn("Falha ao consultar ou interpretar o provedor de IA (tentativa {}/{}): {}", attempt, MAX_AI_ATTEMPTS, e.getMessage());
+                log.error("Falha ao consultar ou interpretar o provedor de IA na tentativa {}/{}.", attempt, MAX_AI_ATTEMPTS, e);
                 throw new IStructuredLlmClient.LlmIntegrationException(
-                        "Não foi possível gerar a simulação com IA.", e);
+                        "Não foi possível gerar a simulação com IA: " + e.getMessage(), e);
             }
         }
 

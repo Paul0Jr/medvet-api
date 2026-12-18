@@ -207,6 +207,26 @@ class AiSimulationServiceTest {
     }
 
     @Test
+    void simulateWithAi_WhenProviderFails_ShouldExposeIntegrationError() {
+        when(studentRepository.findByEmail("joao@email.com")).thenReturn(Optional.of(student));
+        when(subjectRepository.findAllForSimulation()).thenReturn(List.of(anatomia1, bioquimica, anatomia2, optativa1));
+        when(studentSubjectRepository.findByStudentId(1L)).thenReturn(Collections.emptyList());
+        when(llmClient.isConfigured()).thenReturn(true);
+        when(llmClient.generateStructuredJson(anyString(), anyString(), any()))
+                .thenThrow(new IStructuredLlmClient.LlmIntegrationException("Falha na comunicação com o Ollama (HTTP 503)."));
+
+        IStructuredLlmClient.LlmIntegrationException exception = assertThrows(
+                IStructuredLlmClient.LlmIntegrationException.class,
+                () -> aiSimulationService.simulateWithAi(
+                        "joao@email.com",
+                        new AiSimulationRequestDTO(12, false, List.of(), null)
+                )
+        );
+
+        assertEquals("Falha na comunicação com o Ollama (HTTP 503).", exception.getMessage());
+    }
+
+    @Test
     void simulateWithAi_WhenPinnedSubjectMissingPrerequisite_ShouldThrowValidationException() {
         when(studentRepository.findByEmail("joao@email.com")).thenReturn(Optional.of(student));
         when(subjectRepository.findAllForSimulation()).thenReturn(List.of(anatomia1, bioquimica, anatomia2, optativa1));
