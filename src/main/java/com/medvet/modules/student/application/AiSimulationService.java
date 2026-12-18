@@ -75,7 +75,7 @@ public class AiSimulationService implements IAiSimulationService {
                 ? request
                 : new AiSimulationRequestDTO(DEFAULT_TARGET_CREDITS, false, List.of(), null);
 
-        List<Subject> allSubjects = subjectRepository.findAll();
+        List<Subject> allSubjects = subjectRepository.findAllForSimulation();
         List<StudentSubject> progress = studentSubjectRepository.findByStudentId(student.getId());
 
         Map<Long, Subject> allById = allSubjects.stream()

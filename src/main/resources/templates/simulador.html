@@ -22,7 +22,7 @@
 
     <div class="sim-container">
         <!-- Sidebar / Configurator -->
-        <aside class="sim-sidebar collapsed" id="sim-sidebar">
+        <aside class="sim-sidebar" id="sim-sidebar">
             <!-- Mobile Drag Handle -->
             <div class="sidebar-drag-handle" id="sidebar-drag-handle">
                 <span></span>
@@ -31,7 +31,7 @@
             <div class="sim-sidebar-header" id="sim-sidebar-header">
                 <h2 style="font-size: 18px; font-weight: 800; color: var(--text-primary); margin-top: 0; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
                     <span>Painel do Simulador</span>
-                    <button type="button" id="btn-toggle-sidebar" class="toggle-sidebar-btn" aria-label="Expandir Painel">
+                    <button type="button" id="btn-toggle-sidebar" class="toggle-sidebar-btn" aria-label="Recolher Painel" aria-expanded="true" aria-controls="sim-sidebar-body">
                         <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20" height="20" style="color: var(--text-secondary); transition: transform 0.3s ease;">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                         </svg>
@@ -530,7 +530,9 @@
 
         function toggleSidebar() {
             if (window.innerWidth <= 900) {
-                simSidebar.classList.toggle('collapsed');
+                const isCollapsed = simSidebar.classList.toggle('collapsed');
+                btnToggleSidebar.setAttribute('aria-expanded', String(!isCollapsed));
+                btnToggleSidebar.setAttribute('aria-label', isCollapsed ? 'Expandir Painel' : 'Recolher Painel');
             }
         }
 
@@ -541,6 +543,43 @@
                 if (e.target.closest('#btn-toggle-sidebar')) return;
                 toggleSidebar();
             });
+        }
+
+        let dragStartY = null;
+        if (dragHandle) {
+            dragHandle.addEventListener('touchstart', (event) => {
+                dragStartY = event.touches[0].clientY;
+            }, { passive: true });
+            dragHandle.addEventListener('touchend', (event) => {
+                if (dragStartY === null) return;
+                const dragEndY = event.changedTouches[0].clientY;
+                const movement = dragStartY - dragEndY;
+                const isCollapsed = simSidebar.classList.contains('collapsed');
+
+                if (movement > 30 && isCollapsed) {
+                    toggleSidebar();
+                } else if (movement < -30 && !isCollapsed) {
+                    toggleSidebar();
+                }
+                dragStartY = null;
+            }, { passive: true });
+        }
+
+        const mobileBreakpoint = window.matchMedia('(max-width: 900px)');
+        function syncMobileSidebar(event) {
+            if (!event.matches) {
+                simSidebar.classList.remove('collapsed');
+                return;
+            }
+            simSidebar.classList.remove('collapsed');
+            btnToggleSidebar.setAttribute('aria-expanded', 'true');
+            btnToggleSidebar.setAttribute('aria-label', 'Recolher Painel');
+        }
+        syncMobileSidebar(mobileBreakpoint);
+        if (typeof mobileBreakpoint.addEventListener === 'function') {
+            mobileBreakpoint.addEventListener('change', syncMobileSidebar);
+        } else if (typeof mobileBreakpoint.addListener === 'function') {
+            mobileBreakpoint.addListener(syncMobileSidebar);
         }
 
         // Print PDF trigger

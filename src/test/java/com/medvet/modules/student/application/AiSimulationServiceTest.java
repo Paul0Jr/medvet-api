@@ -99,7 +99,7 @@ class AiSimulationServiceTest {
     @Test
     void simulateWithAi_WithValidLlmPlan_ShouldReturnValidatedPlan() {
         when(studentRepository.findByEmail("joao@email.com")).thenReturn(Optional.of(student));
-        when(subjectRepository.findAll()).thenReturn(List.of(anatomia1, bioquimica, anatomia2, optativa1));
+        when(subjectRepository.findAllForSimulation()).thenReturn(List.of(anatomia1, bioquimica, anatomia2, optativa1));
         when(studentSubjectRepository.findByStudentId(1L)).thenReturn(Collections.emptyList());
         when(llmClient.isConfigured()).thenReturn(true);
 
@@ -137,7 +137,7 @@ class AiSimulationServiceTest {
     @Test
     void simulateWithAi_WhenFirstAttemptViolatesPrerequisite_ShouldRetryAndRecover() {
         when(studentRepository.findByEmail("joao@email.com")).thenReturn(Optional.of(student));
-        when(subjectRepository.findAll()).thenReturn(List.of(anatomia1, bioquimica, anatomia2, optativa1));
+        when(subjectRepository.findAllForSimulation()).thenReturn(List.of(anatomia1, bioquimica, anatomia2, optativa1));
         when(studentSubjectRepository.findByStudentId(1L)).thenReturn(Collections.emptyList());
         when(llmClient.isConfigured()).thenReturn(true);
 
@@ -190,7 +190,7 @@ class AiSimulationServiceTest {
     @Test
     void simulateWithAi_WhenLlmNotConfigured_ShouldFailWithoutFallback() {
         when(studentRepository.findByEmail("joao@email.com")).thenReturn(Optional.of(student));
-        when(subjectRepository.findAll()).thenReturn(List.of(anatomia1, bioquimica, anatomia2, optativa1));
+        when(subjectRepository.findAllForSimulation()).thenReturn(List.of(anatomia1, bioquimica, anatomia2, optativa1));
         when(studentSubjectRepository.findByStudentId(1L)).thenReturn(Collections.emptyList());
         when(llmClient.isConfigured()).thenReturn(false);
 
@@ -209,7 +209,7 @@ class AiSimulationServiceTest {
     @Test
     void simulateWithAi_WhenPinnedSubjectMissingPrerequisite_ShouldThrowValidationException() {
         when(studentRepository.findByEmail("joao@email.com")).thenReturn(Optional.of(student));
-        when(subjectRepository.findAll()).thenReturn(List.of(anatomia1, bioquimica, anatomia2, optativa1));
+        when(subjectRepository.findAllForSimulation()).thenReturn(List.of(anatomia1, bioquimica, anatomia2, optativa1));
         when(studentSubjectRepository.findByStudentId(1L)).thenReturn(Collections.emptyList());
 
         AiSimulationRequestDTO request = new AiSimulationRequestDTO(12, false, List.of(201L), null);
@@ -222,7 +222,7 @@ class AiSimulationServiceTest {
     @Test
     void simulateWithAi_WithCursandoSubjects_ShouldKeepCurrentSemesterAndPlanNext() {
         when(studentRepository.findByEmail("joao@email.com")).thenReturn(Optional.of(student));
-        when(subjectRepository.findAll()).thenReturn(List.of(anatomia1, bioquimica, anatomia2, optativa1));
+        when(subjectRepository.findAllForSimulation()).thenReturn(List.of(anatomia1, bioquimica, anatomia2, optativa1));
         StudentSubject cursandoAnatomia1 = new StudentSubject(student, anatomia1, EnrollmentStatus.CURSANDO);
         when(studentSubjectRepository.findByStudentId(1L)).thenReturn(List.of(cursandoAnatomia1));
         when(llmClient.isConfigured()).thenReturn(true);

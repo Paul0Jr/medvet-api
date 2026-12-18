@@ -34,5 +34,7 @@ public interface SubjectRepository extends JpaRepository<Subject, Long> {
 
     @Query("SELECT DISTINCT s FROM Subject s LEFT JOIN FETCH s.professors LEFT JOIN FETCH s.prerequisites")
     List<Subject> findAllWithAssociations();
-}
 
+    @Query("SELECT DISTINCT s FROM Subject s LEFT JOIN FETCH s.prerequisites LEFT JOIN FETCH s.usedAsPrerequisiteFor")
+    List<Subject> findAllForSimulation();
+}
