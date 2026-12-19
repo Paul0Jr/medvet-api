@@ -73,7 +73,7 @@ public class GeminiClient implements IGeminiClient {
                         )
                 ),
                 "generationConfig", Map.of(
-                        "temperature", 0.2,
+                        "temperature", 0.0,
                         "responseMimeType", "application/json",
                         "responseSchema", responseSchema
                 )
