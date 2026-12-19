@@ -161,7 +161,7 @@ PORT=8080
 AI_PROVIDER=ollama
 OLLAMA_BASE_URL=http://localhost:11434
 OLLAMA_MODEL=qwen2.5:3b
-OLLAMA_TIMEOUT_MS=120000
+OLLAMA_TIMEOUT_MS=300000
 ```
 
 Variáveis obrigatórias:
@@ -187,7 +187,7 @@ Variáveis opcionais:
 | `AI_PROVIDER` | `gemini` | Provedor de IA: `ollama` (local) ou `gemini` (deploy) |
 | `OLLAMA_BASE_URL` | `http://localhost:11434` | Endereço do servidor Ollama |
 | `OLLAMA_MODEL` | `qwen2.5:3b` | Modelo local instalado no Ollama |
-| `OLLAMA_TIMEOUT_MS` | `120000` | Tempo máximo da geração local em milissegundos |
+| `OLLAMA_TIMEOUT_MS` | `300000` | Tempo máximo da geração local em milissegundos (5 minutos) |
 | `GEMINI_API_KEY` | vazio | Chave para o provedor Gemini |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Modelo usado pelo Gemini |
 | `GEMINI_TIMEOUT_MS` | `15000` | Tempo máximo da chamada ao Gemini em milissegundos |
@@ -244,7 +244,7 @@ docker compose exec ollama ollama pull qwen2.5:3b
 docker compose up -d app
 ```
 
-O endpoint Ollama publicado pelo Compose está limitado a `127.0.0.1`; a aplicação conversa com ele pela rede interna do Compose. O volume `ollama_data` persiste os modelos. A inferência local exige memória e CPU adequadas; dimensione esses recursos conforme o modelo escolhido.
+O Ollama do Compose fica acessível apenas pela rede interna do Compose, evitando conflito com uma instalação local do Ollama que já use a porta `11434`. A aplicação o acessa pelo endereço `http://ollama:11434`; use `docker compose exec ollama ollama ...` para administrar modelos. O volume `ollama_data` persiste os modelos. A inferência local exige memória e CPU adequadas; dimensione esses recursos conforme o modelo escolhido.
 
 Construa a imagem:
 

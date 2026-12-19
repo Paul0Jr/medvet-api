@@ -96,6 +96,21 @@ class OllamaClientTest {
     }
 
     @Test
+    void generateStructuredJsonIncludesModelNotFoundDetails() {
+        responseStatus = 404;
+        responseBody = """
+                {"error":"model 'qwen2.5:3b' not found, try pulling it first"}
+                """;
+
+        IStructuredLlmClient.LlmIntegrationException exception = assertThrows(
+                IStructuredLlmClient.LlmIntegrationException.class,
+                () -> client.generateStructuredJson("system", "prompt", Map.of("type", "OBJECT")));
+
+        assertTrue(exception.getMessage().contains("HTTP 404"));
+        assertTrue(exception.getMessage().contains("model 'qwen2.5:3b' not found"));
+    }
+
+    @Test
     void isConfiguredRequiresModelAndBaseUrl() {
         OllamaClient missingModel = new OllamaClient("http://localhost:11434", "", 1000);
         OllamaClient missingUrl = new OllamaClient("", "qwen2.5:3b", 1000);

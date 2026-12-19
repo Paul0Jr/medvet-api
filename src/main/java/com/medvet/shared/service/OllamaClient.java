@@ -5,6 +5,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -37,10 +38,10 @@ public class OllamaClient implements IStructuredLlmClient {
     public OllamaClient(
             @Value("${ollama.base-url:http://localhost:11434}") String baseUrl,
             @Value("${ollama.model:qwen2.5:3b}") String model,
-            @Value("${ollama.timeout-ms:120000}") long timeoutMs) {
+            @Value("${ollama.timeout-ms:300000}") long timeoutMs) {
         this.baseUrl = normalizeBaseUrl(baseUrl);
         this.model = model != null ? model.trim() : "";
-        this.timeoutMs = timeoutMs > 0 ? timeoutMs : 120000L;
+        this.timeoutMs = timeoutMs > 0 ? timeoutMs : 300000L;
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofMillis(Math.min(this.timeoutMs, 15000L)))
                 .build();
@@ -86,9 +87,12 @@ public class OllamaClient implements IStructuredLlmClient {
                     request,
                     HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                log.warn("Ollama retornou status HTTP {}", response.statusCode());
+                String apiError = extractApiErrorMessage(response.body());
+                log.warn("Ollama retornou HTTP {} para o modelo {}: {}",
+                        response.statusCode(), model, apiError);
                 throw new LlmIntegrationException(
-                        "Falha na comunicação com o Ollama (HTTP " + response.statusCode() + ").");
+                        "Falha na comunicação com o Ollama (HTTP " + response.statusCode() + "): "
+                                + apiError);
             }
 
             JsonNode root = objectMapper.readTree(response.body());
@@ -99,6 +103,9 @@ public class OllamaClient implements IStructuredLlmClient {
             return content;
         } catch (LlmIntegrationException e) {
             throw e;
+        } catch (HttpTimeoutException e) {
+            throw new LlmIntegrationException(
+                    "Tempo limite de " + timeoutMs + " ms excedido ao aguardar a resposta do Ollama.", e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new LlmIntegrationException("Chamada ao Ollama foi interrompida.", e);
@@ -109,6 +116,23 @@ public class OllamaClient implements IStructuredLlmClient {
             log.error("Erro inesperado ao processar resposta do Ollama", e);
             throw new LlmIntegrationException("Erro inesperado ao consultar o Ollama.", e);
         }
+    }
+
+    private String extractApiErrorMessage(String responseBody) {
+        try {
+            JsonNode errorMessage = objectMapper.readTree(responseBody).path("error");
+            if (errorMessage.isTextual() && !errorMessage.asText().isBlank()) {
+                return errorMessage.asText();
+            }
+        } catch (IOException ignored) {
+            // Fall back to the response body when Ollama does not return its standard JSON error.
+        }
+
+        String fallback = responseBody == null ? "" : responseBody.trim();
+        if (fallback.length() > 500) {
+            fallback = fallback.substring(0, 500) + "...";
+        }
+        return fallback.isEmpty() ? "O servidor não forneceu detalhes do erro." : fallback;
     }
 
     private Map<String, Object> toJsonSchema(Map<String, Object> schema) {
